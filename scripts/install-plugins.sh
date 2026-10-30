@@ -3,15 +3,15 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-# Ponytail + Agent Skills: Claude Code plugins (also auto-offered via .claude/settings.json)
+# Ponytail + Agent Skills: Claude Code plugins, installed for the user (all projects)
 claude plugin marketplace add DietrichGebert/ponytail
 claude plugin marketplace add addyosmani/agent-skills
-claude plugin install ponytail@ponytail --scope project
-claude plugin install agent-skills@addy-agent-skills --scope project
+claude plugin install ponytail@ponytail --scope user
+claude plugin install agent-skills@addy-agent-skills --scope user
 
-# Graphify: CLI + project skill (.claude/skills/graphify) + hooks
+# Graphify: CLI + global skill (~/.claude/skills/graphify)
 if command -v uv >/dev/null; then uv tool install graphifyy; else pipx install graphifyy; fi
-graphify claude install --project
+graphify install
 
 # OmniRoute: AI gateway (dashboard + API at http://localhost:20128)
 npm install -g omniroute
