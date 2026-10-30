@@ -17,3 +17,6 @@ graphify install
 npm install -g omniroute
 echo "Done. Start OmniRoute with: omniroute"
 echo "Optional MCP: claude mcp add --transport http omniroute http://localhost:20128/api/mcp/stream"
+
+# Reply in Vietnamese in every project
+node -e 'const f=require("os").homedir()+"/.claude/settings.json",fs=require("fs");const s=fs.existsSync(f)?JSON.parse(fs.readFileSync(f)):{};s.language="vietnamese";fs.writeFileSync(f,JSON.stringify(s,null,2)+"\n")'
