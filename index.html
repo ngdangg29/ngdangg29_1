@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="PT Pro Camera">
+<meta name="theme-color" content="#0c0e0a">
+<title>PT Pro – Sửa động tác trực tiếp</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Be+Vietnam+Pro:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: huấn luyện viên đứng cạnh, nói ngắn, rõ
+   IDEA: màn hình gương tập với khung xương vẽ đè lên người tập
+   PICTURE: video camera toàn màn hình, khung xương xanh khi đúng, đỏ khi sai
+   COLOUR+TYPE: nền đen ô liu, xanh ô liu sáng, đỏ hiệu lệnh; Barlow Condensed + Be Vietnam Pro
+   LAYOUT: thanh chọn bài ở trên, video giữa, số lần và câu nhắc lớn đè lên video */
+:root{color-scheme:dark;--bg:#0c0e0a;--card:#161a12;--c2:#1f2419;--ink:#ecebdf;--mu:#9ea08c;--ln:#2b3221;--ol:#a9bf6e;--ac:#ff6b4f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Barlow Condensed",system-ui,sans-serif;font-weight:700;line-height:1.05;margin:0}
+.wrap{max-width:900px;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) 14px max(16px,env(safe-area-inset-bottom))}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.top b{font:700 20px "Barlow Condensed";color:var(--ol);letter-spacing:.03em}
+.ctl{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:8px;margin-bottom:8px}
+select,button{min-height:46px;font:600 15px "Be Vietnam Pro",sans-serif;border-radius:12px;border:1.5px solid var(--ln);background:var(--c2);color:var(--ink);padding:0 12px}
+button{cursor:pointer}button.pri{background:var(--ac);border-color:var(--ac);color:#fff}
+button:focus-visible,select:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.stage{position:relative;width:100%;aspect-ratio:3/4;max-height:72vh;background:#000;border-radius:16px;overflow:hidden}
+@media(orientation:landscape){.stage{aspect-ratio:16/9}}
+video,canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mir{transform:scaleX(-1)}
+.hud{position:absolute;left:10px;right:10px;top:10px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none}
+.pill{background:rgba(12,14,10,.78);border-radius:12px;padding:6px 10px;font-size:13px;color:var(--mu)}
+.pill b{display:block;font:700 34px "Barlow Condensed";color:var(--ink);line-height:1}
+.pill.ok b{color:var(--ol)}
+.cue{position:absolute;left:10px;right:10px;bottom:10px;background:rgba(12,14,10,.82);border-radius:14px;padding:10px 12px;font:700 clamp(22px,6vw,32px)/1.15 "Barlow Condensed";text-align:center;pointer-events:none}
+.cue.bad{color:var(--ac)}.cue.good{color:var(--ol)}
+.pass{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(169,191,110,.25);pointer-events:none}
+.pass.on{display:flex}.pass div{background:var(--ol);color:#10130b;font:700 40px "Barlow Condensed";padding:14px 22px;border-radius:16px}
+.idle{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;text-align:center;background:linear-gradient(160deg,#26301a,#0c0e0a)}
+.idle p{margin:0;color:var(--mu);max-width:420px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:12px;margin-top:10px}
+.card h2{font-size:22px;margin-bottom:6px}
+ul{margin:4px 0;padding-left:18px}li{margin:3px 0}
+.chk li.ok{color:var(--ol)}.chk li.no{color:var(--ac)}
+.log{font-size:14px;color:var(--mu);max-height:160px;overflow:auto}
+.tag{font-size:13px;color:var(--mu)}
+.err{color:var(--ac);font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><b>PT PRO · SỬA ĐỘNG TÁC TRỰC TIẾP</b><span class="tag" id="st">Chưa bật camera</span></div>
+  <div class="ctl">
+    <select id="ex" aria-label="Chọn bài tập"></select>
+    <select id="tg" aria-label="Mục tiêu"></select>
+  </div>
+  <div class="stage" id="stage">
+    <video id="v" playsinline muted autoplay></video>
+    <canvas id="cv"></canvas>
+    <div class="hud"><div class="pill ok"><b id="good">0</b>lần đúng</div><div class="pill"><b id="streak">0</b>liên tiếp / <span id="need">5</span></div><div class="pill"><b id="bad">0</b>lần sai</div></div>
+    <div class="cue" id="cue">Bấm Bật camera để bắt đầu</div>
+    <div class="pass" id="pass"><div>ĐẠT</div></div>
+    <div class="idle" id="idle">
+      <h1 id="idleT">Sửa động tác trực tiếp</h1>
+      <p id="idleP">Dựng điện thoại cách 2–3 m, thấy toàn thân. Camera nhìn khung xương, đo góc khớp, nhắc sửa ngay bằng giọng nói. Chỉ lần làm đúng mới được đếm. Đạt khi đủ số lần đúng liên tiếp.</p>
+      <button class="pri" id="go">Bật camera</button>
+      <p class="tag">Hình ảnh chỉ xử lý ngay trên điện thoại, không gửi đi đâu.</p>
+    </div>
+  </div>
+  <div class="row"><button id="flip">Đổi camera trước/sau</button><button id="reset">Làm lại từ đầu</button><button id="mute">Tiếng: bật</button></div>
+  <div class="card"><h2 id="exN">Chống đẩy</h2><div class="tag" id="exHow"></div><ul class="chk" id="chk"></ul></div>
+  <div class="card"><h2>Nhật ký lần tập</h2><div class="log" id="log">Chưa có lần nào.</div><div class="row"><button id="copy">Chép kết quả gửi HLV</button></div></div>
+</div>
+
+<script>
+/* ================= BỘ CHẤM ĐỘNG TÁC (thuần logic, không phụ thuộc camera) ================= */
+window.ENG=(()=>{
+  const IDX={L:{sh:11,el:13,wr:15,hip:23,kn:25,an:27,heel:29,toe:31},R:{sh:12,el:14,wr:16,hip:24,kn:26,an:28,heel:30,toe:32}};
+  let AR=4/3;
+  const ang=(a,b,c)=>{const ux=(a.x-b.x)*AR,uy=a.y-b.y,vx=(c.x-b.x)*AR,vy=c.y-b.y;const d=Math.hypot(ux,uy)*Math.hypot(vx,vy)||1;return Math.acos(Math.max(-1,Math.min(1,(ux*vx+uy*vy)/d)))*180/Math.PI};
+  const vert=(top,bot)=>Math.atan2(Math.abs((top.x-bot.x)*AR),Math.abs(bot.y-top.y))*180/Math.PI;
+  const sag=(s,h,a)=>{const dx=(a.x-s.x)*AR,dy=a.y-s.y,L=Math.hypot(dx,dy)||1;const t=((h.x-s.x)*AR*dx+(h.y-s.y)*dy)/(L*L);const py=s.y+t*dy;return (h.y-py)/L};
+  const vis=p=>p&&(p.visibility==null||p.visibility>0.45);
+  function pick(lm){const sc=s=>Object.values(IDX[s]).reduce((a,i)=>a+((lm[i]&&lm[i].visibility)??1),0);const s=sc('L')>=sc('R')?'L':'R';const o={};for(const[k,i]of Object.entries(IDX[s]))o[k]=lm[i];o.o={};for(const[k,i]of Object.entries(IDX[s==='L'?'R':'L']))o.o[k]=lm[i];o.nose=lm[0];o.lsh=lm[11];o.rsh=lm[12];o.lhip=lm[23];o.rhip=lm[24];o.lkn=lm[25];o.rkn=lm[26];o.lan=lm[27];o.ran=lm[28];o.lwr=lm[15];o.rwr=lm[16];return o}
+  const frontish=P=>{const sw=Math.abs(P.lsh.x-P.rsh.x)*AR,tl=Math.hypot((P.sh.x-P.hip.x)*AR,P.sh.y-P.hip.y)||1;return sw/tl>0.55};
+  const M=(t)=>t;
+  /* Mỗi bài: need – điểm phải thấy; metric – góc theo dõi; rest/peak – ngưỡng; inc – góc tăng khi tới đỉnh; live – lỗi theo khung hình; endChk – lỗi chấm cuối lần */
+  const EXS={
+    push:{n:'Chống đẩy',view:'side',need:['sh','el','wr','hip','an'],metric:P=>ang(P.sh,P.el,P.wr),rest:150,peak:95,
+      how:'Đặt máy ngang người, thấp ngang hông, thấy từ đầu tới chân.',
+      live:P=>{const b=ang(P.sh,P.hip,P.an);if(b<158)return sag(P.sh,P.hip,P.an)>0?'vong':'chong';return null},
+      F:{vong:'Siết bụng, đừng võng hông',chong:'Hạ hông xuống, thân thẳng',nong:'Xuống sâu hơn, khuỷu gập 90 độ',duoi:'Đẩy lên duỗi hết tay',xoay:'Xoay ngang người so với camera'},
+      chk:['Khuỷu gập tới 90° ở dưới','Thân thẳng từ vai – hông – gót','Duỗi hết tay ở trên']},
+    pushk:{n:'Chống đẩy chống gối',view:'side',need:['sh','el','wr','hip','kn'],metric:P=>ang(P.sh,P.el,P.wr),rest:150,peak:95,
+      how:'Đặt máy ngang người, thấy từ đầu tới gối.',live:P=>{const b=ang(P.sh,P.hip,P.kn);if(b<155)return sag(P.sh,P.hip,P.kn)>0?'vong':'chong';return null},
+      F:{vong:'Siết bụng, đừng võng hông',chong:'Hạ hông, thân thẳng tới gối',nong:'Xuống sâu hơn',duoi:'Duỗi hết tay ở trên',xoay:'Xoay ngang người so với camera'},chk:['Khuỷu gập tới 90°','Vai – hông – gối thẳng hàng','Duỗi hết tay']},
+    squat:{n:'Squat',view:'any',need:['sh','hip','kn','an'],metric:P=>ang(P.hip,P.kn,P.an),rest:160,peak:100,peakKnee:110,
+      how:'Nghiêng người 45° hoặc ngang người so với camera. Quay chính diện thì app chấm thêm gối đổ vào trong.',
+      live:(P,S)=>{if(!frontish(P)){if(vert(P.sh,P.hip)>50)return 'cui';if(S.heel0!=null&&vis(P.heel)&&S.heel0-P.heel.y>0.025)return 'got'}return null},
+      bottomChk:(P)=>{if(frontish(P)&&vis(P.lkn)&&vis(P.rkn)&&vis(P.lan)&&vis(P.ran)){const kd=Math.abs(P.lkn.x-P.rkn.x),ad=Math.abs(P.lan.x-P.ran.x)||1;if(kd/ad<0.8)return 'goi'}return null},
+      F:{cui:'Ngực mở, lưng thẳng, đừng cúi',got:'Giữ gót chạm sàn',goi:'Đẩy gối ra theo mũi chân',nong:'Xuống sâu hơn',duoi:'Đứng lên thẳng hẳn'},chk:['Xuống tới đùi gần song song sàn','Lưng thẳng, ngực mở','Gót không nhấc','Gối không đổ vào trong (quay chính diện)']},
+    lunge:{n:'Bước lùi / Bulgarian split squat',view:'side',need:['sh','hip','kn','an'],metric:P=>Math.min(ang(P.hip,P.kn,P.an),vis(P.o.kn)&&vis(P.o.an)?ang(P.o.hip||P.hip,P.o.kn,P.o.an):180),rest:155,peak:100,peakKnee:115,
+      how:'Đặt máy ngang người.',live:P=>vert(P.sh,P.hip)>30?'cui':null,F:{cui:'Thân thẳng, đừng đổ người ra trước',nong:'Hạ thấp hơn',duoi:'Đứng lên hết'},chk:['Gối trước gập khoảng 90°','Thân trên thẳng']},
+    pull:{n:'Xà đơn',view:'any',need:['sh','el','wr','hip'],metric:P=>ang(P.sh,P.el,P.wr),rest:150,peak:80,peakFn:P=>vis(P.nose)&&P.nose.y<Math.min(P.lwr.y,P.rwr.y)+0.01,
+      how:'Đặt máy phía trước hoặc sau, thấy cả xà và người.',live:(P,S)=>{S.hx=S.hx||[];S.hx.push(P.hip.x);if(S.hx.length>30)S.hx.shift();const r=Math.max(...S.hx)-Math.min(...S.hx);const tl=Math.abs(P.sh.y-P.hip.y)||0.2;return r>0.35*tl?'dua':null},
+      F:{dua:'Siết bụng, không đung đưa',qua:'Kéo cằm qua xà',duoi:'Hạ xuống duỗi hết tay',cham:'Hạ chậm hơn'},chk:['Cằm qua xà','Duỗi hết tay ở dưới','Không đung đưa']},
+    curl:{n:'Cuốn tay',view:'side',need:['sh','el','wr','hip'],metric:P=>ang(P.sh,P.el,P.wr),rest:150,peak:60,minDown:1.5,
+      how:'Đặt máy ngang người, thấy từ đầu tới hông.',live:P=>{if(vert(P.el,P.sh)>28)return 'khuyu';if(vert(P.sh,P.hip)>14)return 'danh';return null},
+      F:{khuyu:'Khuỷu cố định sát sườn',danh:'Đứng yên, không đánh người',cham:'Hạ chậm hơn',duoi:'Hạ duỗi gần hết tay',nong:'Cuốn lên hết'},chk:['Khuỷu cố định','Không đánh người','Hạ chậm 2–3 giây','Duỗi gần hết tay']},
+    dip:{n:'Chống tay sau / xà kép',view:'side',need:['sh','el','wr'],metric:P=>ang(P.sh,P.el,P.wr),rest:150,peak:100,minPeak:70,
+      how:'Đặt máy ngang người.',F:{sau:'Đừng hạ sâu quá, dừng ở 90 độ',nong:'Hạ thấp hơn, tới 90 độ',duoi:'Đẩy lên duỗi hết tay'},chk:['Khuỷu gập khoảng 90°, không sâu hơn','Duỗi hết tay ở trên']},
+    pike:{n:'Chống đẩy pike',view:'side',need:['sh','el','wr','hip','an'],metric:P=>ang(P.sh,P.el,P.wr),rest:150,peak:100,
+      how:'Đặt máy ngang người.',live:P=>ang(P.sh,P.hip,P.an)>125?'hong':null,F:{hong:'Nâng hông cao hơn',nong:'Hạ đầu thấp hơn',duoi:'Đẩy lên hết tay'},chk:['Hông cao, người chữ V ngược','Đầu hạ gần sàn']},
+    bridge:{n:'Cầu mông',view:'side',need:['sh','hip','kn'],metric:P=>ang(P.sh,P.hip,P.kn),inc:1,rest:145,peak:165,
+      how:'Đặt máy ngang người, thấp sát sàn.',F:{nong:'Đẩy hông lên cao hơn, siết mông',duoi:'Hạ hông xuống hết'},chk:['Vai – hông – gối thẳng hàng ở đỉnh']},
+    plank:{n:'Plank',view:'side',hold:1,need:['sh','el','hip','an'],
+      how:'Đặt máy ngang người, thấp ngang hông.',live:P=>{const b=ang(P.sh,P.hip,P.an);if(b<162)return sag(P.sh,P.hip,P.an)>0?'vong':'chong';if(Math.abs(P.sh.x-P.el.x)*AR>0.12)return 'khuyu';return null},
+      inPose:P=>Math.abs(P.sh.y-P.an.y)<0.25,F:{vong:'Siết bụng, đừng võng hông',chong:'Hạ hông ngang vai',khuyu:'Đặt khuỷu ngay dưới vai',vao:'Vào tư thế plank'},chk:['Vai – hông – gót thẳng hàng','Khuỷu ngay dưới vai']}
+  };
+  const MAP={cd:'push',hep:'push',kimcuong:'push',cdcao:'push',cdnghieng:'push',archer:'push',tuong:'push',cdgoi:'pushk',squat:'squat',squatghe:'squat',squatcham:'squat',goblet:'squat',backsquat:'squat',wallsit:'squat',lunge:'lunge',bulg:'lunge',bulgbalo:'lunge',stepup:'lunge',xa:'pull',chin:'pull',xaneg:'pull',xatempo:'pull',nhayxa:'pull',balo:'curl',balocham:'curl',tdcuon:'curl',hammer:'curl',dayc:'curl',dip:'dip',dipgoi:'dip',dipthang:'dip',xakep:'dip',xakepneg:'dip',pike:'pike',pikegoi:'pike',pikecao:'pike',cau:'bridge',caugiu:'bridge',cau1:'bridge',hipthrust:'bridge',hip1:'bridge',plank:'plank',plankdai:'plank'};
+  let E,S;
+  function reset(key,opt={}){E=EXS[key];S={key,good:0,bad:0,streak:0,phase:'rest',m:null,rep:null,hold:0,holdBest:0,lastT:null,heel0:null,miss:0,log:[],passed:false,opt};return S}
+  function step(lm,t,ar){
+    if(ar)AR=ar;const out={events:[],live:null,P:null};
+    if(!lm||lm.length<33){S.miss++;if(S.miss>15)out.events.push({type:'nobody'});return out}
+    const P=pick(lm);out.P=P;
+    if(!E.need.every(k=>vis(P[k]))){S.miss++;if(S.miss>15)out.events.push({type:'nobody'});return out}
+    S.miss=0;
+    if(E.view==='side'&&frontish(P)){out.live='xoay';out.events.push({type:'live',code:'xoay',msg:E.F.xoay||'Xoay ngang người so với camera'});return out}
+    const lv=E.live?E.live(P,S):null;out.live=lv;
+    if(E.hold){
+      const dt=S.lastT==null?0:Math.min(0.2,t-S.lastT);S.lastT=t;
+      if(E.inPose&&!E.inPose(P)){S.hold=0;out.live='vao';out.events.push({type:'live',code:'vao',msg:E.F.vao});return out}
+      if(lv){if(S.hold>1)out.events.push({type:'break',code:lv,msg:E.F[lv],held:S.hold});S.hold=0;out.events.push({type:'live',code:lv,msg:E.F[lv]})}
+      else{S.hold+=dt;S.holdBest=Math.max(S.holdBest,S.hold);out.events.push({type:'holding',sec:S.hold});if(!S.passed&&S.hold>=(S.opt.target||30)){S.passed=true;out.events.push({type:'pass'})}}
+      return out;
+    }
+    let m=E.metric(P);if(E.inc)m=-m;
+    S.m=S.m==null?m:S.m*0.5+m*0.5;m=S.m;
+    const rest=E.inc?-E.rest:E.rest,peakT=E.inc?-E.peak:(S.opt.knee&&E.peakKnee?E.peakKnee:E.peak);
+    if(S.phase==='rest'){
+      if(E.key==='squat'||E===EXS.squat){if(m>rest&&vis(P.heel))S.heel0=S.heel0==null?P.heel.y:S.heel0*0.9+P.heel.y*0.1}
+      if(m<rest-12){S.phase='down';S.rep={min:m,faults:new Set(),t0:t,tPeak:null,reachedPeak:false}}
+    }else{
+      const R=S.rep;R.min=Math.min(R.min,m);
+      if(lv){if(!R.faults.has(lv))out.events.push({type:'live',code:lv,msg:E.F[lv]});R.faults.add(lv)}
+      const pk=E.peakFn?E.peakFn(P)&&m<rest-20:m<=peakT;
+      if(pk&&!R.reachedPeak){R.reachedPeak=true;R.tPeak=t;if(E.bottomChk){const b=E.bottomChk(P);if(b){R.faults.add(b);out.events.push({type:'live',code:b,msg:E.F[b]})}}}
+      if(R.reachedPeak&&E.minPeak!=null&&!E.inc&&m<E.minPeak&&!R.faults.has('sau')){R.faults.add('sau');out.events.push({type:'live',code:'sau',msg:E.F.sau})}
+      if(m>rest){
+        if(!R.reachedPeak)R.faults.add(E.peakFn?'qua':'nong');
+        const minDown=E.minDown||(S.opt.tempo||0);
+        if(R.reachedPeak&&minDown&&R.tPeak!=null&&t-R.tPeak<minDown)R.faults.add('cham');
+        const ok=R.faults.size===0;
+        if(ok){S.good++;S.streak++}else{S.bad++;S.streak=0}
+        const code=[...R.faults][0];
+        const ev={type:'rep',ok,code,msg:ok?'Đúng':E.F[code]||'Chưa đúng',good:S.good,streak:S.streak,dur:t-R.t0};
+        S.log.push({ok,msg:ev.msg});out.events.push(ev);
+        if(ok&&!S.passed&&S.streak>=(S.opt.target||5)){S.passed=true;out.events.push({type:'pass'})}
+        S.phase='rest';S.rep=null;
+      }else if(R.reachedPeak&&m>peakT+35&&m<rest-5){R.rising=true}
+      else if(R.rising&&m<=peakT){R.faults.add('duoi');R.rising=false;S.bad++;S.streak=0;S.log.push({ok:false,msg:E.F.duoi});out.events.push({type:'rep',ok:false,code:'duoi',msg:E.F.duoi,good:S.good,streak:0});S.rep={min:m,faults:new Set(),t0:t,tPeak:t,reachedPeak:true}}
+    }
+    return out;
+  }
+  for(const[k,v]of Object.entries(EXS))v.key=k;
+  return{EXS,MAP,reset,step,get S(){return S},get E(){return E}};
+})();
+</script>
+
+<script type="module">
+const $=s=>document.querySelector(s);
+const {EXS,MAP}=ENG;
+const qs=new URLSearchParams(location.search);
+let key=MAP[qs.get('ex')]||(EXS[qs.get('ex')]?qs.get('ex'):'push');
+const knee=qs.get('knee')==='1';
+let target=null,facing=qs.get('cam')==='back'?'environment':'user',muted=false,stream=null,landmarker=null,running=false,lastSpeak=0,lastCode=null;
+
+/* ---------- giao diện chọn bài ---------- */
+$('#ex').innerHTML=Object.entries(EXS).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('');
+$('#ex').value=key;
+function fillTarget(){const e=EXS[key];$('#tg').innerHTML=e.hold?[20,30,45,60].map(v=>`<option value="${v}">Giữ đúng ${v} giây</option>`).join(''):[3,5,8,10].map(v=>`<option value="${v}">${v} lần đúng liên tiếp</option>`).join('');$('#tg').value=e.hold?'30':'5';target=+$('#tg').value}
+function showEx(){const e=EXS[key];$('#exN').textContent=e.n;$('#exHow').textContent=e.how+(knee&&e.peakKnee?' Đang ở chế độ nhẹ gối: chỉ cần xuống tới khoảng 110°.':'');$('#chk').innerHTML=e.chk.map(c=>`<li>${c}</li>`).join('');$('#need').textContent=e.hold?target+' giây':target;$('#idleT').textContent=e.n}
+function resetAll(){ENG.reset(key,{target,knee});$('#good').textContent='0';$('#bad').textContent='0';$('#streak').textContent='0';$('#pass').classList.remove('on');$('#log').textContent='Chưa có lần nào.';setCue('Vào tư thế bắt đầu','')}
+fillTarget();showEx();resetAll();
+$('#ex').addEventListener('change',()=>{key=$('#ex').value;fillTarget();showEx();resetAll();say('Bài '+EXS[key].n+'. '+EXS[key].how,true)});
+$('#tg').addEventListener('change',()=>{target=+$('#tg').value;showEx();resetAll()});
+$('#reset').addEventListener('click',()=>{resetAll();say('Làm lại từ đầu',true)});
+$('#mute').addEventListener('click',()=>{muted=!muted;$('#mute').textContent=muted?'Tiếng: tắt':'Tiếng: bật';try{speechSynthesis.cancel()}catch(e){}});
+$('#flip').addEventListener('click',async()=>{facing=facing==='user'?'environment':'user';if(running){await startCam()}});
+$('#copy').addEventListener('click',async()=>{const S=ENG.S,e=EXS[key];const t=`KIỂM TRA ĐỘNG TÁC – ${e.n} (${new Date().toLocaleDateString('vi-VN')})\n- ${e.hold?`Giữ đúng lâu nhất: ${Math.round(S.holdBest)} giây`:`Lần đúng: ${S.good}, lần sai: ${S.bad}, liên tiếp tốt nhất đạt mục tiêu: ${S.passed?'Có':'Chưa'}`}\n- Lỗi gặp: ${[...new Set(S.log.filter(l=>!l.ok).map(l=>l.msg))].join('; ')||'không'}`;try{await navigator.clipboard.writeText(t);$('#copy').textContent='Đã chép'}catch(er){$('#log').textContent=t}});
+
+/* ---------- âm thanh ---------- */
+let ac=null;
+function beep(f=880,ms=120){if(muted)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.25,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+ms/1000);o.start();o.stop(ac.currentTime+ms/1000)}catch(e){}}
+function say(t,force){if(muted||!t)return;const now=performance.now();if(!force&&now-lastSpeak<1800)return;lastSpeak=now;try{const u=new SpeechSynthesisUtterance(t);u.lang='vi-VN';u.rate=1.1;const v=speechSynthesis.getVoices().find(v=>/^vi/i.test(v.lang));if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function setCue(t,c){const el=$('#cue');el.textContent=t;el.className='cue'+(c?' '+c:'')}
+function addLog(ok,msg){const S=ENG.S;const el=$('#log');if(S.log.length===1)el.textContent='';const d=document.createElement('div');d.textContent=`Lần ${S.good+S.bad}: ${ok?'Đúng':'Sai – '+msg}`;d.style.color=ok?'var(--ol)':'var(--ac)';el.prepend(d)}
+
+/* ---------- camera + nhận diện tư thế ---------- */
+async function startCam(){
+  if(stream)stream.getTracks().forEach(t=>t.stop());
+  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:640},height:{ideal:480}},audio:false});
+  const v=$('#v');v.srcObject=stream;await v.play();
+  const mir=facing==='user';v.classList.toggle('mir',mir);$('#cv').classList.toggle('mir',mir);
+}
+async function loadModel(){
+  $('#st').textContent='Đang tải bộ nhận diện tư thế…';
+  const {PoseLandmarker,FilesetResolver}=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs');
+  const fs=await FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
+  const opts=d=>({baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',delegate:d},runningMode:'VIDEO',numPoses:1,minPoseDetectionConfidence:0.5,minTrackingConfidence:0.5});
+  try{landmarker=await PoseLandmarker.createFromOptions(fs,opts('GPU'))}catch(e){landmarker=await PoseLandmarker.createFromOptions(fs,opts('CPU'))}
+}
+$('#go').addEventListener('click',async()=>{
+  $('#go').disabled=true;say('Đang bật camera',true);beep(660,60);
+  try{
+    if(!window.isSecureContext||!navigator.mediaDevices)throw new Error('insecure');
+    await startCam();$('#st').textContent='Camera đã bật';
+    await loadModel();
+    $('#idle').style.display='none';$('#st').textContent='Đang theo dõi';running=true;
+    say(EXS[key].n+'. '+EXS[key].how,true);loop();
+  }catch(e){
+    $('#go').disabled=false;
+    const m=e.name==='NotAllowedError'?'Chưa cho phép camera. Vào Cài đặt iPhone, chọn trình duyệt (Safari hoặc Brave), bật Camera, rồi tải lại trang.':e.message==='insecure'?'Trang phải mở qua địa chỉ https.':'Không bật được: '+(e.message||e.name)+'. Kiểm tra mạng rồi thử lại.';
+    $('#idleP').innerHTML=`<span class="err">${m.replace(/[<>&]/g,'')}</span>`;$('#st').textContent='Lỗi';
+  }
+});
+const PAIRS=[[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28],[27,31],[28,32]];
+let lastTs=-1;
+function loop(){
+  if(!running)return;
+  const v=$('#v'),cv=$('#cv');
+  if(v.readyState>=2&&landmarker){
+    const ts=performance.now();
+    if(ts>lastTs){lastTs=ts;
+      const r=landmarker.detectForVideo(v,ts);const lm=r.landmarks&&r.landmarks[0];
+      const W=cv.clientWidth,H=cv.clientHeight;if(cv.width!==W)cv.width=W;if(cv.height!==H)cv.height=H;
+      const vw=v.videoWidth||640,vh=v.videoHeight||480,sc=Math.max(W/vw,H/vh),ox=(W-vw*sc)/2,oy=(H-vh*sc)/2;
+      const out=ENG.step(lm,ts/1000,vw/vh);
+      handle(out);
+      const c=cv.getContext('2d');c.clearRect(0,0,W,H);
+      if(lm){const col=out.live?'#ff6b4f':'#a9bf6e';c.lineWidth=5;c.strokeStyle=col;c.lineCap='round';
+        const X=p=>ox+p.x*vw*sc,Y=p=>oy+p.y*vh*sc;
+        for(const[a,b]of PAIRS){const p=lm[a],q=lm[b];if((p.visibility??1)<0.4||(q.visibility??1)<0.4)continue;c.beginPath();c.moveTo(X(p),Y(p));c.lineTo(X(q),Y(q));c.stroke()}
+        c.fillStyle='#ecebdf';for(const i of [0,11,12,13,14,15,16,23,24,25,26,27,28]){const p=lm[i];if((p.visibility??1)<0.4)continue;c.beginPath();c.arc(X(p),Y(p),5,0,7);c.fill()}}
+    }
+  }
+  requestAnimationFrame(loop);
+}
+let noBody=0;
+function handle(out){
+  const S=ENG.S;
+  for(const ev of out.events){
+    if(ev.type==='nobody'){if(++noBody%45===1){setCue('Lùi ra xa, để thấy toàn thân','bad');say('Lùi ra xa để camera thấy toàn thân')}continue}
+    noBody=0;
+    if(ev.type==='live'){setCue(ev.msg,'bad');if(ev.code!==lastCode||performance.now()-lastSpeak>3000)say(ev.msg);lastCode=ev.code}
+    if(ev.type==='rep'){
+      $('#good').textContent=S.good;$('#bad').textContent=S.bad;$('#streak').textContent=S.streak;addLog(ev.ok,ev.msg);
+      if(ev.ok){beep(880,90);setCue(`Đúng! ${S.streak}/${target}`,'good');say(String(S.streak),true)}else{beep(300,200);setCue('Sai: '+ev.msg,'bad');say(ev.msg,true)}
+      lastCode=null;
+    }
+    if(ev.type==='holding'){const s=Math.floor(ev.sec);$('#streak').textContent=s;if(s!==S._ls){S._ls=s;setCue(`Giữ đúng ${s}/${target} giây`,'good');if(s>0&&s%5===0)say(String(s),true)}}
+    if(ev.type==='break'){$('#bad').textContent=++S.bad;addLog(false,ev.msg);S.log.push({ok:false,msg:ev.msg})}
+    if(ev.type==='pass'){$('#pass').classList.add('on');beep(1046,400);say(EXS[key].hold?`Đạt. Giữ đúng ${target} giây.`:`Đạt. ${target} lần đúng liên tiếp. Động tác đã chuẩn.`,true);setTimeout(()=>$('#pass').classList.remove('on'),3500)}
+  }
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&stream){running=false;stream.getTracks().forEach(t=>t.stop());stream=null;$('#idle').style.display='flex';$('#go').disabled=false;$('#idleP').textContent='Camera đã tắt khi rời trang. Bấm để bật lại.'}});
+</script>
+</body>
+</html>
