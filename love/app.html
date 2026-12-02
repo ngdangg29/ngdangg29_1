@@ -165,6 +165,8 @@ canvas{display:block;width:100%;border-radius:18px;background:var(--card2);touch
 .field label{font-size:13px;font-weight:600}
 .syncdot{width:8px;height:8px;border-radius:50%;background:var(--mu);display:inline-block}
 .syncdot.on{background:var(--mint)}
+.brand span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:380px){.brand{font-size:17px}.top{gap:6px}.iconbtn{width:34px;height:34px}}
 /* phòng thay đồ */
 .ch .head{position:relative}
 .ch .gl{position:absolute;left:50%;top:30%;transform:translateX(-50%);font-size:.52em;line-height:1}
@@ -539,7 +541,7 @@ function openInstallGuide(){
 }
 const TOUR=[
  ['💗','Đếm ngày yêu','Trang đầu hiện số ngày hai bạn bên nhau. Mỗi ngày bấm một biểu tượng cảm xúc để <b>điểm danh</b>, nhận xu 🪙. Bấm <b>Nhớ</b> để người ấy nhận được ngay.'],
- ['🏡','Biệt thự chung','<b>Chạm sàn</b> để nhân vật đi. <b>Chạm đồ vật</b> để ngồi, nằm, chơi đàn. <b>Chạm người ấy</b> để ôm, hôn, nhảy cùng. Gõ chữ vào ô “Nói gì đó…” để nói chuyện.'],
+ ['🏡','Biệt thự chung','<b>Chạm sàn</b> để nhân vật đi. <b>Chạm đồ vật</b> để ngồi, nằm, chơi đàn. <b>Chạm người ấy</b> để ôm, hôn, nhảy cùng. Gõ chữ vào ô “Nói gì đó…” để nói chuyện. Nút <b>👗</b> mở phòng thay đồ: đổi đồ, đặt tên nhân vật, biệt danh, chọn đồ cho người ấy.'],
  ['🛍️','Trang trí & nuôi thú cưng','Dùng xu mua nội thất, nút ✏️ Sắp xếp để kéo đồ. Tab 🐾 để nhận nuôi và cho thú cưng ăn mỗi ngày.'],
  ['🎮','Trò chơi & kỷ niệm','Chơi caro, đố nhau, lật thẻ để kiếm xu. Tab 📔 để nhắn tin, đăng ảnh chung, ghi ngày quan trọng.'],
  ['💡','Cần thêm gì cứ nói','Nút 💡 trên cùng để bình chọn tính năng mới. Nút ⚙️ để đổi tên, chữ to, xem lại hướng dẫn này.'],
