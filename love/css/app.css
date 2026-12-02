@@ -426,3 +426,9 @@ body.visit .tabs,body.visit #btnChat,body.visit #btnRoadmap{display:none}
 .anaout{font:800 30px var(--fd);text-align:center;letter-spacing:4px;min-height:40px}.ana{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.ana button{width:44px;height:44px;border-radius:12px;background:var(--rose);color:#fff;font:800 22px var(--fd)}.ana button:disabled{opacity:.25}
 .maze{display:grid;max-width:320px;margin:0 auto;width:100%;background:var(--card);border:3px solid var(--ink)}.mz{aspect-ratio:1;border:0 solid var(--ink);display:grid;place-items:center;font-size:14px}.mz.fog{background:#1d1622}
 .dpad{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.dpad button{padding:12px;border-radius:14px;background:var(--card2);font-size:22px}
+/* bảng chọn emoji */
+.emo-f{display:flex;gap:6px;align-items:center}.emo-f input{flex:1;font-size:20px;text-align:center;padding:8px 6px}
+.emo-cur{flex:none;width:48px;height:46px;border-radius:12px;background:var(--card2);border:2px solid var(--rose2);font-size:28px;line-height:1}
+.emo-panel{display:flex;flex-direction:column;gap:8px;background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:10px;box-shadow:var(--shadow);animation:up .18s}
+.emo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:4px;max-height:220px;overflow-y:auto}
+.emo-grid button{font-size:26px;line-height:1;padding:6px 0;border-radius:10px}.emo-grid button:hover,.emo-grid button:focus-visible{background:var(--card2)}

@@ -395,6 +395,27 @@ function render(){
   v($('#main'));updDot();
 }
 
+/* ================= BẢNG CHỌN EMOJI (màn tạo nhà & cài đặt) ================= */
+const EMOJI_SETS=[
+ ['🧑 Người','👦 👧 🧒 🧑 👨 👩 🧔 👱‍♂️ 👱‍♀️ 👨‍🦱 👩‍🦱 👨‍🦰 👩‍🦰 👨‍🦳 👩‍🦳 👨‍🦲 🧑‍🦲 👴 👵 👶 🧕 👲 🤴 👸 🤵 👰 🦸‍♂️ 🦸‍♀️ 🧙‍♂️ 🧙‍♀️ 🧚‍♀️ 🧜‍♀️ 🧛‍♂️ 🥷 💂 👮 👨‍✈️ 🧑‍🚀 👨‍🍳 👩‍🍳 👨‍🎓 👩‍🎓 👨‍⚕️ 👩‍⚕️ 👨‍💻 👩‍💻 👨‍🎤 👩‍🎤 👨‍🎨 👩‍🎨 🧑‍🌾 🧑‍🏫 🎅 🤶'],
+ ['😊 Mặt cười','😀 😁 😄 😊 🙂 😉 😍 🥰 😘 😚 😋 😛 😜 🤪 😎 🤓 🥳 🤩 😇 🤗 🤭 🫢 😌 😴 🥺 😢 😭 😤 😡 🤯 😳 🫣 🤔 🫡 🤠 😈 👻 🤖 👽 🎃 😺 😻 😽 🙈 🙉 🙊'],
+ ['🐾 Động vật','🐶 🐱 🐭 🐹 🐰 🦊 🐻 🐼 🐻‍❄️ 🐨 🐯 🦁 🐮 🐷 🐸 🐵 🐔 🐧 🐦 🐤 🦆 🦅 🦉 🦇 🐺 🐗 🐴 🦄 🐝 🦋 🐌 🐞 🐢 🐍 🦖 🐙 🦑 🦀 🐠 🐬 🐳 🦈 🦭 🐊 🦓 🦒 🐘 🦛 🦘 🦥 🦦 🦔 🐿️ 🦩 🦚 🦜 🕊️'],
+ ['💗 Tình yêu','❤️ 🧡 💛 💚 💙 💜 🤎 🖤 🤍 🩷 🩵 💗 💖 💘 💝 💞 💓 💕 💟 ❣️ 💌 💋 💍 💐 🌹 🥀 🫶 💑 💏 👩‍❤️‍👨 💒 🏩'],
+ ['🌸 Thiên nhiên','🌸 🌺 🌻 🌼 🌷 🪷 💮 🍀 🌿 🌱 🌵 🌴 🌳 🍁 🍂 🍄 🌈 ☀️ 🌤️ ⛅ 🌙 🌛 ⭐ 🌟 ✨ ⚡ 🔥 ❄️ ☃️ 🌊 💧 🌍 🪐'],
+ ['🍓 Đồ ăn','🍓 🍒 🍑 🍉 🍍 🥭 🍋 🍊 🍎 🍐 🍇 🥑 🥕 🌽 🍠 🍞 🥐 🧇 🥞 🍕 🍔 🍟 🌭 🍿 🍙 🍜 🍲 🍣 🍤 🥟 🍦 🍩 🍪 🎂 🍰 🧁 🍫 🍬 🍭 🧋 ☕ 🍵 🥤'],
+ ['🎈 Khác','🎈 🎀 🎁 🎉 🎊 🧸 🪅 🎮 🎧 🎸 🎹 🎤 📷 🎨 ⚽ 🏀 🏸 🎾 🏓 ⛳ 🚲 🛵 🚗 ✈️ 🚀 ⛵ 🏡 🏰 🗼 🎡 🎠 👑 💎 🔮 🪄 🎖️ 🏆 🇻🇳 ⭐'],
+];
+function emojiField(id,val,label){return `<div class="field"><label for="${id}">${label}</label><div class="emo-f"><button type="button" class="emo-cur" data-ep="${id}" aria-label="Chọn biểu tượng">${esc(val)}</button><input id="${id}" value="${esc(val)}" maxlength="16" aria-label="${label} (gõ hoặc chọn)"></div></div>`}
+function bindEmojiPick(root){
+  root.querySelectorAll('[data-ep]').forEach(b=>{const id=b.dataset.ep,inp=root.querySelector('#'+CSS.escape(id));
+    inp.oninput=()=>{const v=cleanEmo?cleanEmo(inp.value):inp.value;b.textContent=v||'❔'};
+    b.onclick=()=>{const old=root.querySelector('.emo-panel');const same=old&&old.dataset.for===id;if(old)old.remove();if(same)return;
+      const p=document.createElement('div');p.className='emo-panel';p.dataset.for=id;let tab=0;
+      const draw=()=>{p.innerHTML=`<div class="chips">${EMOJI_SETS.map((s,i)=>`<button type="button" data-et="${i}" aria-pressed="${i===tab}">${s[0]}</button>`).join('')}</div><div class="emo-grid">${EMOJI_SETS[tab][1].split(' ').map(e=>`<button type="button" data-e="${e}" aria-label="${e}">${e}</button>`).join('')}</div>`;
+        p.querySelectorAll('[data-et]').forEach(x=>x.onclick=()=>{tab=+x.dataset.et;draw()});
+        p.querySelectorAll('[data-e]').forEach(x=>x.onclick=()=>{inp.value=x.dataset.e;b.textContent=x.dataset.e;p.remove();typeof sfx==='function'&&sfx('tap')})};
+      draw();b.closest('.grid2').after(p)}})}
+
 /* ================= THIẾT LẬP ================= */
 function renderSetup(){
   $('#tabs').hidden=true;
@@ -405,9 +426,9 @@ function renderSetup(){
     <form id="fSetup" style="display:flex;flex-direction:column;gap:12px">
       <div class="grid2">
         <div class="field"><label for="nA">Tên của Anh iu</label><input id="nA" value="Anh iu" maxlength="20" required></div>
-        <div class="field"><label for="eA">Biểu tượng</label><select id="eA">${['👦','👨','🧑','👧','👩','🐻','🐶','🐱','🦊','🐼'].map(x=>`<option>${x}</option>`).join('')}</select></div>
+        ${emojiField('eA','👦','Biểu tượng')}
         <div class="field"><label for="nB">Tên của Em iu</label><input id="nB" value="Em iu" maxlength="20" required></div>
-        <div class="field"><label for="eB">Biểu tượng</label><select id="eB">${['👧','👩','🧑','👦','👨','🐰','🐱','🐶','🐹','🦄'].map(x=>`<option>${x}</option>`).join('')}</select></div>
+        ${emojiField('eB','👧','Biểu tượng')}
       </div>
       <div class="field"><label for="sd">Ngày bắt đầu yêu nhau</label><input type="date" id="sd" required max="${todayKey()}"></div>
       <div class="field"><label for="meSel">Bạn là ai trên máy này?</label><select id="meSel"><option value="A">Anh iu</option><option value="B">Em iu</option></select></div>
@@ -415,11 +436,12 @@ function renderSetup(){
     </form></div>
     ${S.mode==='local'?'<div class="card" style="display:flex;flex-direction:column;gap:8px"><b>Người ấy đã tạo nhà rồi?</b><p class="mu sm" style="margin:0">Mở link mời người ấy gửi, hoặc quét mã QR. Muốn tự tạo nhà dùng chung 2 máy: kết nối Firebase trong cài đặt.</p><button class="btn ghost" id="toSync">⚙️ Kết nối 2 máy</button></div>':''}`;
   const ts=$('#toSync');if(ts)ts.onclick=()=>openSettings();
+  bindEmojiPick($('#fSetup'));
   $('#fSetup').onsubmit=async ev=>{
     ev.preventDefault();
     const st=defaultState();
     st.names={A:$('#nA').value.trim()||'Anh iu',B:$('#nB').value.trim()||'Em iu'};
-    st.emoji={A:$('#eA').value,B:$('#eB').value};
+    st.emoji={A:$('#eA').value.trim()||'👦',B:$('#eB').value.trim()||'👧'};
     st.startDate=$('#sd').value;
     const me=$('#meSel').value;
     if(S.mode==='artifact'&&S.myId)st.members={[S.myId]:me};

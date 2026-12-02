@@ -39,10 +39,10 @@ function openSettings(){
   </div>
   <form id="fSet" style="display:flex;flex-direction:column;gap:12px">
     <div class="grid2">
-      <div class="field"><label for="sA">Tên người 1</label><input id="sA" maxlength="20" value="${esc(st.names.A)}"></div>
-      <div class="field"><label for="seA">Biểu tượng 1</label><input id="seA" maxlength="4" value="${esc(st.emoji.A)}"></div>
-      <div class="field"><label for="sB">Tên người 2</label><input id="sB" maxlength="20" value="${esc(st.names.B)}"></div>
-      <div class="field"><label for="seB">Biểu tượng 2</label><input id="seB" maxlength="4" value="${esc(st.emoji.B)}"></div>
+      <div class="field"><label for="sA">Tên của Anh iu</label><input id="sA" maxlength="20" value="${esc(st.names.A)}"></div>
+      ${emojiField('seA',st.emoji.A,'Biểu tượng 1')}
+      <div class="field"><label for="sB">Tên của Em iu</label><input id="sB" maxlength="20" value="${esc(st.names.B)}"></div>
+      ${emojiField('seB',st.emoji.B,'Biểu tượng 2')}
     </div>
     <div class="field"><label for="sSd">Ngày bắt đầu</label><input type="date" id="sSd" value="${esc(st.startDate)}" max="${todayKey()}"></div>
     <label class="row sm"><input type="checkbox" id="sCf" ${st.countFirstDay?'checked':''} style="width:auto"> Tính ngày bắt đầu là ngày thứ 1</label>
@@ -60,7 +60,7 @@ function openSettings(){
   ${prefsHtml()}
   <button class="btn ghost" id="resetBtn" style="color:var(--rose)">Xóa dữ liệu nhà</button>`;
   openSheet('Cài đặt',html,b=>{
-    bindSync();bindPrefs();
+    bindSync();bindPrefs();bindEmojiPick($('#fSet'));
     $('#sTheme').value=ls.get('theme','');
     $('#syncCode').value=b64e({...S.state,members:{}});
     $('#fSet').onsubmit=ev=>{ev.preventDefault();
