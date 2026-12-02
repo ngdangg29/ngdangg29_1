@@ -1,5 +1,5 @@
-<!-- Bản chạy độc lập (GitHub Pages / mở file). Nguồn: app.html -->
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#e0446c"><style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}</style></head><body><title>Nhà Của Đôi Ta</title>
+<!-- TỰ SINH từ app.html bằng build.py — sửa app.html rồi chạy lại build.py -->
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Đôi Ta"><meta name="theme-color" content="#e0446c"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png"><style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style></head><body><title>Nhà Của Đôi Ta</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600&display=swap" rel="stylesheet">
@@ -166,6 +166,34 @@ canvas{display:block;width:100%;border-radius:18px;background:var(--card2);touch
 .field label{font-size:13px;font-weight:600}
 .syncdot{width:8px;height:8px;border-radius:50%;background:var(--mu);display:inline-block}
 .syncdot.on{background:var(--mint)}
+/* v2 */
+.tab{position:relative}
+.tab .dot{position:absolute;top:2px;right:30%;width:9px;height:9px;border-radius:50%;background:var(--rose);border:2px solid var(--card)}
+.pill{display:inline-block;font:600 11px var(--fb);background:var(--rose);color:#fff;border-radius:99px;padding:1px 8px;vertical-align:middle}
+.card.flat{box-shadow:none}
+.caro{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;background:var(--ln);padding:3px;border-radius:12px}
+.caro button{aspect-ratio:1;background:var(--card);border-radius:5px;font-size:clamp(12px,4vw,20px);display:grid;place-items:center;padding:0;line-height:1}
+.caro button.last{background:var(--card2);box-shadow:inset 0 0 0 2px var(--sky)}
+.caro button.win{background:var(--rose2)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opts .btn{white-space:normal;min-height:52px}
+.opts .btn.ok{background:var(--mint);color:#fff;border-color:var(--mint)}
+.opts .btn.bad{background:var(--rose);color:#fff;border-color:var(--rose)}
+fieldset.kq{border:1px solid var(--ln);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:6px;margin:0}
+fieldset.kq legend{font-size:12px;font-weight:600;color:var(--mu);padding:0 4px}
+.treepic{width:84px;height:84px;font-size:54px;border-radius:24px;background:var(--card2);display:grid;place-items:center;flex:none}
+.treepic.wilt{filter:grayscale(.85) sepia(.4)}
+.treefix{position:absolute;left:84%;top:94%;transform:translate(-50%,-100%);font-size:64px;line-height:1;z-index:90;pointer-events:none;filter:drop-shadow(0 4px 3px rgba(0,0,0,.2))}
+.album{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.album button{aspect-ratio:1;padding:0;border-radius:12px;overflow:hidden;background:var(--card2)}
+.album img{width:100%;height:100%;object-fit:cover;display:block}
+.steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+.steps code,.mu code{font-size:11px;background:var(--card2);padding:1px 4px;border-radius:6px;word-break:break-all}
+.rm{display:flex;flex-direction:column;gap:10px}
+.rmi{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.vote{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.vote button{padding:6px 4px;border-radius:10px;background:var(--card2);border:1px solid var(--ln);font-size:13px}
+.vote button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 
@@ -173,6 +201,7 @@ canvas{display:block;width:100%;border-radius:18px;background:var(--card2);touch
   <header class="top">
     <div class="brand">💞 <span id="brandName">Nhà Của Đôi Ta</span></div>
     <span class="coin" title="Xu tình yêu">🪙 <b id="coins">0</b></span>
+    <button class="iconbtn" id="btnRoadmap" aria-label="Duyệt tính năng">💡</button>
     <button class="iconbtn" id="btnSettings" aria-label="Cài đặt">⚙️</button>
   </header>
   <main id="main"><div class="splash"><div><div class="beat">💗</div><p class="mu">Đang mở ngôi nhà của hai bạn…</p></div></div></main>
@@ -182,7 +211,7 @@ canvas{display:block;width:100%;border-radius:18px;background:var(--card2);touch
       <button class="tab" data-tab="house"><b>🏡</b>Biệt thự</button>
       <button class="tab" data-tab="pets"><b>🐾</b>Thú cưng</button>
       <button class="tab" data-tab="games"><b>🎮</b>Trò chơi</button>
-      <button class="tab" data-tab="memo"><b>📔</b>Kỷ niệm</button>
+      <button class="tab" data-tab="memo"><b>📔</b>Kỷ niệm<i class="dot" id="memoDot" hidden></i></button>
     </div>
   </nav>
 </div>
@@ -286,89 +315,160 @@ function floatAt(x,y,e='💗',n=6){for(let i=0;i<n;i++){const f=document.createE
 /* ================= TRẠNG THÁI & ĐỒNG BỘ ================= */
 function defaultState(){
   const room=(wall,floor,items)=>({wall,floor,items});
-  return {v:1,startDate:'',names:{A:'Anh',B:'Em'},emoji:{A:'👦',B:'👧'},countFirstDay:true,coins:300,members:{},
+  return {v:2,startDate:'',names:{A:'Anh',B:'Em'},emoji:{A:'👦',B:'👧'},countFirstDay:true,coins:300,members:{},
     house:{rooms:{
       living:room('rose','wood',[{id:'s1',k:'sofa',x:50,y:88,s:1.6,f:0},{id:'s2',k:'plant',x:15,y:86,s:1.1,f:0},{id:'s3',k:'frame',x:50,y:40,s:1,f:0}]),
       bed:room('lav','carpet',[{id:'s4',k:'bed',x:50,y:90,s:1.7,f:0},{id:'s5',k:'teddy',x:80,y:85,s:1,f:0}]),
       kitchen:room('cream','tile',[{id:'s6',k:'pot',x:40,y:82,s:1.1,f:0},{id:'s7',k:'coffee',x:65,y:82,s:.9,f:0}]),
-      garden:room('sky','grass',[{id:'s8',k:'tree',x:20,y:80,s:2,f:0},{id:'s9',k:'tulip',x:70,y:90,s:1,f:0}]),
+      garden:room('sky','grass',[{id:'s8',k:'tree',x:20,y:80,s:2,f:0},{id:'s9',k:'tulip',x:60,y:90,s:1,f:0}]),
     }},
     inv:{}, themes:{wall:['rose','cream','lav','sky'],floor:['wood','tile','grass','carpet']},
-    pets:[], foods:{fish:2,carrot:2}, dates:[], checkins:{}, pings:{}, best:{}, notesLocal:[]};
+    pets:[], foods:{fish:2,carrot:2}, dates:[], checkins:{}, pings:{}, best:{}, tree:{xp:0,stage:0,w:{}}, roadmap:{}};
 }
-const S={mode:'local',state:null,me:null,myId:null,db:null,ref:null,user:null,notes:[],writeChain:Promise.resolve(),readOnly:false,tab:ls.get('tab','home'),busy:false,pendingRender:false,synced:false};
+const S={mode:'local',B:null,state:null,me:null,myId:null,user:null,notes:[],photos:[],quizzes:[],ideas:[],caro:null,
+  writeChain:Promise.resolve(),readOnly:false,tab:ls.get('tab','home'),busy:false,pendingRender:false,synced:false,loadedOnce:{},remDone:false};
+
+/* Bộ chuyển đổi kho dữ liệu: cùng một giao diện cho Claude (db), Firebase và bộ nhớ máy */
+function flatten(o,pre=[],out=[]){for(const k in o){const v=o[k];if(v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length)flatten(v,pre.concat(k),out);else out.push([pre.concat(k),v])}return out}
+function wrapStore(docFn,colFn,fire){
+  const snapOf=s=>({id:s.id,exists:!!s.exists,data:s.exists?s.data():null,fromCache:!!(s.metadata&&s.metadata.fromCache)});
+  return {
+    doc(p){const r=docFn(p);return{
+      listen:(n,e)=>r.onSnapshot(s=>n(snapOf(s)),e||(()=>{})),
+      set:d=>r.set(d),
+      update:d=>{if(!fire)return r.update(d);const fl=flatten(d);if(!fl.length)return Promise.resolve();const FP=firebase.firestore.FieldPath,a=[];fl.forEach(([s,v])=>a.push(new FP(...s),v));return r.update(...a)},
+      delete:()=>r.delete()}},
+    col(p){const c=colFn(p);return{
+      add:d=>c.add(d),
+      listen:(field,lim,cb,e)=>c.orderBy(field,'desc').limit(lim).onSnapshot(q=>cb(q.docs.map(d=>({id:d.id,...d.data()}))),e||(()=>{}))}}
+  };
+}
+function localStore(){
+  let data=ls.get('db',null);
+  if(!data){data={};const old=ls.get('state',null);if(old){const notes=old.notesLocal||[];delete old.notesLocal;data['couple/main']=old;notes.forEach(n=>{data['notes/'+uid()]=n})}}
+  const subs=new Set(),cl=x=>JSON.parse(JSON.stringify(x));
+  const save=()=>{try{localStorage.setItem('ndt_db',JSON.stringify(data))}catch(e){toast('Bộ nhớ trình duyệt đã đầy — xóa bớt ảnh hoặc bật đồng bộ Firebase.');throw {code:'quota_exceeded'}}};
+  const emit=()=>setTimeout(()=>subs.forEach(f=>f()));
+  return {
+    doc(p){return{
+      listen(n){const f=()=>n({id:p.split('/').pop(),exists:p in data,data:p in data?cl(data[p]):null,fromCache:false});subs.add(f);setTimeout(f);return()=>subs.delete(f)},
+      set(d){data[p]=cl(d);save();emit();return Promise.resolve()},
+      update(d){if(!(p in data))return Promise.reject({code:'invalid_argument'});deepMerge(data[p],cl(d));save();emit();return Promise.resolve()},
+      delete(){delete data[p];save();emit();return Promise.resolve()}}},
+    col(p){const depth=p.split('/').length+1;return{
+      add(d){data[p+'/'+uid()]=cl(d);save();emit();return Promise.resolve()},
+      listen(field,lim,cb){const f=()=>cb(Object.keys(data).filter(k=>k.startsWith(p+'/')&&k.split('/').length===depth).map(k=>({id:k.split('/').pop(),...cl(data[k])})).sort((a,b)=>(b[field]||0)-(a[field]||0)).slice(0,lim));subs.add(f);setTimeout(f);return()=>subs.delete(f)}}}
+  };
+}
+const FB_V='10.12.2';
+function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('Không tải được thư viện Firebase (kiểm tra mạng)'));document.head.appendChild(s)})}
+async function firebaseStore(fb){
+  const base=`https://www.gstatic.com/firebasejs/${FB_V}/`;
+  if(!window.firebase){await loadScript(base+'firebase-app-compat.js');await Promise.all([loadScript(base+'firebase-auth-compat.js'),loadScript(base+'firebase-firestore-compat.js')])}
+  if(!firebase.apps.length)firebase.initializeApp(fb.c);
+  try{await firebase.auth().signInAnonymously()}catch(e){console.warn('Đăng nhập ẩn danh chưa bật',e)}
+  const fs=firebase.firestore(),root='couples/'+fb.k+'/';
+  return wrapStore(p=>fs.doc(root+p),p=>fs.collection(root+p),true);
+}
+function parseFirebaseConfig(txt){
+  const c={};String(txt).replace(/["']?(\w+)["']?\s*:\s*["']([^"']+)["']/g,(_,k,v)=>{c[k]=v});
+  return c.apiKey&&c.projectId&&c.appId?c:null;
+}
+const b64e=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o))));
+const b64d=s=>JSON.parse(decodeURIComponent(escape(atob(s))));
+function inviteLink(){const fb=ls.get('fb',null);if(!fb)return '';return location.origin+location.pathname+'#join='+encodeURIComponent(b64e(fb))}
+function readJoinHash(){
+  const h=location.hash;if(!h.startsWith('#join='))return;
+  try{const j=b64d(decodeURIComponent(h.slice(6)));if(j&&j.c&&j.k){ls.set('fb',j);ls.set('me',null);setTimeout(()=>toast('Đã nhận lời mời — đang vào nhà chung 💞'),300)}}catch(e){setTimeout(()=>toast('Link mời không hợp lệ'),300)}
+  history.replaceState(null,'',location.pathname+location.search);
+}
 
 function setState(patch,{silent}={}){
   deepMerge(S.state,patch);
-  if(S.mode==='db'){
-    const p=JSON.parse(JSON.stringify(patch));
-    S.writeChain=S.writeChain.then(()=>S.ref.update(p)).catch(e=>{
-      if(e&&e.code==='invalid_argument'){S.readOnly=true;toast('Bạn chỉ có quyền xem — nhờ người tạo cấp quyền Contributor/Editor.')}
-      else if(e&&e.code==='quota_exceeded')toast('Kho dữ liệu đã đầy.');
-      else toast('Chưa lưu được, kiểm tra mạng nhé.');
-    });
-  }else ls.set('state',S.state);
+  const p=JSON.parse(JSON.stringify(patch));
+  S.writeChain=S.writeChain.then(()=>S.B.doc('couple/main').update(p)).catch(e=>{
+    if(e&&(e.code==='invalid_argument'||e.code==='permission-denied')){S.readOnly=true;toast(S.mode==='firebase'?'Firebase từ chối ghi — kiểm tra Rules của Firestore.':'Bạn chỉ có quyền xem — nhờ người tạo cấp quyền Contributor/Editor.')}
+    else if(e&&e.code==='quota_exceeded')toast('Kho dữ liệu đã đầy.');
+    else toast('Chưa lưu được, kiểm tra mạng nhé.');
+  });
   renderTop();
   if(!silent)render();
 }
 function addCoins(n){setState({coins:Math.max(0,(S.state.coins||0)+n)},{silent:true});renderTop()}
 function spend(n){if((S.state.coins||0)<n){toast('Chưa đủ xu 🪙 — chơi mini game hoặc điểm danh để kiếm thêm.');return false}addCoins(-n);return true}
 
+let swReg=null;
 async function boot(){
-  bindChrome();
-  let db=null,user=null;
-  if(window.claude&&typeof window.claude.use==='function'){
+  bindChrome();readJoinHash();
+  const inClaude=!!(window.claude&&typeof window.claude.use==='function');
+  if(inClaude){
+    let db=null,user=null;
     try{[db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')])}catch(e){}
+    if(db){S.mode='artifact';S.user=user;try{S.myId=user?await user.id():null}catch(e){}S.B=wrapStore(p=>db.doc(p),p=>db.collection(p),false)}
   }
-  S.user=user;
-  if(db){
-    S.mode='db';S.db=db;S.ref=db.doc('couple/main');
-    try{S.myId=user?await user.id():null}catch(e){}
-    let loaded=false;
-    const tm=setTimeout(()=>{if(!loaded)$('#main').innerHTML='<div class="splash"><div><div class="beat">💗</div><p class="mu">Chưa kết nối được dữ liệu chung. Kiểm tra mạng, trang sẽ tự cập nhật khi kết nối lại.</p></div></div>'},10000);
-    S.ref.onSnapshot(snap=>{
-      if(!snap.fromCache){loaded=true;clearTimeout(tm);S.synced=true}
-      if(!snap.exists){if(!snap.fromCache){S.state=null;renderSetup()}return}
-      const prevPings=S.state&&S.state.pings;
-      S.state=deepMerge(defaultState(),snap.data||{});
-      if(snap.data&&snap.data.house&&snap.data.house.rooms){for(const r in snap.data.house.rooms){if(Array.isArray(snap.data.house.rooms[r].items))S.state.house.rooms[r].items=snap.data.house.rooms[r].items}}
-      resolveMe();checkPing(prevPings);
-      if(!S.me){renderWho();return}
-      requestRender();
-    },e=>{loaded=true;clearTimeout(tm);toast('Mất kết nối dữ liệu chung ('+(e&&e.code||'lỗi')+').')});
-    try{
-      db.collection('notes').orderBy('t','desc').limit(120).onSnapshot(q=>{S.notes=q.docs.map(d=>({id:d.id,...d.data})).reverse();if(S.tab==='memo')requestRender()},()=>{});
-    }catch(e){}
-  }else{
-    S.mode='local';
-    const st=ls.get('state',null);
-    if(!st){renderSetup();return}
-    S.state=deepMerge(defaultState(),st);resolveMe();
+  if(!S.B){const fb=ls.get('fb',null);if(fb&&!inClaude){try{S.B=await firebaseStore(fb);S.mode='firebase'}catch(e){toast((e&&e.message)||'Không kết nối được Firebase — tạm dùng dữ liệu trên máy')}}}
+  if(!S.B){S.mode='local';S.B=localStore()}
+  if(!inClaude&&'serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').then(r=>{swReg=r}).catch(()=>{})}
+  subscribeAll();
+}
+function subscribeAll(){
+  let loaded=false;
+  const tm=setTimeout(()=>{if(!loaded)$('#main').innerHTML='<div class="splash"><div><div class="beat">💗</div><p class="mu">Chưa kết nối được dữ liệu chung. Kiểm tra mạng, trang sẽ tự cập nhật khi kết nối lại.</p></div></div>'},10000);
+  S.B.doc('couple/main').listen(snap=>{
+    if(!snap.fromCache){loaded=true;clearTimeout(tm);S.synced=true}
+    if(!snap.exists){if(!snap.fromCache){S.state=null;renderSetup()}return}
+    S.state=deepMerge(defaultState(),snap.data||{});
+    resolveMe();
     if(!S.me){renderWho();return}
-    render();
-  }
+    checkPing();requestRender();reminders();
+  },e=>{loaded=true;clearTimeout(tm);toast('Mất kết nối dữ liệu chung ('+((e&&(e.code||e.message))||'lỗi')+')');if(!S.state)$('#main').innerHTML=`<div class="splash"><div><div style="font-size:40px">⚠️</div><p class="mu">Không đọc được dữ liệu chung.${S.mode==='firebase'?' Kiểm tra Rules của Firestore và bật đăng nhập Ẩn danh (xem hướng dẫn trong Cài đặt).':''}</p><button class="btn ghost" onclick="openSettings()">Mở cài đặt</button></div></div>`});
+  S.B.col('notes').listen('t',150,d=>{S.notes=d.reverse();onNew('notes',S.notes,'lời nhắn mới');if(S.tab==='memo')requestRender();updDot()});
+  S.B.col('photos').listen('t',90,d=>{S.photos=d;onNew('photos',d,'ảnh mới');if(S.tab==='memo')requestRender()});
+  S.B.col('quizzes').listen('t',40,d=>{S.quizzes=d;onNew('quizzes',d,'bộ câu đố mới cho bạn');refreshGamePanel()});
+  S.B.col('ideas').listen('t',100,d=>{S.ideas=d;S.rmRefresh&&S.rmRefresh()});
+  S.B.doc('games/caro').listen(s=>{const prev=S.caro;S.caro=s.exists?s.data:null;caroNotify(prev);refreshGamePanel()});
+}
+function onNew(kind,list,label){
+  if(!S.state||!S.me)return;
+  const key='seen_'+kind,seen=ls.get(key,0),mx=Math.max(seen,0,...list.map(x=>x.t||0));
+  if(!S.loadedOnce[kind]){S.loadedOnce[kind]=true;if(!seen){ls.set(key,mx);return}}
+  const fresh=list.filter(x=>x.from===partner()&&(x.t||0)>seen);
+  if(fresh.length){const msg=`${S.state.emoji[partner()]} ${nm(partner())}: ${fresh.length} ${label}`;toast(msg);notify(msg,fresh[fresh.length-1].text||fresh[0].cap||'Mở app để xem')}
+  ls.set(key,mx);
+}
+function notify(title,body){
+  try{if(S.mode==='artifact'||!('Notification' in window)||Notification.permission!=='granted'||!document.hidden)return;
+    if(swReg)swReg.showNotification(title,{body,icon:'icon-192.png',badge:'icon-192.png',tag:'ndt-'+Date.now()});else new Notification(title,{body,icon:'icon-192.png'})}catch(e){}
+}
+function reminders(){
+  if(S.remDone)return;S.remDone=true;
+  const k='rem_'+todayKey();if(ls.get(k,false))return;ls.set(k,true);
+  const msgs=[];
+  upcomingDates().filter(d=>d.left<=1).forEach(d=>msgs.push(`${d.e} ${d.title} ${d.left===0?'là hôm nay!':'là ngày mai!'}`));
+  const nx=nextMilestone();if(nx&&dayDiff(new Date(),nx.date)<=1)msgs.push(`🎉 Cột mốc ${nx.n} ${dayDiff(new Date(),nx.date)===0?'là hôm nay!':'vào ngày mai!'}`);
+  if(msgs.length){setTimeout(()=>toast(msgs.join(' · ')),1200);msgs.forEach(m=>notify('Nhà Của Đôi Ta',m))}
 }
 function resolveMe(){
   S.me=null;
-  if(S.mode==='db'&&S.myId&&S.state.members&&S.state.members[S.myId])S.me=S.state.members[S.myId];
+  if(S.mode==='artifact'&&S.myId&&S.state.members&&S.state.members[S.myId])S.me=S.state.members[S.myId];
   if(!S.me){const l=ls.get('me',null);if(l==='A'||l==='B')S.me=l}
 }
 function partner(){return S.me==='A'?'B':'A'}
-function nm(w){return (S.state.names&&S.state.names[w])||(w==='A'?'Anh':'Em')}
+function nm(w){return (S.state&&S.state.names&&S.state.names[w])||(w==='A'?'Anh':'Em')}
 function requestRender(){const a=document.activeElement;if(S.busy||(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&$('#main').contains(a))){S.pendingRender=true;renderTop();return}render()}
 document.addEventListener('focusout',()=>setTimeout(()=>{if(S.pendingRender&&!S.busy){S.pendingRender=false;render()}},50));
-
-function checkPing(prev){
+function checkPing(){
   if(!S.me||!S.state.pings)return;
-  const p=S.state.pings[partner()];
-  const seen=ls.get('pingSeen',0);
-  if(p&&p.t>seen){ls.set('pingSeen',p.t);if(Date.now()-p.t<6*3600e3){toast(`${S.state.emoji[partner()]} ${nm(partner())} vừa gửi: ${p.msg||'Nhớ bạn quá!'}`);floatAt(innerWidth/2,innerHeight/2,'💗',10)}}
+  const p=S.state.pings[partner()],seen=ls.get('pingSeen',0);
+  if(p&&p.t>seen){ls.set('pingSeen',p.t);if(Date.now()-p.t<6*3600e3){const m=`${S.state.emoji[partner()]} ${nm(partner())} vừa gửi: ${p.msg||'Nhớ bạn quá!'}`;toast(m);notify('Nhà Của Đôi Ta',m);floatAt(innerWidth/2,innerHeight/2,'💗',10)}}
 }
+function updDot(){const d=$('#memoDot');if(!d||!S.state)return;const r=ls.get('readNotes',0);d.hidden=!S.notes.some(n=>n.from===partner()&&n.t>r)}
 
 /* ================= KHUNG ================= */
 function bindChrome(){
   document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{S.tab=b.dataset.tab;ls.set('tab',S.tab);stopGames();render();window.scrollTo(0,0)});
-  $('#btnSettings').onclick=()=>S.state&&openSettings();
+  $('#btnSettings').onclick=()=>openSettings();
+  $('#btnRoadmap').onclick=()=>S.state&&S.me&&openRoadmap();
 }
 function renderTop(){
   if(!S.state)return;
@@ -380,7 +480,7 @@ function render(){
   $('#tabs').hidden=false;renderTop();
   document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===S.tab?'page':'false'));
   const v={home:viewHome,house:viewHouse,pets:viewPets,games:viewGames,memo:viewMemo}[S.tab]||viewHome;
-  v($('#main'));
+  v($('#main'));updDot();
 }
 
 /* ================= THIẾT LẬP ================= */
@@ -400,7 +500,9 @@ function renderSetup(){
       <div class="field"><label for="sd">Ngày bắt đầu yêu nhau</label><input type="date" id="sd" required max="${todayKey()}"></div>
       <div class="field"><label for="meSel">Bạn là ai trên máy này?</label><select id="meSel"><option value="A">Người 1</option><option value="B">Người 2</option></select></div>
       <button class="btn" type="submit">Tạo nhà 🏡</button>
-    </form></div>`;
+    </form></div>
+    ${S.mode==='local'?'<div class="card" style="display:flex;flex-direction:column;gap:8px"><b>Người ấy đã tạo nhà rồi?</b><p class="mu sm" style="margin:0">Mở link mời người ấy gửi, hoặc quét mã QR. Muốn tự tạo nhà dùng chung 2 máy: kết nối Firebase trong cài đặt.</p><button class="btn ghost" id="toSync">⚙️ Kết nối 2 máy</button></div>':''}`;
+  const ts=$('#toSync');if(ts)ts.onclick=()=>openSettings();
   $('#fSetup').onsubmit=async ev=>{
     ev.preventDefault();
     const st=defaultState();
@@ -408,10 +510,9 @@ function renderSetup(){
     st.emoji={A:$('#eA').value,B:$('#eB').value};
     st.startDate=$('#sd').value;
     const me=$('#meSel').value;
-    if(S.mode==='db'&&S.myId)st.members={[S.myId]:me};
+    if(S.mode==='artifact'&&S.myId)st.members={[S.myId]:me};
     ls.set('me',me);S.me=me;S.state=st;
-    if(S.mode==='db'){try{await S.ref.set(st)}catch(e){toast('Không tạo được — tài khoản này chỉ có quyền xem.');return}}
-    else ls.set('state',st);
+    try{await S.B.doc('couple/main').set(st)}catch(e){toast(S.mode==='firebase'?'Firebase từ chối ghi — kiểm tra Rules.':'Không tạo được — tài khoản này chỉ có quyền xem.');return}
     render();toast('Chào mừng về nhà 💗');
   };
 }
@@ -422,7 +523,7 @@ function renderWho(){
     <div class="grid2">${['A','B'].map(w=>`<button class="card" data-me="${w}" style="display:flex;flex-direction:column;align-items:center;gap:6px"><span style="font-size:44px">${esc(S.state.emoji[w])}</span><b>${esc(nm(w))}</b></button>`).join('')}</div></div>`;
   document.querySelectorAll('[data-me]').forEach(b=>b.onclick=()=>{
     const w=b.dataset.me;S.me=w;ls.set('me',w);
-    if(S.mode==='db'&&S.myId)setState({members:{[S.myId]:w}},{silent:true});
+    if(S.mode==='artifact'&&S.myId)setState({members:{[S.myId]:w}},{silent:true});
     render();
   });
 }
@@ -485,6 +586,8 @@ function viewHome(m){
     ${mine&&theirs?'<div class="sm" style="color:var(--mint);font-weight:600">Cả hai đã điểm danh hôm nay 💞 +20 🪙 thưởng đôi</div>':''}
   </section>
 
+  ${treeCard()}
+
   ${nx?`<section class="card" style="display:flex;flex-direction:column;gap:10px">
     <div class="ms"><div class="badge">${esc(String(nx.short))}</div><div class="sp"><div class="lbl">Cột mốc tiếp theo</div><div class="fd" style="font-size:20px">${esc(nx.n)} — ${fmtD(nx.date)}</div><div class="mu sm">${left===0?'Chính là hôm nay! 🎉':'còn '+left+' ngày'}</div></div></div>
     <div class="prog"><i style="width:${pct}%"></i></div></section>`:''}
@@ -497,6 +600,7 @@ function viewHome(m){
   m.querySelectorAll('[data-mood]').forEach(b=>b.onclick=ev=>checkin(b.dataset.mood,ev));
   $('#btnMiss').onclick=ev=>ping('Nhớ bạn quá! 💗',ev,'💗');
   $('#btnHug').onclick=ev=>ping('Ôm một cái thật chặt 🤗',ev,'🤗');
+  const bw=$('#btnWater');if(bw)bw.onclick=water;
   m.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{S.tab=b.dataset.go;ls.set('tab',S.tab);render()});
 }
 function tickClock(){const c=$('#clk');if(!c){clearInterval(clockTimer);return}const n=new Date();c.textContent=`${pad(n.getHours())}:${pad(n.getMinutes())}:${pad(n.getSeconds())}`;const dn=$('#dayN');if(dn){const v=countDays().toLocaleString('vi-VN');if(dn.textContent!==v)dn.textContent=v}}
@@ -514,7 +618,7 @@ function ping(msg,ev,e){
   if(Date.now()-last<15000){toast('Từ từ thôi, vừa gửi xong mà 😄');return}
   setState({pings:{[S.me]:{t:Date.now(),msg}}},{silent:true});
   floatAt(ev.clientX,ev.clientY,e,8);
-  toast(S.mode==='db'?`Đã gửi tới ${nm(partner())} — họ sẽ thấy khi mở app.`:'Đã lưu. Bật chế độ dùng chung để người ấy nhận được nhé.');
+  toast(S.mode!=='local'?`Đã gửi tới ${nm(partner())} — họ sẽ thấy khi mở app.`:'Đã lưu. Bật chế độ dùng chung để người ấy nhận được nhé.');
 }
 
 /* ================= BIỆT THỰ ================= */
@@ -534,6 +638,7 @@ function viewHouse(m){
     <div class="floor" style="background:${F_BY[r.floor]?.v||F_BY.wood.v}"></div>
     ${H.room!=='garden'?'<div class="win" style="left:8%"></div><div class="win" style="right:8%"></div>':''}
     ${r.items.map(it=>{const c=CAT_BY[it.k];if(!c)return'';return `<div class="it ${it.f?'flip':''} ${H.sel===it.id?'sel':''}" data-id="${esc(it.id)}" style="left:${it.x}%;top:${it.y}%;font-size:${(it.s||1)*36}px;z-index:${Math.round(it.y)}"><span>${c.e}</span></div>`}).join('')}
+    ${H.room==='garden'?`<div class="treefix" title="Cây tình yêu">${TREE[treeStage(st.tree.xp||0)].e}</div>`:''}
     ${pets.map((p,i)=>`<div class="pet-walk" style="left:${30+i*20}%;top:93%;z-index:200;animation-delay:${-i*2}s">${P_BY[p.k]?.e||'🐾'}</div>`).join('')}
     ${H.edit?'<div class="edittag">Kéo để di chuyển · chạm để chọn</div>':''}
   </div>
@@ -697,22 +802,173 @@ function openFoodShop(){
 }
 
 /* ================= MINI GAME ================= */
-let G={stop:null};
+let G={stop:null,cur:null,know:{view:'list'}};
 function stopGames(){if(G.stop){G.stop();G.stop=null}S.busy=false}
 function bestOf(g){const b=S.state.best[g]||{};return b}
 function setBest(g,score,lowerBetter){const b=bestOf(g)[S.me];if(b==null||(lowerBetter?score<b:score>b)){setState({best:{[g]:{[S.me]:score}}},{silent:true});return true}return false}
 function viewGames(m){
-  stopGames();
-  const bm=bestOf('memory'),bc=bestOf('catch');
+  const keep=(G.cur==='caro'||G.cur==='know')?G.cur:null,keepKnow=G.know;
+  stopGames();G.cur=null;
+  const bm=bestOf('memory'),bc=bestOf('catch'),c=S.caro,sc=(c&&c.score)||{A:0,B:0};
+  const waitMe=S.quizzes.filter(q=>q.from===partner()&&!q.ans).length;
+  const myTurn=c&&!c.win&&c.turn===S.me;
   m.innerHTML=`<h2 style="font-size:24px">Trò chơi đôi ta</h2>
   <div class="games">
+    <button class="gcard" data-g="caro"><b>⭕</b><h3>Cờ caro đôi${myTurn?' <span class="pill">Đến lượt bạn</span>':''}</h3><span class="mu sm">Chơi cùng người ấy, 5 quân liền là thắng. Thắng +30 🪙</span><span class="sm">Tỉ số: ${esc(nm('A'))} ${sc.A||0} – ${sc.B||0} ${esc(nm('B'))}</span></button>
+    <button class="gcard" data-g="know"><b>🧠</b><h3>Ai hiểu ai hơn${waitMe?` <span class="pill">${waitMe} bộ chờ bạn</span>`:''}</h3><span class="mu sm">Ra câu đố về bản thân, người kia đoán. Đúng mỗi câu +10 🪙</span><span class="sm">${knowScoreLine()}</span></button>
     <button class="gcard" data-g="memory"><b>🃏</b><h3>Lật thẻ tình yêu</h3><span class="mu sm">Ghép 8 cặp thẻ. Ít lượt = nhiều xu (tới 50 🪙)</span><span class="sm">Kỷ lục: ${esc(nm('A'))} ${bm.A??'–'} · ${esc(nm('B'))} ${bm.B??'–'} lượt</span></button>
     <button class="gcard" data-g="catch"><b>🧺</b><h3>Hứng tim</h3><span class="mu sm">Hứng ❤️, né 💔. Điểm ÷2 = xu (tới 60 🪙)</span><span class="sm">Kỷ lục: ${esc(nm('A'))} ${bc.A??'–'} · ${esc(nm('B'))} ${bc.B??'–'}</span></button>
     <button class="gcard" data-g="quiz"><b>💬</b><h3>Câu hỏi yêu thương</h3><span class="mu sm">Bốc thẻ câu hỏi để hai bạn hiểu nhau hơn. +5 🪙/ngày</span></button>
     <button class="gcard" data-g="wheel"><b>🎡</b><h3>Vòng quay hẹn hò</h3><span class="mu sm">Không biết đi đâu? Quay để chọn buổi hẹn.</span></button>
   </div>
   <div id="gameArea"></div>`;
-  m.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{stopGames();({memory:gMemory,catch:gCatch,quiz:gQuiz,wheel:gWheel})[b.dataset.g]($('#gameArea'));$('#gameArea').scrollIntoView({behavior:'smooth',block:'start'})});
+  m.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>openGame(b.dataset.g));
+  if(keep){openGame(keep,true);if(keep==='know'&&keepKnow&&keepKnow.view==='result'){G.know=keepKnow;gKnow($('#gameArea'))}}
+}
+function openGame(g,noScroll){
+  stopGames();G.cur=g;if(g==='know')G.know={view:'list'};
+  ({memory:gMemory,catch:gCatch,quiz:gQuiz,wheel:gWheel,caro:gCaro,know:gKnow})[g]($('#gameArea'));
+  if(!noScroll)$('#gameArea').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function refreshGamePanel(){
+  if(S.tab!=='games'||!S.state||!S.me)return;const a=$('#gameArea');if(!a)return;
+  if(G.cur==='caro')gCaro(a);
+  else if(G.cur==='know'&&G.know.view==='list')gKnow(a);
+  else if(!G.cur)requestRender();
+}
+function closeGame(a){stopGames();G.cur=null;a.innerHTML=''}
+
+/* ---- Cờ caro 10x10, đồng bộ qua tài liệu games/caro ---- */
+const CN=10;
+function caroNew(){
+  const c=S.caro,x=c?(c.x==='A'?'B':'A'):'A';
+  const d={b:'.'.repeat(CN*CN),x,turn:x,win:'',line:[],last:-1,score:(c&&c.score)||{A:0,B:0},t:Date.now()};
+  S.caro=d;S.B.doc('games/caro').set(d).catch(()=>toast('Chưa lưu được ván mới'));gCaro($('#gameArea'));
+}
+function caroWin(b,i,s){const r=Math.floor(i/CN),c=i%CN;
+  for(const [dr,dc] of [[0,1],[1,0],[1,1],[1,-1]]){const cells=[i];for(const k of [1,-1]){let rr=r+dr*k,cc=c+dc*k;while(rr>=0&&rr<CN&&cc>=0&&cc<CN&&b[rr*CN+cc]===s){cells.push(rr*CN+cc);rr+=dr*k;cc+=dc*k}}if(cells.length>=5)return cells}return null}
+function caroMove(i){
+  const c=S.caro;if(!c||c.win||c.turn!==S.me||c.b[i]!=='.')return;
+  const sym=c.x===S.me?'X':'O',b=c.b.slice(0,i)+sym+c.b.slice(i+1),line=caroWin(b,i,sym);
+  const patch={b,turn:partner(),last:i,t:Date.now()};
+  if(line){patch.win=S.me;patch.line=line;patch.score={A:c.score.A||0,B:c.score.B||0,[S.me]:(c.score[S.me]||0)+1};addCoins(30);toast('Bạn thắng! +30 🪙');floatAt(innerWidth/2,innerHeight/2,'🏆',8)}
+  else if(!b.includes('.'))patch.win='draw';
+  S.caro={...c,...patch};S.B.doc('games/caro').update(patch).catch(()=>toast('Chưa gửi được nước đi'));gCaro($('#gameArea'));
+}
+function caroNotify(prev){
+  const c=S.caro;if(!c||!prev||!S.state||!S.me)return;
+  if(c.turn===S.me&&prev.turn!==S.me&&!c.win){notify('Cờ caro ⭕',`${nm(partner())} đã đi, đến lượt bạn!`);if(!(S.tab==='games'&&G.cur==='caro'))toast(`⭕ ${nm(partner())} đã đi, đến lượt bạn`)}
+  if(c.win&&c.win===partner()&&!prev.win){toast(`${nm(partner())} thắng ván caro rồi 😝`);notify('Cờ caro ⭕',`${nm(partner())} thắng ván này!`)}
+}
+function gCaro(a){
+  if(!a)return;G.cur='caro';const c=S.caro;
+  const head=`<div class="row"><h3>⭕ Cờ caro đôi</h3><span class="sp"></span><button class="btn ghost sm" id="gx">Đóng</button></div>`;
+  if(!c){a.innerHTML=`<section class="card" style="display:flex;flex-direction:column;gap:12px">${head}<p class="mu sm" style="margin:0">Chưa có ván nào. Bắt đầu rồi rủ ${esc(nm(partner()))} vào chơi nhé — mỗi người đi khi đến lượt, không cần online cùng lúc.</p><button class="btn" id="cnew">Bắt đầu ván mới</button></section>`;
+    $('#gx').onclick=()=>closeGame(a);$('#cnew').onclick=caroNew;return}
+  const mySym=c.x===S.me?'X':'O',icon=s=>s==='X'?'❌':s==='O'?'⭕':'';
+  const st=c.win==='draw'?'Hòa rồi!':c.win?(c.win===S.me?'Bạn thắng 🎉':`${esc(nm(c.win))} thắng`):c.turn===S.me?`Đến lượt bạn (${icon(mySym)})`:`Chờ ${esc(nm(partner()))} đi…`;
+  const line=new Set(c.line||[]);
+  a.innerHTML=`<section class="card" style="display:flex;flex-direction:column;gap:10px">${head}
+    <div class="row sm"><b>${st}</b><span class="sp"></span><span class="mu">${esc(nm('A'))} ${c.score.A||0} – ${c.score.B||0} ${esc(nm('B'))}</span></div>
+    <div class="caro" role="grid" aria-label="Bàn cờ caro">${[...c.b].map((s,i)=>`<button data-c="${i}" class="${i===c.last?'last':''} ${line.has(i)?'win':''}" aria-label="Ô ${i+1}${s!=='.'?' '+s:''}" ${s!=='.'||c.win||c.turn!==S.me?'tabindex="-1"':''}>${icon(s)}</button>`).join('')}</div>
+    <div class="row"><span class="mu sm">Bạn là ${icon(mySym)} · ${icon('X')} đi trước</span><span class="sp"></span><button class="btn ${c.win?'':'ghost'} sm" id="cnew">${c.win?'Ván mới':'Bỏ ván, chơi lại'}</button></div></section>`;
+  $('#gx').onclick=()=>closeGame(a);
+  a.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>caroMove(+b.dataset.c));
+  $('#cnew').onclick=e=>{const bt=e.currentTarget;if(!c.win&&!bt.dataset.c){bt.dataset.c='1';bt.textContent='Chạm lần nữa để xác nhận';return}caroNew()};
+}
+
+/* ---- Ai hiểu ai hơn: đố nhau về bản thân ---- */
+const KNOW_Q=['Món ăn mình thích nhất?','Đồ uống mình hay gọi nhất?','Màu mình thích nhất?','Nơi mình muốn đi du lịch nhất?','Mình sợ nhất con gì?','Ca sĩ / nhóm nhạc mình thích?','Bộ phim mình xem đi xem lại?','Mùa mình thích nhất trong năm?','Mình thường ngủ lúc mấy giờ?','Biệt danh hồi nhỏ của mình?','Điều làm mình bực nhất?','Món quà mình mong được tặng?','Môn thể thao mình thích?','Mình thích được gọi bằng tên gì?','Mình hay làm gì khi buồn?','Ước mơ hồi nhỏ của mình?'];
+function knowScoreLine(){const t={A:[0,0],B:[0,0]};S.quizzes.forEach(q=>{if(!q.ans)return;const g=q.from==='A'?'B':'A';t[g][0]+=q.ans.score||0;t[g][1]+=(q.items||[]).length});
+  return `Đoán đúng: ${esc(nm('A'))} ${t.A[0]}/${t.A[1]} · ${esc(nm('B'))} ${t.B[0]}/${t.B[1]}`}
+function gKnow(a){
+  if(!a)return;G.cur='know';const v=G.know||(G.know={view:'list'});
+  const head=t=>`<div class="row"><h3>🧠 ${t}</h3><span class="sp"></span><button class="btn ghost sm" id="gx">${v.view==='list'?'Đóng':'← Quay lại'}</button></div>`;
+  const back=()=>{$('#gx').onclick=()=>{if(v.view==='list')closeGame(a);else{G.know={view:'list'};S.busy=false;gKnow(a)}}};
+  if(v.view==='list'){
+    const forMe=S.quizzes.filter(q=>q.from===partner()&&!q.ans),mine=S.quizzes.filter(q=>q.from===S.me),done=S.quizzes.filter(q=>q.from===partner()&&q.ans);
+    a.innerHTML=`<section class="card" style="display:flex;flex-direction:column;gap:12px">${head('Ai hiểu ai hơn')}
+      <div class="sm">${knowScoreLine()}</div>
+      <button class="btn" id="kNew">✍️ Ra đề về bạn cho ${esc(nm(partner()))}</button>
+      <div class="lbl">Đề chờ bạn trả lời</div>
+      ${forMe.length?forMe.map(q=>`<div class="row"><span>${esc(S.state.emoji[q.from])} ${(q.items||[]).length} câu · ${fmtD(new Date(q.t))}</span><span class="sp"></span><button class="btn sm" data-play="${esc(q.id)}">Trả lời</button></div>`).join(''):`<p class="mu sm" style="margin:0">Chưa có. Nhắc ${esc(nm(partner()))} ra đề nhé!</p>`}
+      <div class="lbl">Đề bạn đã ra</div>
+      ${mine.length?mine.slice(0,8).map(q=>`<div class="row sm"><span>${fmtD(new Date(q.t))} · ${(q.items||[]).length} câu</span><span class="sp"></span>${q.ans?`<b style="color:var(--mint)">${esc(nm(partner()))} đúng ${q.ans.score}/${q.items.length}</b>`:'<span class="mu">chưa trả lời</span>'}</div>`).join(''):'<p class="mu sm" style="margin:0">Bạn chưa ra đề nào.</p>'}
+      ${done.length?`<div class="lbl">Bạn đã đoán</div>${done.slice(0,5).map(q=>`<div class="row sm"><span>${fmtD(new Date(q.t))}</span><span class="sp"></span><b>${q.ans.score}/${q.items.length} đúng</b></div>`).join('')}`:''}
+    </section>`;
+    back();$('#kNew').onclick=()=>{G.know={view:'create'};gKnow(a)};
+    a.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>{G.know={view:'play',id:b.dataset.play,i:0,picks:[]};gKnow(a)});
+    return;
+  }
+  if(v.view==='create'){
+    S.busy=true;
+    const row=i=>`<fieldset class="kq"><legend>Câu ${i+1}${i>=3?' (không bắt buộc)':''}</legend>
+      <select id="kq${i}" aria-label="Chọn câu hỏi ${i+1}">${KNOW_Q.map((q,j)=>`<option ${j===(i*3)%KNOW_Q.length?'selected':''}>${esc(q)}</option>`).join('')}<option value="__">✏️ Tự viết câu hỏi…</option></select>
+      <input id="kc${i}" placeholder="Câu hỏi của bạn" maxlength="80" hidden>
+      <input id="ka${i}" placeholder="Đáp án ĐÚNG" maxlength="40">
+      <input id="kw${i}" placeholder="2–3 đáp án sai, cách nhau dấu phẩy" maxlength="120"></fieldset>`;
+    a.innerHTML=`<section class="card" style="display:flex;flex-direction:column;gap:12px">${head('Ra đề về bạn')}
+      <p class="mu sm" style="margin:0">Điền ít nhất 3 câu. ${esc(nm(partner()))} sẽ chọn trong các đáp án đã trộn.</p>
+      <form id="kForm" style="display:flex;flex-direction:column;gap:10px">${[0,1,2,3,4].map(row).join('')}<button class="btn" type="submit">Gửi đề 💌 (+20 🪙)</button></form></section>`;
+    back();
+    [0,1,2,3,4].forEach(i=>{$('#kq'+i).onchange=e=>{$('#kc'+i).hidden=e.target.value!=='__'}});
+    $('#kForm').onsubmit=async ev=>{ev.preventDefault();const items=[];
+      for(let i=0;i<5;i++){const q=$('#kq'+i).value==='__'?$('#kc'+i).value.trim():$('#kq'+i).value;const c=$('#ka'+i).value.trim();const w=[...new Set($('#kw'+i).value.split(/[,;]/).map(s=>s.trim()).filter(s=>s&&s!==c))].slice(0,3);
+        if(!q||!c)continue;if(w.length<2){toast(`Câu ${i+1}: cần ít nhất 2 đáp án sai`);return}
+        const o=[c,...w].sort(()=>Math.random()-.5);items.push({q,o,c:o.indexOf(c)})}
+      if(items.length<3){toast('Cần ít nhất 3 câu có đáp án đúng');return}
+      try{await S.B.col('quizzes').add({from:S.me,t:Date.now(),items})}catch(e){toast('Chưa gửi được đề, thử lại nhé');return}
+      S.busy=false;const k='knowCoin_'+todayKey();if(!ls.get(k,false)){ls.set(k,true);addCoins(20)}
+      toast(`Đã gửi đề cho ${nm(partner())} 💌`);G.know={view:'list'};gKnow(a)};
+    return;
+  }
+  if(v.view==='play'){
+    const q=S.quizzes.find(x=>x.id===v.id);if(!q){G.know={view:'list'};gKnow(a);return}
+    S.busy=true;const it=q.items[v.i];
+    a.innerHTML=`<section class="card" style="display:flex;flex-direction:column;gap:12px">${head(`Câu ${v.i+1}/${q.items.length}`)}
+      <div class="qcard" style="min-height:110px;font-size:20px">${esc(it.q.replace('mình',nm(q.from)))}</div>
+      <div class="opts">${it.o.map((o,j)=>`<button class="btn ghost" data-o="${j}">${esc(o)}</button>`).join('')}</div></section>`;
+    back();
+    a.querySelectorAll('[data-o]').forEach(b=>b.onclick=async()=>{
+      const j=+b.dataset.o;a.querySelectorAll('[data-o]').forEach(x=>{x.disabled=true;if(+x.dataset.o===it.c)x.classList.add('ok')});if(j!==it.c)b.classList.add('bad');
+      v.picks.push(j);
+      await new Promise(r=>setTimeout(r,900));
+      if(v.i+1<q.items.length){v.i++;gKnow(a);return}
+      const score=v.picks.filter((p,k)=>p===q.items[k].c).length;S.busy=false;
+      try{await S.B.doc('quizzes/'+q.id).update({ans:{picks:v.picks,score,t:Date.now()}})}catch(e){toast('Chưa lưu được kết quả')}
+      G.know={view:'result',score,n:q.items.length};gKnow(a);
+      if(score)addCoins(score*10);
+    });
+  }
+  if(v.view==='result'){const score=v.score,n=v.n;
+      a.innerHTML=`<section class="card" style="display:flex;flex-direction:column;gap:12px;text-align:center"><div style="font-size:54px">${score===n?'🏆':score>=n/2?'💞':'🙈'}</div><h3>Bạn đoán đúng ${score}/${n} câu</h3><p class="mu sm" style="margin:0">+${score*10} 🪙 · ${score===n?'Hiểu nhau tuyệt đối!':'Hỏi thêm người ấy để hiểu hơn nhé.'}</p><button class="btn" id="kBack">Về danh sách</button></section>`;
+      $('#kBack').onclick=()=>{G.know={view:'list'};gKnow(a)};
+  }
+}
+
+/* ---- Cây tình yêu ---- */
+const TREE=[{n:'Hạt mầm',e:'🌰',x:0},{n:'Mầm non',e:'🌱',x:30},{n:'Cây con',e:'🌿',x:100},{n:'Cây nhỏ',e:'🪴',x:220},{n:'Cây lớn',e:'🌳',x:400},{n:'Cây nở hoa',e:'🌸',x:700},{n:'Cây kết trái',e:'🍎',x:1100},{n:'Cây tình yêu vĩnh cửu',e:'💖',x:1600}];
+function treeStage(xp){let s=0;TREE.forEach((t,i)=>{if(xp>=t.x)s=i});return s}
+function treeDry(){const w=S.state.tree.w||{},k=Object.keys(w).sort();return k.length?dayDiff(parseD(k[k.length-1]),new Date()):0}
+function treeCard(){
+  const t=S.state.tree||{},xp=t.xp||0,s=treeStage(xp),cur=TREE[s],nx=TREE[s+1],w=(t.w||{})[todayKey()]||{},dry=treeDry(),wilt=dry>=3&&xp>0;
+  const pct=nx?(xp-cur.x)/(nx.x-cur.x)*100:100;
+  return `<section class="card" style="display:flex;flex-direction:column;gap:10px">
+    <div class="row" style="gap:14px;flex-wrap:nowrap"><div class="treepic ${wilt?'wilt':''}" aria-hidden="true">${cur.e}</div>
+      <div class="sp" style="display:flex;flex-direction:column;gap:6px"><div class="lbl">Cây tình yêu</div><div class="fd" style="font-size:20px">${cur.n}${wilt?' · đang héo':''}</div>
+        <div class="prog"><i style="width:${clamp(pct,2,100)}%;background:linear-gradient(90deg,#8fd8a0,var(--mint))"></i></div>
+        <div class="mu sm">${nx?`${xp}/${nx.x} điểm → ${nx.n} ${nx.e}`:'Đã đạt cấp cao nhất 💖'} · hôm nay ${['A','B'].map(x=>`${esc(S.state.emoji[x])}${w[x]?'✅':'⬜'}`).join(' ')}</div></div></div>
+    <button class="btn mint" id="btnWater" ${w[S.me]?'disabled':''}>${w[S.me]?'Hôm nay bạn đã tưới 💧':'💧 Tưới cây hôm nay (+10)'}</button>
+    ${wilt?`<div class="sm" style="color:var(--rose)">Đã ${dry} ngày chưa ai tưới cây!</div>`:'<div class="mu sm">Cả hai cùng tưới trong ngày: thêm +10 điểm và +20 🪙. Cây lớn thêm một bậc: +60 🪙.</div>'}</section>`;
+}
+function water(ev){
+  const k=todayKey(),w=(S.state.tree.w||{})[k]||{};
+  if(w[S.me]){toast('Hôm nay bạn tưới rồi, mai tưới tiếp nhé 💧');return}
+  let xp=(S.state.tree.xp||0)+10,coins=S.state.coins||0,msg='Đã tưới cây 💧 +10 điểm';
+  if(w[partner()]){xp+=10;coins+=20;msg='Cả hai cùng tưới hôm nay 💞 +20 điểm, +20 🪙'}
+  const old=S.state.tree.stage||0,ns=treeStage(xp),patch={tree:{xp,w:{[k]:{[S.me]:1}}},coins};
+  if(ns>old){patch.tree.stage=ns;patch.coins+=60;msg=`Cây đã lớn thành ${TREE[ns].n} ${TREE[ns].e}! +60 🪙`}
+  setState(patch);toast(msg);floatAt(ev.clientX,ev.clientY,'💧',6);
 }
 function gMemory(a){
   const set=['💗','🌹','🧸','💍','🍫','🎀','💌','🌙'];
@@ -790,43 +1046,89 @@ function upcomingDates(){
   const t=new Date();t.setHours(0,0,0,0);
   return (S.state.dates||[]).map(d=>{let dt=parseD(d.date);if(d.yearly){dt=new Date(t.getFullYear(),dt.getMonth(),dt.getDate());if(dt<t)dt.setFullYear(t.getFullYear()+1)}return {...d,date:dt,left:dayDiff(t,dt)}}).filter(d=>d.left>=0).sort((a,b)=>a.left-b.left);
 }
-function allNotes(){return S.mode==='db'?S.notes:(S.state.notesLocal||[])}
+const M={sub:ls.get('memoSub','notes')};
 function viewMemo(m){
-  const st=S.state,ups=upcomingDates(),notes=allNotes();
+  const subs=[['notes','💌 Sổ tình yêu'],['album','📷 Album ảnh'],['dates','📅 Ngày & mốc']];
+  m.innerHTML=`<h2 style="font-size:24px">Kỷ niệm</h2><div class="chips">${subs.map(([k,n])=>`<button data-sub="${k}" aria-pressed="${M.sub===k}">${n}</button>`).join('')}</div><div id="memoBody" style="display:flex;flex-direction:column;gap:14px"></div>`;
+  m.querySelectorAll('[data-sub]').forEach(b=>b.onclick=()=>{M.sub=b.dataset.sub;ls.set('memoSub',M.sub);render()});
+  ({notes:memoNotes,album:memoAlbum,dates:memoDates}[M.sub]||memoNotes)($('#memoBody'));
+}
+function memoNotes(m){
+  const st=S.state,notes=S.notes;
   const days=[];for(let i=13;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push(d)}
-  const past=milestones().filter(x=>x.date<=new Date()).slice(-4).reverse();
-  m.innerHTML=`<h2 style="font-size:24px">Kỷ niệm</h2>
-  <section class="card" style="display:flex;flex-direction:column;gap:10px">
+  m.innerHTML=`<section class="card" style="display:flex;flex-direction:column;gap:10px">
     <div class="row"><h3 style="font-size:18px">Sổ tình yêu 💌</h3><span class="sp"></span><span class="mu sm">${notes.length} lời nhắn</span></div>
     <div class="notes" id="notes">${notes.length?notes.map(n=>`<div class="note ${n.from===S.me?'me':''}">${esc(n.text).replace(/\n/g,'<br>')}<small>${esc(st.emoji[n.from]||'')} ${esc(nm(n.from))} · ${new Date(n.t).toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'})}</small></div>`).join(''):'<p class="mu sm" style="margin:0">Chưa có lời nhắn nào. Viết dòng đầu tiên cho người ấy nhé.</p>'}</div>
-    <form id="fNote" style="display:flex;gap:8px;align-items:flex-end"><textarea id="noteTxt" rows="2" maxlength="500" placeholder="Viết gì đó cho ${esc(nm(partner()))}…">${esc(ls.get('draftNote',''))}</textarea><button class="btn" type="submit" aria-label="Gửi">Gửi</button></form>
+    <form id="fNote" style="display:flex;gap:8px;align-items:flex-end"><textarea id="noteTxt" rows="2" maxlength="500" placeholder="Viết gì đó cho ${esc(nm(partner()))}…">${esc(ls.get('draftNote',''))}</textarea><button class="btn" type="submit">Gửi</button></form>
   </section>
-
   <section class="card" style="display:flex;flex-direction:column;gap:10px">
     <h3 style="font-size:18px">Tâm trạng 14 ngày qua</h3>
     <div class="cal">${days.map(d=>{const c=st.checkins[todayKey(d)]||{};return `<div><span class="mu">${pad(d.getDate())}/${pad(d.getMonth()+1)}</span><b>${c.A||'·'}</b><b>${c.B||'·'}</b></div>`}).join('')}</div>
     <div class="mu sm">Hàng trên: ${esc(nm('A'))} · hàng dưới: ${esc(nm('B'))}</div>
-  </section>
-
-  <section class="card" style="display:flex;flex-direction:column;gap:10px">
+  </section>`;
+  const nb=$('#notes');nb.scrollTop=nb.scrollHeight;
+  ls.set('readNotes',Math.max(0,...notes.map(n=>n.t||0)));updDot();
+  const ta=$('#noteTxt');ta.oninput=()=>ls.set('draftNote',ta.value);
+  $('#fNote').onsubmit=async ev=>{ev.preventDefault();const text=ta.value.trim();if(!text)return;
+    ta.value='';ls.set('draftNote','');ta.blur();
+    try{await S.B.col('notes').add({from:S.me,text,t:Date.now()})}catch(e){toast(e&&e.code==='quota_exceeded'?'Sổ đầy rồi.':'Chưa gửi được, thử lại nhé.');ta.value=text;return}
+    const k='noteCoin_'+todayKey();if(!ls.get(k,false)){ls.set(k,true);addCoins(10);toast('Đã gửi 💌 +10 🪙')}else toast('Đã gửi 💌');
+  };
+}
+async function compressImage(file){
+  const url=URL.createObjectURL(file);
+  try{
+    const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error('Không đọc được ảnh'));i.src=url});
+    let max=1280,q=.82,out='';
+    for(let k=0;k<10;k++){const sc=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.naturalWidth*sc));c.height=Math.max(1,Math.round(img.naturalHeight*sc));
+      c.getContext('2d').drawImage(img,0,0,c.width,c.height);out=c.toDataURL('image/jpeg',q);if(out.length<190000)break;if(q>.56)q-=.08;else max=Math.round(max*.82)}
+    return out;
+  }finally{URL.revokeObjectURL(url)}
+}
+const safeImg=s=>typeof s==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(s)?s:'';
+function memoAlbum(m){
+  const ph=S.photos;
+  m.innerHTML=`<section class="card" style="display:flex;flex-direction:column;gap:12px">
+    <div class="row"><h3 style="font-size:18px">Album ảnh chung</h3><span class="sp"></span><label class="btn sm" for="photoIn">📷 Thêm ảnh</label><input type="file" id="photoIn" accept="image/*" multiple hidden></div>
+    <div id="upStat" class="mu sm" hidden></div>
+    ${ph.length?`<div class="album">${ph.map(p=>{const src=safeImg(p.img);return src?`<button data-ph="${esc(p.id)}" aria-label="Xem ảnh ${esc(p.cap||'')}"><img src="${src}" alt="${esc(p.cap||'Ảnh kỷ niệm')}" loading="lazy"></button>`:''}).join('')}</div>`
+      :'<div style="text-align:center;padding:18px 0"><div style="font-size:48px">🖼️</div><p class="mu sm">Chưa có ảnh nào. Thêm ảnh hẹn hò, ảnh chụp chung… cả hai đều xem được.</p></div>'}
+    <p class="mu sm" style="margin:0">Ảnh được tự thu nhỏ (khoảng 150 KB/ảnh) để lưu nhanh. Hiển thị 90 ảnh mới nhất. Ảnh đầu tiên mỗi ngày +5 🪙.</p>
+  </section>`;
+  $('#photoIn').onchange=async e=>{
+    const files=[...e.target.files].slice(0,10);e.target.value='';if(!files.length)return;
+    const st=$('#upStat');st.hidden=false;S.busy=true;let ok=0;
+    for(let i=0;i<files.length;i++){st.textContent=`Đang tải ảnh ${i+1}/${files.length}…`;
+      try{const img=await compressImage(files[i]);await S.B.col('photos').add({from:S.me,t:Date.now(),img,cap:''});ok++}catch(err){toast(err&&err.code==='quota_exceeded'?'Hết dung lượng lưu ảnh':'Có ảnh không tải lên được')}}
+    S.busy=false;st.hidden=true;
+    if(ok){const k='photoCoin_'+todayKey();if(!ls.get(k,false)){ls.set(k,true);addCoins(5)}toast(`Đã thêm ${ok} ảnh 📷`)}
+    render();
+  };
+  m.querySelectorAll('[data-ph]').forEach(b=>b.onclick=()=>openPhoto(b.dataset.ph));
+}
+function openPhoto(id){
+  const p=S.photos.find(x=>x.id===id);if(!p)return;
+  openSheet('Ảnh kỷ niệm',`<img src="${safeImg(p.img)}" alt="${esc(p.cap||'Ảnh kỷ niệm')}" style="width:100%;border-radius:16px">
+    <div class="mu sm">${esc(S.state.emoji[p.from]||'')} ${esc(nm(p.from))} thêm lúc ${new Date(p.t).toLocaleString('vi-VN')}</div>
+    <form id="fCap" style="display:flex;gap:8px"><input id="capIn" maxlength="120" placeholder="Ghi chú cho ảnh…" value="${esc(p.cap||'')}"><button class="btn" type="submit">Lưu</button></form>
+    <button class="btn ghost" id="delPh" style="color:var(--rose)">🗑️ Xóa ảnh</button>`,b=>{
+    $('#fCap').onsubmit=ev=>{ev.preventDefault();S.B.doc('photos/'+id).update({cap:$('#capIn').value.trim()}).then(()=>toast('Đã lưu ghi chú')).catch(()=>toast('Chưa lưu được'));closeSheet()};
+    $('#delPh').onclick=e=>{const bt=e.currentTarget;if(!bt.dataset.c){bt.dataset.c='1';bt.textContent='Chạm lần nữa để xóa vĩnh viễn';return}
+      S.B.doc('photos/'+id).delete().then(()=>toast('Đã xóa ảnh')).catch(()=>toast('Không xóa được'));closeSheet()};
+  });
+}
+function memoDates(m){
+  const ups=upcomingDates(),past=milestones().filter(x=>x.date<=new Date()).slice(-6).reverse();
+  m.innerHTML=`<section class="card" style="display:flex;flex-direction:column;gap:10px">
     <div class="row"><h3 style="font-size:18px">Ngày quan trọng</h3><span class="sp"></span><button class="btn sm" id="btnAddDate">➕ Thêm</button></div>
-    ${ups.length?`<div class="dl">${ups.map(u=>`<div class="d"><span style="font-size:22px">${esc(u.e)}</span><div class="sp"><b>${esc(u.title)}</b><div class="mu sm">${fmtD(u.date)}${u.yearly?' · hằng năm':''}</div></div><b style="color:var(--rose)">${u.left===0?'Hôm nay 🎉':'còn '+u.left+' ngày'}</b><button class="iconbtn" data-deld="${esc(u.id)}" aria-label="Xóa ${esc(u.title)}" style="width:32px;height:32px;font-size:14px">🗑️</button></div>`).join('')}</div>`:'<p class="mu sm" style="margin:0">Thêm sinh nhật, ngày gặp nhau, ngày tỏ tình… để app nhắc trước.</p>'}
+    ${ups.length?`<div class="dl">${ups.map(u=>`<div class="d"><span style="font-size:22px">${esc(u.e)}</span><div class="sp"><b>${esc(u.title)}</b><div class="mu sm">${fmtD(u.date)}${u.yearly?' · hằng năm':''}</div></div><b style="color:var(--rose)">${u.left===0?'Hôm nay 🎉':'còn '+u.left+' ngày'}</b><button class="iconbtn" data-deld="${esc(u.id)}" aria-label="Xóa ${esc(u.title)}" style="width:32px;height:32px;font-size:14px">🗑️</button></div>`).join('')}</div>`:'<p class="mu sm" style="margin:0">Thêm sinh nhật, ngày gặp nhau, ngày tỏ tình… để app nhắc trước 1 ngày.</p>'}
   </section>
-
   <section class="card" style="display:flex;flex-direction:column;gap:6px">
     <h3 style="font-size:18px">Cột mốc đã qua</h3>
     ${past.length?`<div class="dl">${past.map(p=>`<div class="d"><span style="font-size:20px">🏅</span><div class="sp"><b>${esc(p.n)}</b></div><span class="mu sm">${fmtD(p.date)}</span></div>`).join('')}</div>`:'<p class="mu sm" style="margin:0">Cột mốc đầu tiên: 50 ngày. Sắp tới rồi!</p>'}
   </section>`;
-  const nb=$('#notes');nb.scrollTop=nb.scrollHeight;
-  const ta=$('#noteTxt');ta.oninput=()=>ls.set('draftNote',ta.value);
-  $('#fNote').onsubmit=async ev=>{ev.preventDefault();const text=ta.value.trim();if(!text)return;
-    const n={from:S.me,text,t:Date.now()};ta.value='';ls.set('draftNote','');ta.blur();
-    if(S.mode==='db'){try{await S.db.collection('notes').add(n);S.notes=[...S.notes,{id:'tmp',...n}]}catch(e){toast(e&&e.code==='quota_exceeded'?'Sổ đầy rồi.':'Chưa gửi được, thử lại nhé.');ta.value=text;return}render()}
-    else setState({notesLocal:[...(S.state.notesLocal||[]),n].slice(-200)});
-    const first=!ls.get('noteCoin_'+todayKey(),false);if(first){ls.set('noteCoin_'+todayKey(),true);addCoins(10);toast('Đã gửi 💌 +10 🪙')}else toast('Đã gửi 💌');
-  };
   $('#btnAddDate').onclick=openAddDate;
-  m.querySelectorAll('[data-deld]').forEach(b=>b.onclick=()=>{if(b.dataset.c){setState({dates:S.state.dates.filter(d=>d.id!==b.dataset.deld)})}else{b.dataset.c='1';b.textContent='✓';b.title='Chạm lần nữa để xóa';toast('Chạm lần nữa để xóa')}});
+  m.querySelectorAll('[data-deld]').forEach(b=>b.onclick=()=>{if(b.dataset.c){setState({dates:S.state.dates.filter(d=>d.id!==b.dataset.deld)})}else{b.dataset.c='1';b.textContent='✓';toast('Chạm lần nữa để xóa')}});
 }
 function openAddDate(){
   const html=`<form id="fDate" style="display:flex;flex-direction:column;gap:12px">
@@ -835,17 +1137,44 @@ function openAddDate(){
     <div class="field"><label for="dE">Biểu tượng</label><select id="dE">${['🎂','💍','🌹','✈️','🎄','🧧','💌','🎓','🏠','⭐'].map(x=>`<option>${x}</option>`).join('')}</select></div></div>
     <label class="row sm"><input type="checkbox" id="dY" checked style="width:auto"> Lặp lại hằng năm</label>
     <button class="btn" type="submit">Lưu</button></form>`;
-  openSheet('Thêm ngày quan trọng',html,b=>{$('#fDate').onsubmit=ev=>{ev.preventDefault();
+  openSheet('Thêm ngày quan trọng',html,()=>{$('#fDate').onsubmit=ev=>{ev.preventDefault();
     setState({dates:[...(S.state.dates||[]),{id:uid(),title:$('#dTitle').value.trim(),date:$('#dDate').value,e:$('#dE').value,yearly:$('#dY').checked}]});closeSheet();toast('Đã lưu ngày quan trọng')}});
 }
 
 /* ================= CÀI ĐẶT ================= */
+function syncSection(){
+  if(S.mode==='artifact')return `<div class="card flat" style="display:flex;flex-direction:column;gap:6px">
+    <div class="row sm"><span class="syncdot ${S.synced?'on':''}"></span><b>Đang dùng chung qua Claude</b></div>
+    <div class="mu sm">Mọi thay đổi đồng bộ tức thì. Người ấy cần được mời qua nút <b>Share</b> với quyền <b>Contributor</b> hoặc <b>Editor</b>.<br>Muốn người ấy dùng không cần tài khoản Claude: mở bản web độc lập (GitHub Pages) và kết nối Firebase.</div></div>`;
+  if(S.mode==='firebase'){const fb=ls.get('fb',{});return `<div class="card flat" style="display:flex;flex-direction:column;gap:8px">
+    <div class="row sm"><span class="syncdot ${S.synced?'on':''}"></span><b>Đồng bộ Firebase · dự án ${esc(fb.c&&fb.c.projectId)}</b></div>
+    <div class="mu sm">Gửi link mời (hoặc cho quét mã QR) để người ấy vào đúng ngôi nhà này. Ai có link đều vào được — chỉ gửi cho người ấy thôi nhé.</div>
+    <input id="invLink" readonly value="${esc(inviteLink())}" aria-label="Link mời">
+    <div class="row"><button class="btn sm" id="cpInv">📋 Sao chép link mời</button><button class="btn ghost sm" id="qrBtn">🔳 Hiện mã QR</button><button class="btn ghost sm" id="fbOff">Ngắt kết nối</button></div>
+    <div id="qrBox" hidden style="background:#fff;padding:12px;border-radius:14px;align-self:center"></div></div>`}
+  return `<div class="card flat" style="display:flex;flex-direction:column;gap:8px">
+    <div class="row sm"><span class="syncdot"></span><b>Chỉ lưu trên máy này</b></div>
+    <div class="mu sm">Để hai máy dùng chung, kết nối Firebase (miễn phí, làm một lần ~5 phút):</div>
+    <ol class="sm steps">
+      <li>Vào <b>console.firebase.google.com</b> → Thêm dự án (tắt Google Analytics cũng được).</li>
+      <li>Build → <b>Firestore Database</b> → Tạo cơ sở dữ liệu (vị trí asia-southeast1).</li>
+      <li>Build → <b>Authentication</b> → Get started → bật <b>Anonymous</b> (Ẩn danh).</li>
+      <li>Firestore → tab <b>Rules</b>, dán: <code>rules_version='2';service cloud.firestore{match /databases/{d}/documents{match /couples/{c}/{p=**}{allow read,write:if request.auth!=null;}}}</code> → Publish.</li>
+      <li>Project settings → Your apps → biểu tượng <b>&lt;/&gt;</b> (Web) → đăng ký app → sao chép đoạn <code>firebaseConfig</code> và dán vào ô dưới.</li>
+    </ol>
+    <textarea id="fbCfg" rows="4" placeholder="const firebaseConfig = { apiKey: &quot;...&quot;, authDomain: &quot;...&quot;, projectId: &quot;...&quot;, ... };"></textarea>
+    <button class="btn" id="fbGo">🔗 Kết nối & tạo nhà chung</button>
+    <div class="mu sm">Dữ liệu hiện có trên máy (nhà, thú cưng, lời nhắn, ảnh) sẽ được chuyển lên. Sau đó gửi link mời cho người ấy.</div></div>`;
+}
 function openSettings(){
   const st=S.state;
-  const html=`<div class="card" style="display:flex;flex-direction:column;gap:6px;box-shadow:none">
-    <div class="row sm"><span class="syncdot ${S.mode==='db'&&S.synced?'on':''}"></span><b>${S.mode==='db'?'Đang dùng chung trực tuyến':'Chỉ lưu trên máy này'}</b></div>
-    <div class="mu sm">${S.mode==='db'?'Mọi thay đổi đồng bộ tức thì giữa hai máy. Người ấy cần được chia sẻ quyền <b>Contributor</b> hoặc <b>Editor</b> để cùng chơi.':'Dùng “Mã đồng bộ” bên dưới để chuyển dữ liệu sang máy khác.'}</div>
-    <div class="sm">Bạn đang là: <b>${esc(st.emoji[S.me])} ${esc(nm(S.me))}</b> <button class="btn ghost sm" id="swMe">Đổi</button></div>
+  if(!st){openSheet('Cài đặt',syncSection(),bindSync);return}
+  const canNotify=S.mode!=='artifact'&&'Notification' in window;
+  const html=`${syncSection()}
+  <div class="card flat" style="display:flex;flex-direction:column;gap:8px">
+    <div class="sm">Bạn đang là: <b>${esc(st.emoji[S.me]||'')} ${esc(nm(S.me))}</b> <button class="btn ghost sm" id="swMe">Đổi</button></div>
+    ${canNotify?`<div class="row sm"><span>🔔 Thông báo: <b>${Notification.permission==='granted'?'đã bật':Notification.permission==='denied'?'bị chặn (mở lại trong cài đặt trình duyệt)':'chưa bật'}</b></span>${Notification.permission==='default'?'<button class="btn sm" id="ntOn">Bật thông báo</button>':''}</div>
+      <div class="mu sm">Báo khi người ấy nhắn, gửi ảnh, gửi “nhớ”, đến lượt đi caro, và nhắc ngày quan trọng. Trên iPhone: Safari → Chia sẻ → <b>Thêm vào MH chính</b>, mở app từ biểu tượng đó rồi mới bật được thông báo.</div>`:''}
   </div>
   <form id="fSet" style="display:flex;flex-direction:column;gap:12px">
     <div class="grid2">
@@ -859,32 +1188,102 @@ function openSettings(){
     <div class="field"><label for="sTheme">Giao diện</label><select id="sTheme"><option value="">Theo hệ thống</option><option value="light">Sáng</option><option value="dark">Tối</option></select></div>
     <button class="btn" type="submit">Lưu thay đổi</button>
   </form>
-  <div class="card" style="display:flex;flex-direction:column;gap:8px;box-shadow:none">
-    <h3 style="font-size:17px">Mã đồng bộ / sao lưu</h3>
-    <p class="mu sm" style="margin:0">Sao chép mã để lưu dự phòng hoặc dán vào máy khác (khi không dùng chế độ chung).</p>
-    <textarea id="syncCode" rows="3" readonly></textarea>
+  <div class="card flat" style="display:flex;flex-direction:column;gap:8px">
+    <h3 style="font-size:17px">Sao lưu</h3>
+    <p class="mu sm" style="margin:0">Mã sao lưu chứa nhà, thú cưng, ngày quan trọng (không gồm lời nhắn và ảnh).</p>
+    <textarea id="syncCode" rows="3" readonly aria-label="Mã sao lưu"></textarea>
     <div class="row"><button class="btn ghost sm" id="cpCode">📋 Sao chép mã</button><button class="btn ghost sm" id="impBtn">📥 Nhập mã</button></div>
-    <textarea id="impCode" rows="2" placeholder="Dán mã vào đây rồi bấm Nhập mã" hidden></textarea>
+    <textarea id="impCode" rows="2" placeholder="Dán mã vào đây rồi bấm Nhập mã" hidden aria-label="Dán mã sao lưu"></textarea>
   </div>
-  <button class="btn ghost" id="resetBtn" style="color:var(--rose)">Xóa toàn bộ dữ liệu</button>`;
+  <button class="btn ghost" id="resetBtn" style="color:var(--rose)">Xóa dữ liệu nhà</button>`;
   openSheet('Cài đặt',html,b=>{
-    const th=ls.get('theme','');$('#sTheme').value=th;
-    $('#syncCode').value=btoa(unescape(encodeURIComponent(JSON.stringify({...S.state,members:{}}))));
+    bindSync();
+    $('#sTheme').value=ls.get('theme','');
+    $('#syncCode').value=b64e({...S.state,members:{}});
     $('#fSet').onsubmit=ev=>{ev.preventDefault();
       setState({names:{A:$('#sA').value.trim()||'Anh',B:$('#sB').value.trim()||'Em'},emoji:{A:$('#seA').value.trim()||'👦',B:$('#seB').value.trim()||'👧'},startDate:$('#sSd').value||S.state.startDate,countFirstDay:$('#sCf').checked});
-      const t=$('#sTheme').value;ls.set('theme',t);applyTheme();closeSheet();toast('Đã lưu')};
+      ls.set('theme',$('#sTheme').value);applyTheme();closeSheet();toast('Đã lưu')};
     $('#swMe').onclick=()=>{closeSheet();S.me=null;ls.set('me',null);renderWho()};
-    $('#cpCode').onclick=async()=>{try{await navigator.clipboard.writeText($('#syncCode').value);toast('Đã sao chép mã')}catch(e){$('#syncCode').select();toast('Hãy bôi đen và sao chép thủ công')}};
+    const nt=$('#ntOn');if(nt)nt.onclick=async()=>{try{const r=await Notification.requestPermission();toast(r==='granted'?'Đã bật thông báo 🔔':'Chưa được cấp quyền thông báo');if(r==='granted')notifyTest()}catch(e){toast('Trình duyệt này chưa hỗ trợ thông báo')}openSettings()};
+    $('#cpCode').onclick=()=>copyText($('#syncCode'));
     $('#impBtn').onclick=()=>{const ic=$('#impCode');if(ic.hidden){ic.hidden=false;ic.focus();return}
-      try{const d=JSON.parse(decodeURIComponent(escape(atob(ic.value.trim()))));if(!d||!d.startDate)throw 0;
+      try{const d=b64d(ic.value.trim());if(!d||!d.startDate)throw 0;delete d.notesLocal;
         const merged=deepMerge(defaultState(),d);merged.members=S.state.members||{};
-        if(S.mode==='db')S.ref.set(merged).catch(()=>toast('Không ghi được dữ liệu chung'));else ls.set('state',merged);
-        S.state=merged;closeSheet();render();toast('Đã nhập dữ liệu')}catch(e){toast('Mã không hợp lệ')}};
-    $('#resetBtn').onclick=e=>{const bt=e.currentTarget;if(!bt.dataset.c){bt.dataset.c='1';bt.textContent='Chạm lần nữa để xóa vĩnh viễn';return}
-      if(S.mode==='db')S.ref.delete().catch(()=>{});ls.set('state',null);S.state=null;closeSheet();renderSetup()};
+        S.B.doc('couple/main').set(merged).then(()=>toast('Đã nhập dữ liệu')).catch(()=>toast('Không ghi được dữ liệu'));closeSheet()}catch(e){toast('Mã không hợp lệ')}};
+    $('#resetBtn').onclick=e=>{const bt=e.currentTarget;if(!bt.dataset.c){bt.dataset.c='1';bt.textContent='Chạm lần nữa để xóa vĩnh viễn (cả hai máy)';return}
+      S.B.doc('couple/main').delete().catch(()=>{});closeSheet()};
   });
 }
+function notifyTest(){try{const t='Nhà Của Đôi Ta',o={body:'Thông báo đã hoạt động 💗',icon:'icon-192.png'};if(swReg)swReg.showNotification(t,o);else new Notification(t,o)}catch(e){}}
+async function copyText(el){try{await navigator.clipboard.writeText(el.value);toast('Đã sao chép')}catch(e){el.select();toast('Hãy bôi đen và sao chép thủ công')}}
+function bindSync(){
+  const ci=$('#cpInv');if(ci)ci.onclick=()=>copyText($('#invLink'));
+  const off=$('#fbOff');if(off)off.onclick=e=>{const bt=e.currentTarget;if(!bt.dataset.c){bt.dataset.c='1';bt.textContent='Chạm lần nữa để ngắt';return}ls.set('fb',null);location.reload()};
+  const qb=$('#qrBtn');if(qb)qb.onclick=async()=>{const box=$('#qrBox');box.hidden=!box.hidden;if(box.hidden||box.firstChild)return;
+    try{if(!window.QRCode)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js');new QRCode(box,{text:inviteLink(),width:220,height:220,correctLevel:QRCode.CorrectLevel.L})}catch(e){box.textContent='Không tạo được mã QR — hãy gửi link.'}};
+  const go=$('#fbGo');if(go)go.onclick=async()=>{
+    const cfg=parseFirebaseConfig($('#fbCfg').value);if(!cfg){toast('Chưa đúng đoạn firebaseConfig (cần apiKey, projectId, appId)');return}
+    go.disabled=true;go.textContent='Đang kết nối…';
+    const fb={c:cfg,k:(uid()+uid()+uid()).replace(/[^a-z0-9]/g,'')};
+    try{
+      const store=await firebaseStore(fb);
+      if(S.state){const st=JSON.parse(JSON.stringify(S.state));st.members={};await store.doc('couple/main').set(st);
+        for(const n of S.notes){const {id,...r}=n;await store.col('notes').add(r)}
+        for(const p of S.photos){const {id,...r}=p;await store.col('photos').add(r)}}
+      ls.set('fb',fb);toast('Đã kết nối! Đang tải lại…');setTimeout(()=>location.reload(),800);
+    }catch(e){go.disabled=false;go.textContent='🔗 Kết nối & tạo nhà chung';
+      toast(e&&e.code==='permission-denied'?'Firebase từ chối — kiểm tra bước 3 và 4 (Anonymous + Rules).':((e&&e.message)||'Không kết nối được'))}
+  };
+}
 function applyTheme(){const t=ls.get('theme','');if(t)document.documentElement.setAttribute('data-theme',t);else document.documentElement.removeAttribute('data-theme')}
+
+/* ================= DUYỆT TÍNH NĂNG ================= */
+const RELEASE={v:'2.0',items:['Đồng bộ 2 máy qua Firebase + link mời / mã QR (không cần tài khoản Claude)','Album ảnh chung','Cờ caro đôi (đánh lượt, không cần online cùng lúc)','Ai hiểu ai hơn — ra đề về bản thân cho người kia đoán','Cây tình yêu — cùng tưới mỗi ngày','Thông báo trên điện thoại (bản web, khi app đang mở nền) + nhắc ngày quan trọng','Cài như app trên màn hình chính (PWA)']};
+const ROADMAP=[
+ {id:'datelog',e:'📍',t:'Nhật ký hẹn hò',d:'Ghi từng buổi hẹn: địa điểm, món ăn, chấm điểm, kèm ảnh; xem theo dòng thời gian.'},
+ {id:'bucket',e:'✅',t:'100 điều muốn làm cùng nhau',d:'Danh sách chung, tick khi hoàn thành, nhận xu và huy hiệu.'},
+ {id:'capsule',e:'⏳',t:'Thư gửi tương lai',d:'Viết thư khóa lại, chỉ mở được vào ngày đã hẹn (kỷ niệm 1 năm, sinh nhật…).'},
+ {id:'quest',e:'🎯',t:'Nhiệm vụ hằng ngày/tuần',d:'Ví dụ “Gọi video 10 phút”, “Khen nhau 1 câu” — hoàn thành nhận xu.'},
+ {id:'badges',e:'🏅',t:'Thành tựu & huy hiệu',d:'Mở khóa: 100 ngày, 30 ngày điểm danh liền, pet cấp 10, cây nở hoa…'},
+ {id:'floors',e:'🏰',t:'Mở rộng biệt thự',d:'Mua thêm phòng: hồ bơi, ban công, phòng làm việc, tầng 2.'},
+ {id:'avatar',e:'🧍',t:'Nhân vật hai người trong nhà',d:'Hai nhân vật đi lại trong biệt thự, thay trang phục, ngồi sofa, tưới cây.'},
+ {id:'petplus',e:'🎀',t:'Phụ kiện & tiến hóa thú cưng',d:'Mũ, nơ, áo cho pet; pet đổi ngoại hình khi lên cấp cao.'},
+ {id:'seasonal',e:'🎄',t:'Trang trí theo mùa lễ',d:'Tự đổi giao diện dịp Tết, Valentine, Trung thu, Noel; đồ trang trí giới hạn.'},
+ {id:'ldr',e:'🌏',t:'Chế độ yêu xa',d:'Giờ & thời tiết hai nơi, đếm ngược đến ngày gặp tiếp theo.'},
+ {id:'savings',e:'🐷',t:'Heo đất chung',d:'Mục tiêu tiết kiệm (du lịch, quà…), cả hai cùng góp, theo dõi tiến độ.'},
+ {id:'wishlist',e:'🎁',t:'Danh sách quà mong muốn',d:'Mỗi người ghi món mình thích, người kia “giữ chỗ” bí mật để tặng.'},
+ {id:'draw',e:'🎨',t:'Vẽ & đoán hình (2 người)',d:'Một người vẽ, người kia đoán theo thời gian thực.'},
+ {id:'card',e:'🖼️',t:'Thiệp kỷ niệm tự động',d:'Tạo ảnh thiệp đẹp khi đến cột mốc để lưu hoặc đăng mạng xã hội.'},
+ {id:'music',e:'🎵',t:'Playlist chung',d:'Lưu bài hát của hai đứa kèm link YouTube/Spotify.'},
+ {id:'stats',e:'📈',t:'Thống kê tình yêu',d:'Biểu đồ tâm trạng theo tháng, số lời nhắn, chuỗi điểm danh, ai nhắn nhiều hơn.'},
+ {id:'care',e:'🌸',t:'Nhắc quan tâm nhau',d:'Nhắc uống nước, ngủ sớm, lịch chu kỳ (riêng tư) để quan tâm đúng lúc.'},
+ {id:'pin',e:'🔒',t:'Khóa app bằng mã PIN',d:'Giữ riêng tư khi người khác cầm máy.'},
+ {id:'push',e:'🔔',t:'Thông báo khi app đóng hẳn',d:'Nhận tin ngay cả khi không mở app (cần Firebase gói Blaze + Cloud Functions, thường vẫn miễn phí ở mức dùng nhỏ).'},
+ {id:'voice',e:'🎙️',t:'Tin nhắn thoại',d:'Ghi âm lời nhắn ngắn gửi vào Sổ tình yêu.'},
+];
+const VOTES=[['yes','👍 Làm'],['later','⏳ Để sau'],['no','✕ Bỏ']];
+function openRoadmap(){
+  const body=()=>{const rm=S.state.roadmap||{},cnt={yes:0,later:0,no:0};ROADMAP.forEach(f=>{const v=(rm[f.id]||{})[S.me];if(v)cnt[v]++});
+    return `<div class="card flat" style="display:flex;flex-direction:column;gap:6px"><div class="lbl">Mới trong bản ${RELEASE.v}</div><ul class="sm" style="margin:0;padding-left:18px">${RELEASE.items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+    <div class="mu sm">Chọn tính năng muốn làm tiếp. Cả hai cùng bình chọn được; Claude đọc kết quả này để làm bản sau. Bạn đã chọn: 👍 ${cnt.yes} · ⏳ ${cnt.later} · ✕ ${cnt.no} / ${ROADMAP.length}</div>
+    <div class="rm">${ROADMAP.map(f=>{const r=rm[f.id]||{},mine=r[S.me],their=r[partner()];return `<div class="rmi"><div class="row" style="flex-wrap:nowrap;align-items:flex-start"><span style="font-size:24px">${f.e}</span><div class="sp"><b>${esc(f.t)}</b><div class="mu sm">${esc(f.d)}</div>${their?`<div class="sm">${esc(S.state.emoji[partner()])} ${esc(nm(partner()))}: ${VOTES.find(v=>v[0]===their)[1]}</div>`:''}</div></div>
+      <div class="vote">${VOTES.map(([k,l])=>`<button data-v="${f.id}:${k}" aria-pressed="${mine===k}">${l}</button>`).join('')}</div></div>`}).join('')}</div>
+    <div class="card flat" style="display:flex;flex-direction:column;gap:8px"><h3 style="font-size:17px">💡 Đề xuất thêm của bạn</h3>
+      <form id="fIdea" style="display:flex;gap:8px;align-items:flex-end"><textarea id="ideaTxt" rows="2" maxlength="400" placeholder="Muốn app có thêm gì? Sửa gì cho tiện hơn?"></textarea><button class="btn" type="submit">Gửi</button></form>
+      ${S.ideas.length?S.ideas.map(i=>`<div class="note ${i.from===S.me?'me':''}" style="max-width:100%">${esc(i.text)}<small>${esc(nm(i.from))} · ${fmtD(new Date(i.t))}</small></div>`).join(''):'<p class="mu sm" style="margin:0">Chưa có đề xuất nào.</p>'}</div>
+    <button class="btn ghost" id="rmCopy">📋 Sao chép kết quả để gửi Claude</button>
+    <textarea id="rmOut" rows="6" readonly hidden aria-label="Kết quả bình chọn"></textarea>`};
+  const bind=b=>{
+    b.querySelectorAll('[data-v]').forEach(x=>x.onclick=()=>{const [id,v]=x.dataset.v.split(':');const cur=((S.state.roadmap||{})[id]||{})[S.me];setState({roadmap:{[id]:{[S.me]:cur===v?'':v}}},{silent:true});b.innerHTML=body();bind(b)});
+    $('#fIdea').onsubmit=async ev=>{ev.preventDefault();const t=$('#ideaTxt').value.trim();if(!t)return;$('#ideaTxt').value='';try{await S.B.col('ideas').add({from:S.me,text:t,t:Date.now()});toast('Đã ghi đề xuất 💡')}catch(e){toast('Chưa gửi được');$('#ideaTxt').value=t}};
+    $('#rmCopy').onclick=()=>{const rm=S.state.roadmap||{},lines=['KẾT QUẢ DUYỆT TÍNH NĂNG — Nhà Của Đôi Ta '+RELEASE.v];
+      VOTES.forEach(([k,l])=>{const fs=ROADMAP.filter(f=>['A','B'].some(w=>(rm[f.id]||{})[w]===k));if(fs.length)lines.push('\n'+l+':',...fs.map(f=>`- ${f.t} (${['A','B'].map(w=>nm(w)+': '+(((rm[f.id]||{})[w])||'–')).join(', ')})`))});
+      if(S.ideas.length)lines.push('\nĐề xuất thêm:',...S.ideas.map(i=>`- ${nm(i.from)}: ${i.text}`));
+      const o=$('#rmOut');o.hidden=false;o.value=lines.join('\n');copyText(o)};
+  };
+  S.rmRefresh=()=>{const b=$('#rmBody');if(!b||document.activeElement&&document.activeElement.id==='ideaTxt')return;const y=b.parentElement.scrollTop;b.innerHTML=body();bind(b);b.parentElement.scrollTop=y};
+  openSheet('Duyệt tính năng 💡','<div id="rmBody" style="display:flex;flex-direction:column;gap:12px"></div>',()=>{const b=$('#rmBody');b.innerHTML=body();bind(b)});
+}
 applyTheme();
 boot();
 </script>
