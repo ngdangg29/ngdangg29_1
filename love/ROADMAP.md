@@ -62,3 +62,41 @@ Ngày chốt: 02/12/2026. Triển khai: **làm hết rồi xuất bản một l�
 - **Cập nhật liên tục**: mỗi cuộc săn sinh 8 phòng mới ngẫu nhiên, độ khó tăng dần; xong thì hôm sau mở cuộc săn mới; câu đố hằng ngày ở sảnh.
 - **Kho báu**: món đồ huyền thoại (không bán ở cửa hàng) + 500🪙 + 5💎 + lời nhắn bí mật người kia cất trong rương.
 - **Độ trễ thấp**: kết nối trực tiếp P2P (WebRTC) giữa hai máy cho vị trí nhân vật và nước đi câu đố; tự quay về Firebase khi mạng chặn P2P.
+
+## Bộ 100 phương án lần 2 – Nhà ở, tương tác, trò chơi (ĐANG DUYỆT)
+
+Trạng thái: đã duyệt **lượt 1/7**, tạm dừng theo yêu cầu, hỏi tiếp lượt 2 khi người dùng quay lại. Duyệt xong toàn bộ 7 lượt thì mới làm và xuất bản một lần.
+
+### Đã chọn – Lượt 1/7: Không gian nhà ở
+| Câu | Chủ đề | Đã chọn |
+|---|---|---|
+| 1 | Mở rộng kiến trúc | Tầng 3 + sân thượng · Gác mái bí mật · Garage & xe đạp đôi · Nhà kính trong vườn |
+| 2 | Phòng chức năng mới | Phòng chiếu phim · Phòng tập gym · Phòng game arcade · Phòng thú cưng |
+| 3 | Phòng dấu ấn hai người | Thư viện kỷ niệm · Phòng âm nhạc · Phòng tắm onsen · Phòng em bé (tương lai) |
+| 4 | Tuỳ biến kiến trúc | Tự kéo tường, chia phòng · Giấy dán tường từng phòng · Rèm & cửa sổ lớn (không chọn: Đổi kiểu nhà) |
+
+### Còn phải hỏi (lượt 2–7)
+| Lượt | Câu | Chủ đề | 4 phương án |
+|---|---|---|---|
+| 2 | 5 | Trang trí | Ảnh thật treo tường · Đèn LED/dây đèn · Cây lớn dần theo thời gian · Thảm/giấy dán tường tự thiết kế |
+| 2 | 6 | Nội thất thông minh | Rèm tự động · Robot hút bụi · Loa thông minh · Đèn cảm biến chuyển động |
+| 2 | 7 | Đặt đồ nâng cao | Xếp đồ chồng lên bàn · Đồ treo tường mọi chỗ · Xoay tự do 15° · Hoàn tác (undo) |
+| 2 | 8 | Không khí | Tuyết/lá rơi theo mùa · Âm thanh nền từng phòng · Nắng qua cửa sổ · Mưa, sấm trên kính |
+| 3 | 9 | Sinh hoạt | Nấu ăn từng bước · Lau bụi nhận xu · Giặt phơi đồ · Tắm cho thú cưng |
+| 3 | 10 | Tương tác đôi | Nắm tay đi dạo · Cõng/bế · Ôm ngủ · Khiêu vũ chậm |
+| 3 | 11 | Chỉ số nhân vật | Nhu cầu kiểu Sims · Tâm trạng đổi hoạt ảnh · Kỹ năng lên cấp · Không dùng chỉ số |
+| 3 | 12 | Vật thể sống động | Ngăn kéo/cửa mở có hoạt ảnh · Nước chảy · Lửa lò sưởi · TV chiếu ảnh album |
+| 4 | 13 | Khách/NPC | Hàng xóm tặng quà · Người giao hàng · Mời bạn bè online · Nhận nuôi mèo hoang |
+| 4 | 14 | Kỷ niệm trong nhà | Tủ trưng bày kỷ vật · Lịch treo tường · Tường giấy nhớ · Hộp thời gian chôn trong vườn |
+| 4 | 15 | Trò chơi trong nhà | Trốn tìm 3D · Tìm đồ ẩn hằng ngày · Đuổi bắt trong vườn · Đua xe đạp đôi |
+| 4 | 16 | Trí tuệ | Cờ tướng · Cờ vua · Ô ăn quan · Cờ caro biến thể |
+| 5 | 17 | Chơi nhanh | Nối chữ · Ai là triệu phú · Bầu cua (không tiền thật) · Xếp gạch |
+| 5 | 18 | Hành động 3D | Ném bóng nước · Bóng chuyền bãi biển · Thi câu cá 2 người · Chạy vô tận |
+| 5 | 19 | Sáng tạo | Vẽ chung · Làm nhạc beat · Xây lâu đài cát · Trang trí bánh |
+| 5 | 20 | Trò chơi tình yêu | Đoán cảm xúc · Ai hiểu ai 1 phút · Viết tiếp thư · Hẹn hò theo cốt truyện |
+| 6 | 21 | Cơ chế | Mùa giải hằng tháng · Thành tựu từng game · Chương cốt truyện · Sự kiện ngày lễ |
+| 6 | 22 | Phần thưởng | Nội thất độc quyền · Danh hiệu trên đầu · Thẻ sưu tầm (không tiền thật) · Ảnh chiến thắng tự động |
+| 6 | 23 | Chế độ chơi | Thời gian thực cùng lúc · Hợp sức đấu máy · Thách đấu không đồng thời · Chế độ xem |
+| 6 | 24 | Điều khiển/hiển thị | Góc nhìn thứ nhất trong nhà · Bản đồ nhỏ · Chế độ chụp ảnh có bộ lọc/khung · Tay cầm/bàn phím |
+| 7 | 25 | Hiệu năng/âm thanh | Âm thanh 3D theo vị trí · Nhạc theo khu vực · Ánh sáng đêm đẹp hơn · Tải nhanh hơn |
+| 7 | – | Triển khai | Làm hết rồi xuất bản 1 lần / chia đợt |
