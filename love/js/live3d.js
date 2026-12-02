@@ -9,17 +9,19 @@ function liveInit(){
   if(LV.started||!S.me||!S.state)return;LV.started=true;LV.me=mk3(S.me);LV.pt=mk3(partner());
   let got=false;
   S.B.doc('live/'+S.me).listen(s=>{if(got)return;got=true;if(s.exists&&s.data.v3){const d=s.data;Object.assign(LV.me,{x:d.x,z:d.z,fl:d.fl||0,ry:d.ry||0});LV.me.seen={say:d.sayId,emo:d.emoId,ix:d.ix&&d.ix.id}}livePublish3D(true)});
-  S.B.doc('live/'+partner()).listen(s=>{if(!s.exists)return;if(!LV.roomApi||!LV.ptOnline)applyRemote3D(s.data,!s.fromCache)});
+  S.B.doc('live/'+partner()).listen(s=>{if(!s.exists)return;if((!LV.roomApi||!LV.ptOnline)&&P2P.state!=='open')applyRemote3D(s.data,!s.fromCache)});
+  p2pInit();
   setInterval(()=>{if(!document.hidden)livePublish3D(true,true);liveStatus3D();togetherTick()},30000);
   document.addEventListener('visibilitychange',()=>{livePublish3D(true)});
   if(S.mode==='artifact'&&window.claude)window.claude.use('room').then(r=>{if(!r)return;LV.roomApi=r;
+    r.on('vault',m=>{if(!m.isMe)vaultApply(m.data)},()=>{});
     r.onPeers(ch=>{const p=ch.peers.find(x=>!x.isMe&&x.kind==='viewer'&&x.presence&&x.presence.av&&x.presence.av.w===partner());const was=LV.ptOnline;LV.ptOnline=!!p;if(p)applyRemote3D(p.presence.av,true);else if(was)liveStatus3D()},()=>{LV.roomApi=null});livePublish3D(true)}).catch(()=>{});
 }
 function liveData(){const m=LV.me;return {v3:1,w:S.me,x:+m.x.toFixed(2),z:+m.z.toFixed(2),fl:m.fl,ry:+m.ry.toFixed(2),vx:+(m.vx||0).toFixed(2),vz:+(m.vz||0).toFixed(2),act:m.act||'',on:document.hidden?0:1,hb:Date.now(),say:m.say||'',sayId:m.sayId||'',emo:m.emo||'',emoId:m.emoId||'',ix:m.ix||null,emoA:m.emoA||'',typ:m.typ||0}}
 function livePublish3D(force,quiet){
   if(!LV.me||!S.B)return;const now=Date.now();
   if(LV.roomApi&&(force||now-LV.pubT>100)){LV.pubT=now;LV.roomApi.presence({av:liveData()}).catch(()=>{})}
-  const gap=LV.roomApi?4000:1500;
+  const gap=LV.roomApi?4000:P2P.state==='open'?6000:1500;
   if(force||now-LV.saveT>gap){const wasMoving=LV.lastMoving;if(!force&&!LV.me.moving&&!wasMoving)return;LV.lastMoving=LV.me.moving;LV.saveT=now;
     clearTimeout(LV.saveTm);LV.saveTm=setTimeout(()=>S.B.doc('live/'+S.me).set(liveData()).catch(()=>{}),quiet?0:60)}
 }

@@ -55,3 +55,10 @@ Ngày chốt: 02/12/2026. Triển khai: **làm hết rồi xuất bản một l�
 | 23 | Báo lỗi tự động · Theo dõi dung lượng |
 | 24 | Rules Firebase chặt hơn · Mã hóa tin nhắn · Tự xóa dữ liệu tạm · Đổi mã nhà khi cần |
 | 25 | Đồ họa **chibi bo tròn** |
+
+## Bổ sung theo yêu cầu của Em iu
+- **Hầm kho báu 3D** dưới biệt thự (cửa sập ở phòng khách): sảnh + 8 phòng đá + phòng kho báu, cổng vàng mở khi giải đố, đuốc, đèn lồng theo người.
+- **16 loại câu đố**: câu đố dân gian, mật thư (Caesar/Morse/đảo ngược/số), khoá mật mã kiểu Mastermind (lời giải duy nhất), ghép hình trượt, tắt hết đèn (Lights Out), ghi nhớ chuỗi màu, tháp Hà Nội, Sudoku 4×4, nối ống nước, sắp xếp thứ tự, tranh ô chữ (nonogram), đảo chữ, mê cung bóng tối (một người dẫn đường, một người đi), **manh mối chia đôi**, **gạt cần đồng thời**, **hai nút áp lực** (3 loại bắt buộc hai người).
+- **Cập nhật liên tục**: mỗi cuộc săn sinh 8 phòng mới ngẫu nhiên, độ khó tăng dần; xong thì hôm sau mở cuộc săn mới; câu đố hằng ngày ở sảnh.
+- **Kho báu**: món đồ huyền thoại (không bán ở cửa hàng) + 500🪙 + 5💎 + lời nhắn bí mật người kia cất trong rương.
+- **Độ trễ thấp**: kết nối trực tiếp P2P (WebRTC) giữa hai máy cho vị trí nhân vật và nước đi câu đố; tự quay về Firebase khi mạng chặn P2P.

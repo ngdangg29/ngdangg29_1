@@ -320,7 +320,7 @@ function subscribeAll(){
     if(S.pendingPatch)deepMerge(S.state,JSON.parse(JSON.stringify(S.pendingPatch)));
     resolveMe();
     if(!S.me){renderWho();return}
-    checkPing();liveInit();syncUrl();requestRender();reminders();firstRunHelp();if(!S.dailyDone&&S.mode!=='visit'){S.dailyDone=true;setTimeout(()=>{loginReward();reminders2();autoBackup();cleanup();achCheck()},1800)}if(W.ready){syncItems();applyPaint();refreshLoveTree();updLandSigns();farmSync()}initPrivNick();S.wdRefresh&&S.wdRefresh();S.chatRefresh&&S.chatRefresh();updChatBadge();
+    checkPing();liveInit();syncUrl();requestRender();reminders();firstRunHelp();if(!S.dailyDone&&S.mode!=='visit'){S.dailyDone=true;setTimeout(()=>{loginReward();reminders2();autoBackup();cleanup();achCheck()},1800)}if(W.ready){syncItems();applyPaint();refreshLoveTree();updLandSigns();farmSync();vaultSync()}initPrivNick();S.wdRefresh&&S.wdRefresh();S.chatRefresh&&S.chatRefresh();updChatBadge();
   },e=>{loaded=true;clearTimeout(tm);toast('Mất kết nối dữ liệu chung ('+((e&&(e.code||e.message))||'lỗi')+')');if(!S.state)$('#main').innerHTML=`<div class="splash"><div><div style="font-size:40px">⚠️</div><p class="mu">Không đọc được dữ liệu chung.${S.mode==='firebase'?' Kiểm tra Rules của Firestore và bật đăng nhập Ẩn danh (xem hướng dẫn trong Cài đặt).':''}</p><button class="btn ghost" onclick="openSettings()">Mở cài đặt</button></div></div>`});
   S.B.col('notes').listen('t',200,async d=>{await decList(d);S.notes=d.reverse();onNew('notes',S.notes,'tin nhắn mới');if(S.tab==='memo')requestRender();updDot();updChatBadge();S.chatRefresh&&S.chatRefresh()});
   S.B.col('photos').listen('t',90,d=>{S.photos=d;onNew('photos',d,'ảnh mới');if(S.tab==='memo')requestRender()});
@@ -328,6 +328,7 @@ function subscribeAll(){
   S.B.col('ideas').listen('t',100,d=>{S.ideas=d;S.rmRefresh&&S.rmRefresh()});
   S.B.col('wchat').listen('t',60,d=>{S.wchat=d.reverse();onNew('wchat',S.wchat,'tin nhắn ở tủ đồ 👗');S.wdRefresh&&S.wdRefresh();updW()});
   S.B.doc('games/caro').listen(s=>{const prev=S.caro;S.caro=s.exists?s.data:null;caroNotify(prev);refreshGamePanel()});
+  S.B.doc('games/vault').listen(s=>{if(s.exists&&s.data&&s.data.ps)vaultApply(s.data)});
   S.B.doc('games/ludo').listen(s=>{const p=S.ludo;S.ludo=s.exists?s.data:null;if(p&&S.ludo&&S.ludo.turn===S.me&&p.turn!==S.me&&!S.ludo.win)notify('Cờ cá ngựa 🐎','Đến lượt bạn gieo!');refreshGamePanel()});
   S.B.doc('games/draw').listen(s=>{S.draw=s.exists?s.data:null;if(S.tab==='games'&&G.cur==='draw')gDraw($('#gameArea'))});
   S.B.col('dates').listen('date',100,d=>{S.dates=d.sort((a,b)=>String(b.date).localeCompare(String(a.date)))});

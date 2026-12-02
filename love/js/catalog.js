@@ -70,6 +70,12 @@ const BUILD={
   karaoke:(c)=>{const g=new THREE.Group();mesh(rbox(.6,1,.5,.05),c,0,.5,0,g);const s=emojiSprite('🎤',.4);s.position.y=1.3;g.add(s);return g},
   arch:(c)=>{const g=new THREE.Group();[-1,1].forEach(s=>mesh(cyl(.06,.06,2.2,8),'#ffffff',s*.7,1.1,0,g));mesh(tor(.72,.06),'#ffffff',0,2.2,0,g).scale.set(1,.5,1);for(let i=0;i<10;i++)mesh(sph(.08,8,6),c,Math.cos(i/9*Math.PI)*.72,2.2+Math.sin(i/9*Math.PI)*.36,0,g);return g},
 };
+Object.assign(BUILD,{
+  tchest:()=>{const g=new THREE.Group();mesh(rbox(1.3,.75,.85,.1),'#a0522d',0,.38,0,g);mesh(rbox(1.35,.32,.9,.14),'#d4a537',0,.9,0,g);[-.5,.5].forEach(x=>mesh(rbox(.08,.8,.88,.02),'#d4a537',x,.45,0,g));const s=emojiSprite('✨',.7);s.position.y=1.5;g.add(s);return g},
+  throne:()=>{const g=new THREE.Group();mesh(rbox(1,.5,.9,.1),'#c0392b',0,.4,0,g);mesh(rbox(1.1,1.6,.2,.12),'#d4a537',0,1.1,-.38,g);[-1,1].forEach(s=>mesh(rbox(.18,.5,.9,.06),'#d4a537',s*.5,.8,0,g));const c=emojiSprite('👑',.5);c.position.y=2.1;g.add(c);return g},
+  crystal:()=>{const g=new THREE.Group();mesh(cyl(.35,.45,.5,8),'#6d597a',0,.25,0,g);const c=mesh(geo('oct',()=>new THREE.OctahedronGeometry(.45)),M('#b5e2ff',{emissive:'#4fa3ff',emissiveIntensity:.6}),0,1.05,0,g);c.scale.y=1.5;return g},
+  statue:()=>{const g=new THREE.Group();mesh(rbox(1.2,.4,.8,.05),'#9aa3ad',0,.2,0,g);[-.25,.25].forEach((x,i)=>{mesh(cap(.16,.5),'#c9ccd1',x,.85,0,g);mesh(sph(.2),'#c9ccd1',x,1.35,0,g)});const h=emojiSprite('💞',.4);h.position.y=1.8;g.add(h);return g},
+});
 const ACT_OF={sofa:'sit',armchair:'sit',beanbag:'sit',chair:'sit',stool:'sit',bench:'sit',swing:'sit',beachchair:'sleep',bed:'sleep',sbed:'sleep',tent:'sleep',stove:'cook',bbq:'cook',tv:'tv',computer:'pc',lamp:'light',tlamp:'light',lantern:'light',fireplace:'light',bathtub:'bath',piano:'play',karaoke:'sing',fridge:'fridge',shelf:'book',bookcase:'book',mailbox:'mail',aquarium:'look',mirror:'look',vanity:'look',cushion:'sit'};
 const CR_OF={rug:0,srug:0,ring:0,frame:0,window:0,hlantern:0,deco:.2,cushion:.25,plant:.3,cactus:.2,lamp:.25,tlamp:.15,stool:.25,chair:.35,beanbag:.4};
 
@@ -117,6 +123,7 @@ const RAW=[
 ];
 const CAT3=RAW.map(r=>{const has=r.length>=11||typeof r[5]==='string';let [k,n,b,c,c2,p,g,th,ic,e]=r.length===11?[r[0],r[1],r[2],r[3],r[4],r[6],r[7],r[8],r[9],r[10]]:r;
   return {k,n,b,c,c2,p,cat:CAT_GROUPS[g],th:th||'',e:ic||e||'📦',em:e||'',act:ACT_OF[b]||'',cr:CR_OF[b]??.55,beauty:Math.max(1,Math.round(p/30))}});
+[['tr_chest','Rương vàng cổ','tchest','🪙'],['tr_throne','Ngai vàng tình yêu','throne','👑'],['tr_crystal','Pha lê ước nguyện','crystal','🔮'],['tr_lamp','Đèn thần','stand','🪔','🪔'],['tr_statue','Tượng đôi uyên ương','statue','🗿'],['tr_globe','Quả cầu tuyết kỷ niệm','stand','❄️','🔮']].forEach(([k,n,b,e,em])=>CAT3.push({k,n,b,c:'#d4a537',c2:'',p:0,cat:'Kho báu',th:'',e,em:em||'',act:'look',cr:.6,beauty:40}));
 const C3=Object.fromEntries(CAT3.map(x=>[x.k,x]));
 function buildItem(it){const c=C3[it.k];if(!c)return null;const g=BUILD[c.b](it.col||c.c,c.c2,c.em);g.userData.item=it;g.userData.cat=c;return g}
 /* Bộ sưu tập theo chủ đề: mua trọn bộ giảm 20% */

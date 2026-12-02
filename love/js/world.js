@@ -27,7 +27,7 @@ async function initWorld(){
   W.camera=new THREE.PerspectiveCamera(55,1,.1,300);
   W.hemi=new THREE.HemisphereLight('#ffffff','#5f9e52',.55);sc.add(W.hemi);
   W.sun=new THREE.DirectionalLight('#fff1dc',.75);W.sun.position.set(20,30,15);W.sun.shadow.mapSize.set(1024,1024);const sc2=W.sun.shadow.camera;sc2.left=sc2.bottom=-18;sc2.right=sc2.top=18;sc2.far=80;sc.add(W.sun);sc.add(W.sun.target);
-  buildGround();buildHouse();buildZones();
+  buildGround();buildHouse();buildZones();buildVault();
   W.itemsG=new THREE.Group();sc.add(W.itemsG);
   W.entG=new THREE.Group();sc.add(W.entG);
   applyQuality();buildSky();applyPaint();
@@ -135,6 +135,7 @@ function buildSky(){
   const r2=seeded(Number(todayKey().replace(/-/g,'')));W.weather=r2()<.25?'rain':r2()<.4?'cloud':'sun';
 }
 function dayLight(){
+  if(vaultLight()){const c=new THREE.Color('#140e18');W.scene.background=c;W.scene.fog.color=c;W.sun.intensity=.05;W.hemi.intensity=.28;W.stars.material.opacity=0;W.moon.visible=false;W.rain.visible=false;return}
   const d=new Date(),h=d.getHours()+d.getMinutes()/60;const sunA=(h-6)/12*Math.PI;const day=clamp(Math.sin(sunA)*1.6,0,1);W.isNight=day<.15;
   const dayC=new THREE.Color(W.weather==='rain'?'#9fb3c8':W.weather==='cloud'?'#b9d3ea':'#a8dcff'),nightC=new THREE.Color('#141a3a'),dusk=new THREE.Color('#f7a072');
   const c=nightC.clone().lerp(dayC,day);if(day>0&&day<.5)c.lerp(dusk,(.5-day)*.6);W.scene.background=c;W.scene.fog.color=c;
@@ -161,21 +162,21 @@ function groundY(x,z,fl){
   if(inHouseXZ(x,z))return .06;return 0;
 }
 function collide(p,fl,r=.3){
-  for(const w of W.walls){if(w.fl!==fl)continue;if(w.fl===0&&w.x1===-3&&w.z1===6&&false)continue;
+  for(const w of W.walls){if(w.fl!==fl)continue;if(w.gate!=null&&(w.gate<0||vaultOpen(w.gate)))continue;if(w.fl===0&&w.x1===-3&&w.z1===6&&false)continue;
     const dx=w.x2-w.x1,dz=w.z2-w.z1,L2=dx*dx+dz*dz;let t=((p.x-w.x1)*dx+(p.z-w.z1)*dz)/L2;t=clamp(t,0,1);const cx=w.x1+t*dx,cz=w.z1+t*dz,ex=p.x-cx,ez=p.z-cz,d=Math.hypot(ex,ez),min=r+.1;
     if(d<min&&d>1e-6){p.x=cx+ex/d*min;p.z=cz+ez/d*min}}
   if(fl===0&&!W.doorOpen){const cx=clamp(p.x,-3,-1.5),d=Math.hypot(p.x-cx,p.z-6);if(d<r+.1){p.z=6+(p.z>=6?1:-1)*(r+.1)}}
   const cs=W.circles.concat(W.itemCircles||[]);for(const c of cs){if((c.fl||0)!==fl)continue;
     if(c.box){const cx=clamp(p.x,c.box.x0,c.box.x1),cz=clamp(p.z,c.box.z0,c.box.z1),ex=p.x-cx,ez=p.z-cz,d=Math.hypot(ex,ez);if(d<r){if(d<1e-6){p.z=c.box.z1+r}else{p.x=cx+ex/d*r;p.z=cz+ez/d*r}}continue}
     const ex=p.x-c.x,ez=p.z-c.z,d=Math.hypot(ex,ez),min=r+c.r;if(d<min&&d>1e-6){p.x=c.x+ex/d*min;p.z=c.z+ez/d*min}}
-  p.x=clamp(p.x,-62,62);p.z=clamp(p.z,-62,62);
+  if(p.z<VLT.z0+1&&p.z>VZ(VLT.n)-8){p.x=clamp(p.x,-VLT.x+.3,VLT.x-.3)}else{p.x=clamp(p.x,-62,62);p.z=clamp(p.z,-62,62)}
 }
 /* ---------- vòng lặp ---------- */
 function loop3(){
   if(!W.ready)return;requestAnimationFrame(loop3);
   const vis=S.tab==='house'&&!document.hidden&&W.canvas.isConnected&&!document.getElementById('scrim');
   const dt=Math.min(.05,W.clock.getDelta());if(!vis)return;W.t+=dt;
-  stepPlayer(dt);stepPartner3D(dt);stepPets3D(dt);farmStep(dt);if(W.race)raceStep();stepCamera(dt);
+  stepPlayer(dt);stepPartner3D(dt);stepPets3D(dt);farmStep(dt);vaultStep(dt);if(W.race)raceStep();stepCamera(dt);if(W.torch&&W.torch.visible)W.torch.position.set(W.px,2.4,W.pz);
   if(!W.dlT||W.t-W.dlT>2){W.dlT=W.t;dayLight();updateCutaway();findNear();liveStatus3D()}
   stepRain(dt);stepFx(dt);(W.spins||[]).forEach(s=>s.rotation.z+=dt*.8);
   const tvOn=W.isNight||true;W.itemObjs.forEach(o=>{const sc=o.userData.screen;if(sc&&o.userData.on){sc.material=M(['#6bb6ff','#ff8fa8','#f0c040','#3cc9b7'][Math.floor(W.t*2)%4],{emissive:'#335'})}});
@@ -206,7 +207,7 @@ function stepPlayer(dt){
   const swim=gy<-.3&&W.onGround;me.anim=!W.onGround?'jump':swim?'swim':moving?(Math.hypot(vx,vz)>4?'run':'walk'):(me.act||me.emoAnim&&W.t<me.emoUntil&&me.emoAnim||'idle');
   if(moving&&W.t-(W.stepT||0)>(me.anim==='run'?.22:.34)){W.stepT=W.t;if(!swim)sfx('step');else if(Math.random()<.3)sfx('splash')}
   o.position.set(me.x,me.y,me.z);o.rotation.y=me.ry;animChar(o,me.anim,W.t);
-  W.px=me.x;W.pz=me.z;livePublish3D(moving);
+  W.px=me.x;W.pz=me.z;livePublish3D(moving);p2pPos();
 }
 function jump(){if(!W.onGround||!LV.me)return;W.onGround=false;W.vy=7.5;sfx('jump');haptic(10);LV.me.act=''}
 /* ---------- camera ---------- */
