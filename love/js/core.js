@@ -163,7 +163,7 @@ const b64e=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o))));
 const b64d=s=>JSON.parse(decodeURIComponent(escape(atob(s))));
 /* ================= DỄ DÙNG CHO NGƯỜI MỚI ================= */
 /* APP_FB: dán firebaseConfig vào đây để có link mời NGẮN (?nha=…&ai=B). Để null thì dùng link dài (?j=…). */
-const APP_FB=null; // CẤU HÌNH FIREBASE GẮN CỐ ĐỊNH (Cách A) — điền vào để mọi máy tự kết nối
+const APP_FB={apiKey:"AIzaSyDOeg9zhLwkk3WElR8V54-a6ynakff4oJ0",authDomain:"hdangiuhgiangiu.firebaseapp.com",projectId:"hdangiuhgiangiu",storageBucket:"hdangiuhgiangiu.firebasestorage.app",messagingSenderId:"167877239086",appId:"1:167877239086:web:26621f7e4a74ae00ab9abf",measurementId:"G-GYPY0210NX"}; // CẤU HÌNH FIREBASE GẮN CỐ ĐỊNH (Cách A) — điền vào để mọi máy tự kết nối
 const APP_HOUSE={k:'178c343ffde99311d8057096',e:'ZqwgTuKKASpMDmhGCzw8WQpsoo0pA3y5HIYCumysqp4='}; // mã nhà chung cố định của hai người
 /* Kết nối luôn nằm trong địa chỉ trang (?nha / ?j) để khi "Thêm vào MH chính" (iPhone dùng bộ nhớ riêng) app vẫn vào đúng nhà. */
 function connUrl(fb,w){
