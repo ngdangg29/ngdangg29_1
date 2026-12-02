@@ -23,7 +23,7 @@ function prefsHtml(){const g=ls.get('gfx','auto');return `
   <div class="card flat" style="display:flex;flex-direction:column;gap:8px"><h3 style="font-size:17px">🔐 Bảo mật</h3>
     ${S.mode==='firebase'?`<div class="sm">Mã hoá tin nhắn: <b>${(ls.get('fb',{})||{}).e?'đang bật 🔐':'chưa bật'}</b></div>${(ls.get('fb',{})||{}).e?'':'<button class="btn sm" id="pEnc">🔐 Bật mã hoá tin nhắn</button>'}
       <details><summary class="sm">Quy tắc Firebase chặt hơn (khuyên dùng)</summary><p class="mu sm">Firestore → Rules → dán đoạn dưới → Publish. Chỉ thiết bị đã vào nhà mới đọc/ghi được.</p><textarea readonly rows="8" id="pRules">${esc(RULES_STRICT)}</textarea><button class="btn ghost sm" id="pRcp">📋 Sao chép quy tắc</button></details>
-      <button class="btn ghost sm" id="pCode">🔑 Đổi mã nhà (khi lỡ lộ link)</button><div class="mu sm" id="chgSt"></div>
+      ${APP_FB?'':'<button class="btn ghost sm" id="pCode">🔑 Đổi mã nhà (khi lỡ lộ link)</button><div class="mu sm" id="chgSt"></div>'}
       <button class="btn ghost sm" id="pShare">🏡 Mời bạn bè ghé thăm (chỉ xem)</button>`:'<p class="mu sm" style="margin:0">Mã hoá, đổi mã nhà, mời bạn bè ghé thăm dùng được khi bật đồng bộ Firebase ở bản web.</p>'}
   </div>
   <div class="card flat" style="display:flex;flex-direction:column;gap:8px"><h3 style="font-size:17px">💾 Dữ liệu</h3>

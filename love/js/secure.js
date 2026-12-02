@@ -75,3 +75,16 @@ async function bootVisit(){const q=new URLSearchParams(location.search).get('xem
     const d=s.data(),st=deepMerge(defaultState(),{...d,coins:0});S.mode='visit';S.B=memStore(st);ls.set('me','A');S.tab='house';S.readOnly=true;
     document.body.classList.add('visit');const b=document.createElement('div');b.className='updbar';b.innerHTML=`<span>👀 Đang ghé thăm nhà của ${esc(d.names.A)} & ${esc(d.names.B)} · chỉ xem</span>`;document.body.appendChild(b);return true}
   catch(e){toast('Không mở được nhà để ghé thăm: '+(e.message||''));return false}}
+
+/* ---- Cách A: nhà chung gắn cố định — chuyển dữ liệu cũ (nhà Firebase riêng hoặc dữ liệu trên máy) vào nhà chung nếu nhà chung còn trống ---- */
+async function adoptHouse(from){
+  try{const fs=firebase.firestore(),n='couples/'+APP_HOUSE.k+'/';const has=await fs.doc(n+'couple/main').get();if(has.exists)return;
+    if(from==='local'){const raw=ls.get('db',null);if(!raw||!raw['couple/main'])return;toast('Đang chuyển dữ liệu trên máy vào nhà chung…');
+      const st={...raw['couple/main'],members:{}};await fs.doc(n+'couple/main').set(st);
+      for(const [p,d] of Object.entries(raw)){if(/^(notes|photos|dates|caps|events|songs|ideas|wchat|quizzes)\//.test(p))await fs.doc(n+p).set(d)}
+      toast('Đã chuyển dữ liệu vào nhà chung 🏡');return}
+    const o='couples/'+from+'/';const old=await fs.doc(o+'couple/main').get();if(!old.exists)return;toast('Đang chuyển nhà cũ vào nhà chung…');
+    for(const p of ALL_DOCS){const d=await fs.doc(o+p).get();if(d.exists)await fs.doc(n+p).set(d.data())}
+    for(const c of ALL_COLS){const q=await fs.collection(o+c).get();for(const d of q.docs)await fs.doc(n+c+'/'+d.id).set(d.data())}
+    const bl=await fs.collection(o+'blobs').get();for(const d of bl.docs){const m=d.data();for(let i=0;i<m.n;i++){const c=await fs.doc(o+`blobs/${d.id}/c/${i}`).get();if(c.exists)await fs.doc(n+`blobs/${d.id}/c/${i}`).set(c.data())}await fs.doc(n+'blobs/'+d.id).set(m)}
+    toast('Đã chuyển dữ liệu vào nhà chung 🏡')}catch(e){console.warn('adopt',e)}}

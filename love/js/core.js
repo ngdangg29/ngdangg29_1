@@ -163,7 +163,8 @@ const b64e=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o))));
 const b64d=s=>JSON.parse(decodeURIComponent(escape(atob(s))));
 /* ================= DỄ DÙNG CHO NGƯỜI MỚI ================= */
 /* APP_FB: dán firebaseConfig vào đây để có link mời NGẮN (?nha=…&ai=B). Để null thì dùng link dài (?j=…). */
-const APP_FB=null;
+const APP_FB=null; // CẤU HÌNH FIREBASE GẮN CỐ ĐỊNH (Cách A) — điền vào để mọi máy tự kết nối
+const APP_HOUSE={k:'178c343ffde99311d8057096',e:'ZqwgTuKKASpMDmhGCzw8WQpsoo0pA3y5HIYCumysqp4='}; // mã nhà chung cố định của hai người
 /* Kết nối luôn nằm trong địa chỉ trang (?nha / ?j) để khi "Thêm vào MH chính" (iPhone dùng bộ nhớ riêng) app vẫn vào đúng nhà. */
 function connUrl(fb,w){
   const base=location.origin+location.pathname;if(!fb)return base;
@@ -304,7 +305,9 @@ async function boot(){
     try{[db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')])}catch(e){}
     if(db){S.mode='artifact';S.user=user;try{S.myId=user?await user.id():null}catch(e){}S.B=wrapStore(p=>db.doc(p),p=>db.collection(p),false)}
   }
-  if(!S.B){const fb=ls.get('fb',null);if(fb&&!inClaude){try{S.B=await firebaseStore(fb);S.mode='firebase'}catch(e){toast((e&&e.message)||'Không kết nối được Firebase — tạm dùng dữ liệu trên máy')}}}
+  let adopt=null;
+  if(APP_FB&&!inClaude){const cur=ls.get('fb',null);if(!cur||cur.k!==APP_HOUSE.k){adopt=cur&&cur.c&&cur.c.projectId===APP_FB.projectId?cur.k:'local';ls.set('fb',{c:APP_FB,k:APP_HOUSE.k,e:APP_HOUSE.e})}}
+  if(!S.B){const fb=ls.get('fb',null);if(fb&&!inClaude){try{S.B=await firebaseStore(fb);S.mode='firebase';if(adopt)await adoptHouse(adopt)}catch(e){toast((e&&e.message)||'Không kết nối được Firebase — tạm dùng dữ liệu trên máy')}}}
   if(!S.B){S.mode='local';S.B=localStore()}
   if(!inClaude&&'serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').then(r=>{swReg=r;watchSW(r)}).catch(()=>{})}
   startVersionCheck();

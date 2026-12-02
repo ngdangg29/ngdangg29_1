@@ -3,6 +3,12 @@ function syncSection(){
   if(S.mode==='artifact')return `<div class="card flat" style="display:flex;flex-direction:column;gap:6px">
     <div class="row sm"><span class="syncdot ${S.synced?'on':''}"></span><b>Đang dùng chung qua Claude</b></div>
     <div class="mu sm">Mọi thay đổi đồng bộ tức thì. Người ấy cần được mời qua nút <b>Share</b> với quyền <b>Contributor</b> hoặc <b>Editor</b>.<br>Muốn người ấy dùng không cần tài khoản Claude: mở bản web độc lập (GitHub Pages) và kết nối Firebase.</div></div>`;
+  if(S.mode==='firebase'&&APP_FB)return `<div class="card flat" style="display:flex;flex-direction:column;gap:8px">
+    <div class="row sm"><span class="syncdot ${S.synced?'on':''}"></span><b>Đã kết nối sẵn nhà chung · ${esc(APP_FB.projectId)}</b></div>
+    <div class="mu sm">App đã gắn cố định ngôi nhà của hai bạn: mở link trên máy nào, trình duyệt nào cũng vào thẳng nhà chung, không phải nhập gì. Gửi người ấy đúng link app là được.</div>
+    <input id="invLink" readonly value="${esc(location.origin+location.pathname)}" aria-label="Link app">
+    <div class="row"><button class="btn sm" id="shInv">📤 Gửi link (Zalo, Messenger…)</button><button class="btn ghost sm" id="qrBtn">🔳 Mã QR</button><button class="btn ghost sm" id="cpInv">📋 Sao chép</button></div>
+    <div id="qrBox" hidden style="background:#fff;padding:12px;border-radius:14px;align-self:center"></div></div>`;
   if(S.mode==='firebase'){const fb=ls.get('fb',{});return `<div class="card flat" style="display:flex;flex-direction:column;gap:8px">
     <div class="row sm"><span class="syncdot ${S.synced?'on':''}"></span><b>Đồng bộ Firebase · dự án ${esc(fb.c&&fb.c.projectId)}</b></div>
     <div class="lbl">Link mời cho ${esc(nm(partner()))}</div>
