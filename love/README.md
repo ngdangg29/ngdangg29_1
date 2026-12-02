@@ -6,7 +6,8 @@ App đếm ngày yêu nhau cho hai người: biệt thự trang trí có 2 nhân
 - Đếm ngày, điểm danh tâm trạng, cột mốc, ngày quan trọng, nút “Nhớ”.
 - Biệt thự 4 phòng: mua & sắp xếp nội thất, đổi tường/sàn; **2 nhân vật tương tác trực tiếp** (đi lại, nói, biểu cảm, ôm/hôn/nhảy, ngồi/nằm/chơi đồ vật).
 - **Phòng thay đồ**: kiểu áo (cả áo dài, quân phục), màu, mũ, kính, đồ cầm tay, tự thêm bằng emoji, lưu bộ đồ, phối đồ gửi người ấy, chat trong tủ đồ, tên nhân vật, biệt danh (ẩn/hiện).
-- Thú cưng, cây tình yêu, album ảnh, sổ lời nhắn, mini game (caro đôi, ai hiểu ai, lật thẻ, hứng tim, câu hỏi, vòng quay hẹn hò), bảng duyệt tính năng.
+- **Khung chat** (nút 💬): chữ, ảnh, video, link (thẻ xem trước YouTube/Maps…), tệp; thả cảm xúc, thu hồi, “Đã xem”, số tin chưa đọc. Video/tệp được cắt mảnh lưu trong Firestore (không cần gói Blaze): tối đa 25 MB/tệp với Firebase, 8 MB trong Claude, 1,5 MB khi chỉ lưu trên máy.
+- Thú cưng, cây tình yêu, album ảnh, mini game (caro đôi, ai hiểu ai, lật thẻ, hứng tim, câu hỏi, vòng quay hẹn hò), bảng duyệt tính năng.
 - Dễ dùng cho người mới: link mời vào thẳng, mã QR, hướng dẫn cài app theo iPhone/Android/Zalo, hướng dẫn nhanh, chữ to.
 
 ## Tệp
