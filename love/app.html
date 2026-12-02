@@ -165,6 +165,42 @@ canvas{display:block;width:100%;border-radius:18px;background:var(--card2);touch
 .field label{font-size:13px;font-weight:600}
 .syncdot{width:8px;height:8px;border-radius:50%;background:var(--mu);display:inline-block}
 .syncdot.on{background:var(--mint)}
+/* nhân vật */
+#chars{position:absolute;inset:0;pointer-events:none}
+.ch{position:absolute;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;pointer-events:auto;padding:0;background:none;font-size:clamp(28px,8.5vw,42px);line-height:1;transition:opacity .3s}
+.ch.preview{position:relative;transform:none;font-size:48px;pointer-events:none}
+.ch .fig{position:relative;display:flex;flex-direction:column;align-items:center;transform-origin:50% 100%}
+.ch .hat{height:.45em;font-size:.6em;line-height:1;margin-bottom:-.1em;position:relative;z-index:2}
+.ch .head{font-size:1em;line-height:1;position:relative;z-index:1}
+.ch .torso{width:.62em;height:.5em;border-radius:.25em .25em .12em .12em;margin-top:-.12em;box-shadow:inset 0 -.08em 0 rgba(0,0,0,.15)}
+.ch .legs{display:flex;gap:.08em;margin-top:-.02em}
+.ch .legs i{display:block;width:.2em;height:.28em;background:#3b2a45;border-radius:0 0 .08em .08em}
+.ch.flip .fig{transform:scaleX(-1)}
+.ch.walk .fig{animation:hop .36s infinite}
+.ch.walk .legs i:first-child{animation:legA .36s infinite}.ch.walk .legs i:last-child{animation:legA .36s infinite reverse}
+@keyframes hop{50%{translate:0 -.06em}}
+@keyframes legA{0%,100%{height:.28em}50%{height:.16em}}
+.ch.sit .legs{transform:scaleY(.4) translateY(-.1em)}.ch.sit .fig{translate:0 .12em}
+.ch.sleep .fig,.ch.bath .fig{rotate:-80deg;translate:.3em -.1em}
+.ch.dance .fig{animation:dance .5s infinite}
+@keyframes dance{25%{rotate:-12deg;translate:0 -.1em}75%{rotate:12deg;translate:0 -.1em}}
+.ch.off{opacity:.55;filter:grayscale(.6)}
+.ch .tag{font:600 10px/1.2 var(--fb);max-width:64px;overflow:hidden;text-overflow:ellipsis;background:rgba(43,26,48,.72);color:#fff;padding:1px 6px;border-radius:99px;margin-top:2px;white-space:nowrap}
+.ch.mine .tag{background:var(--rose)}
+.ch .bub{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);margin-bottom:4px;background:#fff;color:#2b1a30;font:500 13px/1.3 var(--fb);padding:5px 9px;border-radius:12px;box-shadow:0 3px 10px rgba(0,0,0,.18);white-space:nowrap;max-width:200px;overflow:hidden;text-overflow:ellipsis;animation:up .2s}
+.ch .bub::after{content:"";position:absolute;top:100%;left:50%;margin-left:-5px;border:5px solid transparent;border-top-color:#fff}
+.livebar{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:8px 12px;font-size:13px}
+.who-in{font-style:normal;margin-left:3px}
+.emobar{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}
+.emobar button{font-size:22px;padding:6px 0;border-radius:12px;background:var(--card);border:1px solid var(--ln)}
+.livelog{display:flex;flex-direction:column;gap:4px;padding:10px 12px;max-height:150px;overflow-y:auto}
+.ll{font-size:13px}.ll.me{color:var(--rose)}
+.ixg{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.ixg .btn{flex-direction:column;padding:12px 6px}
+.sw-row{display:flex;gap:8px;flex-wrap:wrap}
+.sw-row button{width:36px;height:36px;border-radius:50%;border:2px solid var(--ln)}
+.sw-row button[aria-pressed="true"]{outline:3px solid var(--ink);outline-offset:2px}
+.room{cursor:pointer}
 /* v2 */
 .tab{position:relative}
 .tab .dot{position:absolute;top:2px;right:30%;width:9px;height:9px;border-radius:50%;background:var(--rose);border:2px solid var(--card)}
@@ -322,7 +358,7 @@ function defaultState(){
       garden:room('sky','grass',[{id:'s8',k:'tree',x:20,y:80,s:2,f:0},{id:'s9',k:'tulip',x:60,y:90,s:1,f:0}]),
     }},
     inv:{}, themes:{wall:['rose','cream','lav','sky'],floor:['wood','tile','grass','carpet']},
-    pets:[], foods:{fish:2,carrot:2}, dates:[], checkins:{}, pings:{}, best:{}, tree:{xp:0,stage:0,w:{}}, roadmap:{}};
+    pets:[], foods:{fish:2,carrot:2}, dates:[], checkins:{}, pings:{}, best:{}, tree:{xp:0,stage:0,w:{}}, roadmap:{}, outfit:{}, ownHats:[]};
 }
 const S={mode:'local',B:null,state:null,me:null,myId:null,user:null,notes:[],photos:[],quizzes:[],ideas:[],caro:null,
   writeChain:Promise.resolve(),readOnly:false,tab:ls.get('tab','home'),busy:false,pendingRender:false,synced:false,loadedOnce:{},remDone:false};
@@ -419,7 +455,7 @@ function subscribeAll(){
     S.state=deepMerge(defaultState(),snap.data||{});
     resolveMe();
     if(!S.me){renderWho();return}
-    checkPing();requestRender();reminders();
+    checkPing();liveInit();requestRender();reminders();
   },e=>{loaded=true;clearTimeout(tm);toast('Mất kết nối dữ liệu chung ('+((e&&(e.code||e.message))||'lỗi')+')');if(!S.state)$('#main').innerHTML=`<div class="splash"><div><div style="font-size:40px">⚠️</div><p class="mu">Không đọc được dữ liệu chung.${S.mode==='firebase'?' Kiểm tra Rules của Firestore và bật đăng nhập Ẩn danh (xem hướng dẫn trong Cài đặt).':''}</p><button class="btn ghost" onclick="openSettings()">Mở cài đặt</button></div></div>`});
   S.B.col('notes').listen('t',150,d=>{S.notes=d.reverse();onNew('notes',S.notes,'lời nhắn mới');if(S.tab==='memo')requestRender();updDot()});
   S.B.col('photos').listen('t',90,d=>{S.photos=d;onNew('photos',d,'ảnh mới');if(S.tab==='memo')requestRender()});
@@ -512,7 +548,7 @@ function renderSetup(){
     if(S.mode==='artifact'&&S.myId)st.members={[S.myId]:me};
     ls.set('me',me);S.me=me;S.state=st;
     try{await S.B.doc('couple/main').set(st)}catch(e){toast(S.mode==='firebase'?'Firebase từ chối ghi — kiểm tra Rules.':'Không tạo được — tài khoản này chỉ có quyền xem.');return}
-    render();toast('Chào mừng về nhà 💗');
+    liveInit();render();toast('Chào mừng về nhà 💗');
   };
 }
 function renderWho(){
@@ -523,7 +559,7 @@ function renderWho(){
   document.querySelectorAll('[data-me]').forEach(b=>b.onclick=()=>{
     const w=b.dataset.me;S.me=w;ls.set('me',w);
     if(S.mode==='artifact'&&S.myId)setState({members:{[S.myId]:w}},{silent:true});
-    render();
+    liveInit();render();
   });
 }
 
@@ -628,10 +664,11 @@ function viewHouse(m){
   const night=new Date().getHours()>=18||new Date().getHours()<6;
   const pets=st.pets.filter(p=>(p.room||'living')===H.room);
   m.innerHTML=`
-  <div class="row"><h2 style="font-size:24px">Biệt thự đôi ta</h2><span class="sp"></span>
+  <div class="row" style="flex-wrap:nowrap"><h2 style="font-size:24px">Biệt thự</h2><span class="sp"></span>
     <button class="btn ${H.edit?'mint':'ghost'} sm" id="btnEdit">${H.edit?'✓ Xong':'✏️ Sắp xếp'}</button>
-    <button class="btn sm" id="btnShop">🛍️ Cửa hàng</button></div>
-  <div class="roomtabs">${ROOMS.map(x=>`<button data-room="${x.k}" aria-pressed="${H.room===x.k}">${x.e} ${x.n}</button>`).join('')}</div>
+    <button class="btn sm" id="btnShop">🛍️ Mua đồ</button></div>
+  ${H.edit?'':'<div class="livebar" id="liveStat"></div>'}
+  <div class="roomtabs">${ROOMS.map(x=>`<button data-room="${x.k}" aria-pressed="${H.room===x.k}">${x.e} ${x.n}<i class="who-in"></i></button>`).join('')}</div>
   <div class="room ${H.room==='garden'?'garden':''} ${night?'night':''}" id="room">
     <div class="wall" style="background:${W_BY[r.wall]?.v||W_BY.rose.v}"></div>
     <div class="floor" style="background:${F_BY[r.floor]?.v||F_BY.wood.v}"></div>
@@ -639,7 +676,7 @@ function viewHouse(m){
     ${r.items.map(it=>{const c=CAT_BY[it.k];if(!c)return'';return `<div class="it ${it.f?'flip':''} ${H.sel===it.id?'sel':''}" data-id="${esc(it.id)}" style="left:${it.x}%;top:${it.y}%;font-size:${(it.s||1)*36}px;z-index:${Math.round(it.y)}"><span>${c.e}</span></div>`}).join('')}
     ${H.room==='garden'?`<div class="treefix" title="Cây tình yêu">${TREE[treeStage(st.tree.xp||0)].e}</div>`:''}
     ${pets.map((p,i)=>`<div class="pet-walk" style="left:${30+i*20}%;top:93%;z-index:200;animation-delay:${-i*2}s">${P_BY[p.k]?.e||'🐾'}</div>`).join('')}
-    ${H.edit?'<div class="edittag">Kéo để di chuyển · chạm để chọn</div>':''}
+    ${H.edit?'<div class="edittag">Kéo để di chuyển · chạm để chọn</div>':'<div id="chars"></div>'}
   </div>
   ${H.edit&&H.sel?selBar():''}
   ${H.edit?`<section class="card" style="display:flex;flex-direction:column;gap:10px">
@@ -651,8 +688,11 @@ function viewHouse(m){
     <div class="lbl">Tường</div><div class="chips">${st.themes.wall.map(k=>`<button data-wall="${k}" aria-pressed="${r.wall===k}">${esc(W_BY[k]?.n||k)}</button>`).join('')}</div>
     <div class="lbl">Sàn</div><div class="chips">${st.themes.floor.map(k=>`<button data-floor="${k}" aria-pressed="${r.floor===k}">${esc(F_BY[k]?.n||k)}</button>`).join('')}</div>
     <p class="mu sm" style="margin:0">Mua thêm mẫu tường, sàn trong Cửa hàng.</p>
-  </section>`:`<div class="row mu sm"><span>${r.items.length} món trong phòng · ${pets.length?pets.map(p=>esc(p.name)).join(', ')+' đang chơi ở đây':'chưa có thú cưng ở phòng này'}</span></div>`}`;
-  m.querySelectorAll('[data-room]').forEach(b=>b.onclick=()=>{H.room=b.dataset.room;ls.set('room',H.room);H.sel=null;render()});
+  </section>`:`<div class="emobar">${EMOTES.map(e=>`<button data-emo="${e}" aria-label="Biểu cảm ${e}">${e}</button>`).join('')}</div>
+  <form id="fSay" class="row" style="flex-wrap:nowrap"><input id="sayIn" maxlength="60" placeholder="Nói gì đó với ${esc(nm(partner()))}…" autocomplete="off"><button class="btn" type="submit">Nói</button><button class="btn ghost" type="button" id="btnWard" aria-label="Tủ đồ">👕</button></form>
+  <div class="card flat livelog" id="liveLog">${logHtml()}</div>
+  <div class="mu sm">Chạm sàn để đi · chạm đồ vật để ngồi/nằm/chơi · chạm ${esc(nm(partner()))} để ôm, hôn, nhảy cùng. ${pets.length?pets.map(p=>esc(p.name)).join(', ')+' đang chơi ở phòng này.':''}</div>`}`;
+  m.querySelectorAll('[data-room]').forEach(b=>b.onclick=()=>{if(H.edit||!LV.me){H.room=b.dataset.room;ls.set('room',H.room);H.sel=null;render()}else if(b.dataset.room!==LV.me.room)goRoom(b.dataset.room);else{H.room=b.dataset.room;render()}});
   $('#btnEdit').onclick=()=>{H.edit=!H.edit;H.sel=null;render()};
   $('#btnShop').onclick=()=>openShop();
   m.querySelectorAll('[data-place]').forEach(b=>b.onclick=()=>placeItem(b.dataset.place));
@@ -660,7 +700,15 @@ function viewHouse(m){
   m.querySelectorAll('[data-floor]').forEach(b=>b.onclick=()=>setState({house:{rooms:{[H.room]:{floor:b.dataset.floor}}}}));
   m.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>selAction(b.dataset.act));
   if(H.edit)bindDrag();
-  else m.querySelectorAll('.it').forEach(el=>el.onclick=ev=>{const it=r.items.find(i=>i.id===el.dataset.id);if(it)floatAt(ev.clientX,ev.clientY,CAT_BY[it.k].e,3)});
+  else{
+    m.querySelectorAll('.it').forEach(el=>el.onclick=ev=>{ev.stopPropagation();const it=r.items.find(i=>i.id===el.dataset.id);if(it)itemTap(it)});
+    $('#room').addEventListener('click',roomTap);
+    m.querySelectorAll('[data-emo]').forEach(b=>b.onclick=()=>sendEmote(b.dataset.emo));
+    $('#fSay').onsubmit=ev=>{ev.preventDefault();const i=$('#sayIn');sendSay(i.value);i.value=''};
+    $('#btnWard').onclick=openWardrobe;
+    if(LV.me&&LV.me.room!==H.room){H.room=LV.me.room;ls.set('room',H.room);return viewHouse(m)}
+    drawChars();liveStatus();startLoop();
+  }
 }
 function selBar(){return `<div class="selbar">
   <button class="btn ghost sm" data-act="big">➕ To hơn</button><button class="btn ghost sm" data-act="small">➖ Nhỏ hơn</button>
@@ -705,6 +753,161 @@ function bindDrag(){
       else render();
     };
   });
+}
+
+/* ================= NHÂN VẬT TRỰC TIẾP ================= */
+/* Mỗi người có một tài liệu live/A, live/B (vị trí đích, hành động, lời nói, biểu cảm).
+   Chỉ gửi ĐIỂM ĐẾN khi bấm; mỗi máy tự vẽ đường đi → mượt và rất ít lượt ghi.
+   Trong Claude dùng thêm kênh thời gian thực `room` (presence) để thấy nhau ngay lập tức. */
+const LV={me:null,pt:null,raf:0,last:0,roomApi:null,ptOnline:false,ptLastRecv:0,ptPrev:null,hb:0,saveT:0,log:[],cool:0,started:false};
+const SPEED=24; // % chiều rộng phòng mỗi giây
+const SHIRTS=['#e0446c','#ff8fa8','#6b8cff','#1fa595','#f0b53a','#8a5cd1','#2b1a30','#ffffff','#ff7a3d','#7cc66b'];
+const HATS=[{k:'',e:'',n:'Không',p:0},{k:'bow',e:'🎀',n:'Nơ',p:0},{k:'cap',e:'🧢',n:'Mũ lưỡi trai',p:0},{k:'flower',e:'🌸',n:'Hoa cài',p:0},
+  {k:'grad',e:'🎓',n:'Mũ tốt nghiệp',p:60},{k:'top',e:'🎩',n:'Mũ quý ông',p:80},{k:'crown',e:'👑',n:'Vương miện',p:150},{k:'halo',e:'😇',n:'Thiên thần',p:120}];
+const EMOTES=['💗','👋','😘','🤗','😂','😢','😴','🎉'];
+const IX=[{k:'hug',e:'🤗',n:'Ôm'},{k:'kiss',e:'😘',n:'Hôn'},{k:'five',e:'🙌',n:'Đập tay'},{k:'dance',e:'💃',n:'Nhảy cùng'},{k:'rose',e:'🌹',n:'Tặng hoa'}];
+const ITEM_ACT={sofa:'sit',chair:'sit',swing:'sit',car:'sit',bike:'sit',moto:'sit',bed:'sleep',tent:'sleep',bath:'bath',piano:'play',guitar:'play',tv:'watch',game:'watch',pc:'watch',radio:'play'};
+const ACT_BUB={sleep:'💤',bath:'🫧',play:'🎵',watch:'🎮'};
+function outfitOf(w){const o=(S.state.outfit||{})[w]||{};return {c:o.c||(w==='A'?'#6b8cff':'#e0446c'),hat:o.hat||''}}
+function mkChar(w,s){s=s||{};const room=s.room||'living',x=s.tx??(w==='A'?40:60),y=s.ty??88;return {w,room,x,y,tx:x,ty:y,act:s.act||'',flip:w==='B',moving:false,bub:'',bubUntil:0,dance:0,seen:{}}}
+function liveInit(){
+  if(LV.started||!S.me||!S.state)return;LV.started=true;
+  LV.me=mkChar(S.me,null);LV.pt=mkChar(partner(),null);
+  let gotMine=false;
+  S.B.doc('live/'+S.me).listen(s=>{if(gotMine)return;gotMine=true;if(s.exists){const d=s.data;Object.assign(LV.me,mkChar(S.me,d));if(S.tab==='house'&&!H.edit){H.room=LV.me.room;render()}}publish({on:document.hidden?0:1},true)});
+  S.B.doc('live/'+partner()).listen(s=>{if(!s.exists)return;if(!LV.roomApi||!LV.ptOnline)applyRemote(s.data,!s.fromCache)});
+  setInterval(()=>{if(!document.hidden)publish({},true);liveStatus()},30000);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)publish({on:0},true);else publish({on:1},true)});
+  if(S.mode==='artifact'&&window.claude)window.claude.use('room').then(r=>{if(!r)return;LV.roomApi=r;
+    r.onPeers(ch=>{const p=ch.peers.find(x=>!x.isMe&&x.kind==='viewer'&&x.presence&&x.presence.av&&x.presence.av.w===partner());
+      const was=LV.ptOnline;LV.ptOnline=!!p;if(p)applyRemote(p.presence.av,true);else if(was)liveStatus()},()=>{LV.roomApi=null});
+    publish({},true)}).catch(()=>{});
+}
+function myLive(){const m=LV.me;return {w:S.me,room:m.room,tx:+m.tx.toFixed(1),ty:+m.ty.toFixed(1),act:m.act,on:document.hidden?0:1,hb:Date.now(),say:m.say||'',sayId:m.sayId||'',emo:m.emo||'',emoId:m.emoId||'',ix:m.ix||null}}
+function publish(patch,quiet){
+  if(!LV.me)return;Object.assign(LV.me,patch);const d=myLive();
+  if(LV.roomApi)LV.roomApi.presence({av:d}).catch(()=>{});
+  clearTimeout(LV.saveT);LV.saveT=setTimeout(()=>S.B.doc('live/'+S.me).set(myLive()).catch(()=>{}),LV.roomApi?2500:(quiet?0:150));
+}
+function applyRemote(d,fresh){
+  if(!d||d.w!==partner())return;const c=LV.pt,first=!LV.ptPrev;
+  if(fresh)LV.ptLastRecv=Date.now();
+  if(d.room!==c.room||first){c.x=d.tx;c.y=d.ty}
+  c.room=d.room;c.tx=d.tx;c.ty=d.ty;c.act=d.act||'';c.on=d.on;c.hb=d.hb;
+  if(!first){
+    if(d.sayId&&d.sayId!==c.seen.say){showBub(c,d.say,5000);liveLog(partner(),d.say)}
+    if(d.emoId&&d.emoId!==c.seen.emo)showBub(c,d.emo,3500);
+    if(d.ix&&d.ix.id!==c.seen.ix&&d.ix.to===S.me)gotIx(d.ix);
+    const wasOn=ptOn(LV.ptPrev);if(!wasOn&&ptOn(d)){if(S.tab!=='house'){toast(`${S.state.emoji[partner()]} ${nm(partner())} vừa vào biệt thự 🏡`)}notify('Nhà Của Đôi Ta',`${nm(partner())} vừa vào biệt thự — vào chơi cùng nhé!`)}
+  }
+  c.seen={say:d.sayId,emo:d.emoId,ix:d.ix&&d.ix.id};LV.ptPrev=d;
+  liveStatus();startLoop();
+}
+function ptOn(d){if(!d)return false;if(LV.roomApi)return LV.ptOnline&&d.on!==0;return d.on!==0&&Math.abs(Date.now()-(d.hb||0))<75000}
+function showBub(c,t,ms){c.bub=t;c.bubUntil=performance.now()+ms;startLoop()}
+function liveLog(w,t){LV.log.push({w,t,at:Date.now()});LV.log=LV.log.slice(-8);const el=$('#liveLog');if(el)el.innerHTML=logHtml()}
+function logHtml(){return LV.log.length?LV.log.map(l=>`<div class="ll ${l.w===S.me?'me':''}"><b>${esc(S.state.emoji[l.w])}</b> ${esc(l.t)}</div>`).join(''):'<span class="mu sm">Lời nói hiện thành bong bóng trên đầu nhân vật, người ấy thấy ngay khi đang ở nhà.</span>'}
+function liveStatus(){
+  const el=$('#liveStat');if(!S.state||!LV.me)return;
+  const on=ptOn(LV.ptPrev),pr=ROOMS.find(r=>r.k===LV.pt.room)||ROOMS[0],same=LV.pt.room===LV.me.room;
+  if(el){
+    el.innerHTML=`<span class="syncdot ${on?'on':''}"></span><span class="sp">${esc(S.state.emoji[partner()])} <b>${esc(nm(partner()))}</b> ${LV.ptPrev?(on?`đang ở ${pr.e} ${esc(pr.n.toLowerCase())}`:`đang offline${LV.ptPrev.hb?' · lần cuối '+new Date(LV.ptPrev.hb).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'}):''}`):'chưa vào nhà lần nào'}</span>${LV.ptPrev&&!same?`<button class="btn sm" id="goPt">Đến chỗ ${esc(nm(partner()))}</button>`:''}`;
+    const g=$('#goPt');if(g)g.onclick=()=>goRoom(LV.pt.room,true);
+  }
+  document.querySelectorAll('[data-room]').forEach(b=>{const k=b.dataset.room;let t='';if(LV.me.room===k)t+=S.state.emoji[S.me];if(LV.ptPrev&&LV.pt.room===k)t+=S.state.emoji[partner()];const i=b.querySelector('i');if(i)i.textContent=t});
+  if(on&&same&&S.tab==='house'){const k='together_'+todayKey();if(!ls.get(k,false)){ls.set(k,true);addCoins(30);toast('Hai bạn đang cùng ở một phòng 💞 +30 🪙')}}
+}
+function goRoom(k,nearPt){
+  H.room=k;ls.set('room',k);H.sel=null;
+  const tx=nearPt?clamp(LV.pt.tx+(LV.pt.tx>50?-12:12),6,94):50,ty=nearPt?LV.pt.ty:96;
+  LV.me.room=k;LV.me.x=50;LV.me.y=97;LV.me.act='';publish({tx,ty});render();
+}
+function moveTo(tx,ty,onArrive){const m=LV.me;m.tx=clamp(tx,6,94);m.ty=clamp(ty,66,97);m.act='';m.onArrive=onArrive||null;publish({});startLoop()}
+function startLoop(){if(!LV.me)return;if(!LV.raf&&$('#room')&&!H.edit)LV.raf=requestAnimationFrame(loop)}
+function loop(ts){
+  if(!$('#room')||H.edit||S.tab!=='house'){LV.raf=0;LV.last=0;return}
+  const dt=Math.min(60,ts-(LV.last||ts));LV.last=ts;
+  for(const c of [LV.me,LV.pt]){
+    const dx=c.tx-c.x,dy=(c.ty-c.y)*1.2,dist=Math.hypot(dx,dy),step=SPEED*dt/1000;
+    if(dist<=step||dist<.05){c.x=c.tx;c.y=c.ty;if(c.moving){c.moving=false;if(c.onArrive){const f=c.onArrive;c.onArrive=null;f()}}}
+    else{c.x+=dx/dist*step;c.y+=dy/1.2/dist*step;c.moving=true;if(Math.abs(dx)>.3)c.flip=dx<0}
+  }
+  drawChars(ts);LV.raf=requestAnimationFrame(loop);
+}
+function charHtml(w){const o=outfitOf(w),hat=HATS.find(h=>h.k===o.hat);
+  return `<div class="bub" hidden></div><div class="fig"><div class="hat">${hat&&hat.e?hat.e:''}</div><div class="head">${esc(S.state.emoji[w])}</div><div class="torso" style="background:${/^#[0-9a-f]{6}$/i.test(o.c)?o.c:'#e0446c'}"></div><div class="legs"><i></i><i></i></div></div><div class="tag">${esc(nm(w))}</div>`}
+function drawChars(ts){
+  const layer=$('#chars');if(!layer||!LV.me)return;ts=ts||performance.now();
+  for(const c of [LV.me,LV.pt]){
+    let el=layer.querySelector(`[data-w="${c.w}"]`);
+    const show=c.room===H.room&&(c===LV.me||LV.ptPrev);
+    if(!show){if(el)el.remove();continue}
+    if(!el){el=document.createElement('button');el.className='ch';el.dataset.w=c.w;el.setAttribute('aria-label',c===LV.me?'Nhân vật của bạn':`${nm(c.w)} — chạm để tương tác`);el.innerHTML=charHtml(c.w);layer.appendChild(el);
+      el.onclick=ev=>{ev.stopPropagation();if(c===LV.pt)openIx();else showBub(LV.me,'😊',1500)}}
+    el.style.left=c.x+'%';el.style.top=c.y+'%';el.style.zIndex=Math.round(c.y)+1;
+    const off=c===LV.pt&&!ptOn(LV.ptPrev);
+    el.className='ch'+(c.moving?' walk':'')+(c.flip?' flip':'')+(c.act&&!c.moving?' '+c.act:'')+(off?' off':'')+(c.dance>ts?' dance':'')+(c===LV.me?' mine':'');
+    const b=el.querySelector('.bub'),txt=c.bubUntil>ts?c.bub:(!c.moving&&ACT_BUB[c.act])||(off?'💤':'');
+    if(b.textContent!==txt)b.textContent=txt;b.hidden=!txt;
+  }
+}
+function roomTap(ev){
+  if(H.edit||ev.target.closest('.ch,.it'))return;
+  const r=$('#room').getBoundingClientRect();
+  moveTo((ev.clientX-r.left)/r.width*100,(ev.clientY-r.top)/r.height*100);
+}
+function itemTap(it){
+  const act=ITEM_ACT[it.k];
+  moveTo(it.x+(act?0:(LV.me.x<it.x?-8:8)),act?it.y-1:it.y+2,()=>{
+    if(act){LV.me.act=act;publish({});if(act==='sleep')showBub(LV.me,'💤',2000)}else floatAt(...roomPt(LV.me),CAT_BY[it.k].e,2)});
+}
+function roomPt(c){const r=$('#room').getBoundingClientRect();return [r.left+c.x/100*r.width,r.top+(c.y-12)/100*r.height]}
+function sendEmote(e){publish({emo:e,emoId:uid()});showBub(LV.me,e,3500)}
+function sendSay(t){t=t.trim().slice(0,60);if(!t)return;publish({say:t,sayId:uid()});showBub(LV.me,t,5000);liveLog(S.me,t)}
+function openIx(){
+  const same=LV.pt.room===LV.me.room,on=ptOn(LV.ptPrev);
+  openSheet(`Tương tác với ${esc(nm(partner()))}`,`${on?'':`<p class="mu sm" style="margin:0">${esc(nm(partner()))} đang offline — người ấy sẽ thấy khi vào nhà lần sau.</p>`}
+    <div class="ixg">${IX.map(x=>`<button class="btn ghost" data-ix="${x.k}"><b style="font-size:28px">${x.e}</b>${x.n}</button>`).join('')}</div>
+    <p class="mu sm" style="margin:0">Nhân vật của bạn sẽ đi tới cạnh người ấy rồi thực hiện. Mỗi lần +5 🪙 (tối đa 1 lần/phút).</p>`,b=>{
+    b.querySelectorAll('[data-ix]').forEach(x=>x.onclick=()=>{closeSheet();doIx(x.dataset.ix)});
+  });
+}
+function doIx(k){
+  const p=LV.pt,tx=clamp(p.x+(LV.me.x<p.x?-12:12),6,94);
+  const go=()=>{LV.me.flip=LV.me.x>p.x;const ix={k,id:uid(),to:partner()};publish({ix});ixEffect(k);
+    if(Date.now()-LV.cool>60000){LV.cool=Date.now();addCoins(5)}};
+  if(LV.me.room!==p.room){goRoom(p.room,true);setTimeout(()=>moveTo(tx,p.y,go),50)}else moveTo(tx,p.y,go);
+}
+function gotIx(ix){
+  const x=IX.find(i=>i.k===ix.k)||IX[0];const msg=`${S.state.emoji[partner()]} ${nm(partner())} ${x.n.toLowerCase()} bạn ${x.e}`;
+  notify('Nhà Của Đôi Ta',msg);
+  if(S.tab==='house'&&LV.pt.room===H.room)ixEffect(ix.k,true);
+  const t=document.createElement('div');t.className='toast';t.innerHTML=`${esc(msg)} <button class="btn sm" style="margin-left:8px">${x.e} Đáp lại</button>`;
+  document.querySelectorAll('.toast').forEach(z=>z.remove());document.body.appendChild(t);
+  t.querySelector('button').onclick=()=>{t.remove();if(S.tab!=='house'){S.tab='house';ls.set('tab','house');H.room=LV.pt.room;render()}doIx(ix.k)};
+  setTimeout(()=>t.remove(),7000);
+}
+function ixEffect(k,fromPt){
+  const x=IX.find(i=>i.k===k)||IX[0],a=LV.me,b=LV.pt,now=performance.now();
+  showBub(fromPt?b:a,x.e,3000);
+  if(k==='dance'){a.dance=b.dance=now+3200}
+  if(k==='hug'||k==='kiss'){a.flip=a.x>b.x;b.flip=b.x>a.x}
+  if(!$('#room')||a.room!==b.room||a.room!==H.room)return;
+  setTimeout(()=>{const [x1,y1]=roomPt(a),[x2,y2]=roomPt(b);floatAt((x1+x2)/2,(y1+y2)/2,k==='rose'?'🌹':k==='five'?'✨':'💗',8)},400);
+  startLoop();
+}
+function openWardrobe(){
+  const body=()=>{const o=outfitOf(S.me),own=S.state.ownHats||[];
+    return `<div class="row" style="justify-content:center"><div class="ch preview">${charHtml(S.me)}</div></div>
+    <div class="lbl">Màu áo</div><div class="sw-row">${SHIRTS.map(c=>`<button data-shirt="${c}" style="background:${c}" aria-label="Áo màu ${c}" aria-pressed="${o.c===c}"></button>`).join('')}</div>
+    <div class="lbl">Mũ & phụ kiện</div><div class="shop">${HATS.map(h=>{const has=!h.p||own.includes(h.k);return `<div class="si"><div class="e">${h.e||'🚫'}</div><div class="nm">${esc(h.n)}</div>${o.hat===h.k?'<span class="mu sm">Đang đội</span>':has?`<button class="btn ghost sm" data-hat="${h.k}">Đội</button>`:`<button class="btn sm" data-buyhat="${h.k}">🪙 ${h.p}</button>`}</div>`}).join('')}</div>`};
+  const bind=b=>{
+    const re=()=>{b.innerHTML=body();bind(b);const l=$('#chars');if(l){const el=l.querySelector(`[data-w="${S.me}"]`);if(el)el.remove()}drawChars()};
+    b.querySelectorAll('[data-shirt]').forEach(x=>x.onclick=()=>{setState({outfit:{[S.me]:{...outfitOf(S.me),c:x.dataset.shirt}}},{silent:true});re()});
+    b.querySelectorAll('[data-hat]').forEach(x=>x.onclick=()=>{setState({outfit:{[S.me]:{...outfitOf(S.me),hat:x.dataset.hat}}},{silent:true});re()});
+    b.querySelectorAll('[data-buyhat]').forEach(x=>x.onclick=()=>{const h=HATS.find(z=>z.k===x.dataset.buyhat);if(!spend(h.p))return;setState({ownHats:[...(S.state.ownHats||[]),h.k],outfit:{[S.me]:{...outfitOf(S.me),hat:h.k}}},{silent:true});toast(`Đã mua ${h.n} ${h.e}`);re()});
+  };
+  openSheet('Tủ đồ 👕',body(),bind);
 }
 
 /* ================= CỬA HÀNG ================= */
@@ -1237,7 +1440,7 @@ function bindSync(){
 function applyTheme(){const t=ls.get('theme','');if(t)document.documentElement.setAttribute('data-theme',t);else document.documentElement.removeAttribute('data-theme')}
 
 /* ================= DUYỆT TÍNH NĂNG ================= */
-const RELEASE={v:'2.0',items:['Đồng bộ 2 máy qua Firebase + link mời / mã QR (không cần tài khoản Claude)','Album ảnh chung','Cờ caro đôi (đánh lượt, không cần online cùng lúc)','Ai hiểu ai hơn — ra đề về bản thân cho người kia đoán','Cây tình yêu — cùng tưới mỗi ngày','Thông báo trên điện thoại (bản web, khi app đang mở nền) + nhắc ngày quan trọng','Cài như app trên màn hình chính (PWA)']};
+const RELEASE={v:'2.1',items:['MỚI: Nhân vật hai người trong biệt thự — đi lại, nói chuyện, biểu cảm, ôm/hôn/nhảy cùng theo thời gian thực','Tủ đồ: đổi màu áo, mũ, phụ kiện cho nhân vật','Đồng bộ 2 máy qua Firebase + link mời / mã QR (không cần tài khoản Claude)','Album ảnh chung','Cờ caro đôi (đánh lượt, không cần online cùng lúc)','Ai hiểu ai hơn — ra đề về bản thân cho người kia đoán','Cây tình yêu — cùng tưới mỗi ngày','Thông báo trên điện thoại (bản web, khi app đang mở nền) + nhắc ngày quan trọng','Cài như app trên màn hình chính (PWA)']};
 const ROADMAP=[
  {id:'datelog',e:'📍',t:'Nhật ký hẹn hò',d:'Ghi từng buổi hẹn: địa điểm, món ăn, chấm điểm, kèm ảnh; xem theo dòng thời gian.'},
  {id:'bucket',e:'✅',t:'100 điều muốn làm cùng nhau',d:'Danh sách chung, tick khi hoàn thành, nhận xu và huy hiệu.'},
@@ -1245,7 +1448,6 @@ const ROADMAP=[
  {id:'quest',e:'🎯',t:'Nhiệm vụ hằng ngày/tuần',d:'Ví dụ “Gọi video 10 phút”, “Khen nhau 1 câu” — hoàn thành nhận xu.'},
  {id:'badges',e:'🏅',t:'Thành tựu & huy hiệu',d:'Mở khóa: 100 ngày, 30 ngày điểm danh liền, pet cấp 10, cây nở hoa…'},
  {id:'floors',e:'🏰',t:'Mở rộng biệt thự',d:'Mua thêm phòng: hồ bơi, ban công, phòng làm việc, tầng 2.'},
- {id:'avatar',e:'🧍',t:'Nhân vật hai người trong nhà',d:'Hai nhân vật đi lại trong biệt thự, thay trang phục, ngồi sofa, tưới cây.'},
  {id:'petplus',e:'🎀',t:'Phụ kiện & tiến hóa thú cưng',d:'Mũ, nơ, áo cho pet; pet đổi ngoại hình khi lên cấp cao.'},
  {id:'seasonal',e:'🎄',t:'Trang trí theo mùa lễ',d:'Tự đổi giao diện dịp Tết, Valentine, Trung thu, Noel; đồ trang trí giới hạn.'},
  {id:'ldr',e:'🌏',t:'Chế độ yêu xa',d:'Giờ & thời tiết hai nơi, đếm ngược đến ngày gặp tiếp theo.'},

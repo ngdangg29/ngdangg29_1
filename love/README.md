@@ -1,6 +1,6 @@
 # Nhà Của Đôi Ta
 
-App đếm ngày yêu nhau cho hai người: biệt thự trang trí, thú cưng, cây tình yêu, album ảnh, mini game (caro đôi, ai hiểu ai hơn, lật thẻ, hứng tim…), sổ lời nhắn, ngày quan trọng, bảng duyệt tính năng.
+App đếm ngày yêu nhau cho hai người: biệt thự trang trí có 2 nhân vật tương tác trực tiếp (đi lại, nói chuyện, ôm/hôn/nhảy cùng), thú cưng, cây tình yêu, album ảnh, mini game (caro đôi, ai hiểu ai hơn, lật thẻ, hứng tim…), sổ lời nhắn, ngày quan trọng, bảng duyệt tính năng.
 
 ## Tệp
 - `app.html` — mã nguồn chính (cũng là bản Artifact trên claude.ai).
