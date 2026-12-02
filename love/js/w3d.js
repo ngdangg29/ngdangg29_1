@@ -78,8 +78,8 @@ function makeChar(w,o){
 function animChar(ch,anim,t,speed=1){
   const r=ch.userData.rig;if(!r)return;const sw=Math.sin(t*(anim==='run'?14:9));let by=0,lr=0,lx=0,ar=[0,0],az=[0,0],bodyRx=0,rootRx=0,headRz=0;
   if(anim==='walk'||anim==='run'){lr=sw*(anim==='run'?.9:.6);ar=[-sw*.8,sw*.8];by=Math.abs(Math.cos(t*(anim==='run'?14:9)))*.05}
-  else if(anim==='sit'){lx=-1.45;by=-.18;ar=[-.4,-.4]}
-  else if(anim==='sleep'){rootRx=-Math.PI/2;by=.25;headRz=Math.sin(t*1.5)*.05}
+  else if(anim==='sit'){lx=-1.5;by=0;ar=[-.35,-.35]}
+  else if(anim==='sleep'){rootRx=-Math.PI/2;by=0;ar=[.2,.2];headRz=Math.sin(t*1.5)*.05}
   else if(anim==='wave'){az=[0,-2.6+Math.sin(t*12)*.35];by=Math.abs(Math.sin(t*3))*.02}
   else if(anim==='dance'){by=Math.abs(Math.sin(t*6))*.12;ar=[Math.sin(t*6)*1.5,-Math.sin(t*6)*1.5];az=[.6,-.6];headRz=Math.sin(t*6)*.2}
   else if(anim==='hug'){ar=[-1.4,-1.4];az=[-.35,.35]}

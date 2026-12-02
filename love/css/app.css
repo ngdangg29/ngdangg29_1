@@ -432,3 +432,9 @@ body.visit .tabs,body.visit #btnChat,body.visit #btnRoadmap{display:none}
 .emo-panel{display:flex;flex-direction:column;gap:8px;background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:10px;box-shadow:var(--shadow);animation:up .18s}
 .emo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:4px;max-height:220px;overflow-y:auto}
 .emo-grid button{font-size:26px;line-height:1;padding:6px 0;border-radius:10px}.emo-grid button:hover,.emo-grid button:focus-visible{background:var(--card2)}
+/* nút hành động 3D */
+.hb.big>span{display:flex;flex-direction:column;min-width:0;text-align:left}.hb.big>span>span{font-size:12px;font-weight:800;line-height:1.15;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.hb.big small{font-size:9.5px;font-weight:500;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:74px}
+.hb.actmore{position:absolute;top:-40px;right:0;width:36px;height:32px;border-radius:12px;font-size:18px;background:#fff}
+.hud-tr{grid-template-columns:repeat(1,44px)!important}
+.piano{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;height:180px}.piano button{background:#fff;border:2px solid #2b1a30;border-radius:0 0 10px 10px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px;color:#2b1a30;font-size:11px;font-weight:700}.piano button.on{background:#ffd6e0}

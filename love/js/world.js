@@ -93,6 +93,7 @@ function buildHouse(){
   const pb=new THREE.Mesh(new THREE.BoxGeometry(POOL.x1-POOL.x0,.05,POOL.z1-POOL.z0),M('#9fe3ff'));pb.position.set(pw.position.x,-.75,pw.position.z);W.scene.add(pb);
   // cây tình yêu
   W.loveTree=new THREE.Group();W.loveTree.position.set(-6,0,13);W.scene.add(W.loveTree);refreshLoveTree();
+  buildRoomFloors();
   W.inter.push({id:'tree',x:-6,z:13,fl:0,r:1.8,label:()=>'Tưới cây tình yêu',icon:'💧',act:ev=>water(ev||{clientX:innerWidth/2,clientY:innerHeight/2})});
   W.circles.push({x:-6,z:13,r:.6,fl:0});
 }
@@ -178,7 +179,7 @@ function loop3(){
   const dt=Math.min(.05,W.clock.getDelta());if(!vis)return;W.t+=dt;
   stepPlayer(dt);stepPartner3D(dt);stepPets3D(dt);farmStep(dt);vaultStep(dt);if(W.race)raceStep();stepCamera(dt);if(W.torch&&W.torch.visible)W.torch.position.set(W.px,2.4,W.pz);
   if(!W.dlT||W.t-W.dlT>2){W.dlT=W.t;dayLight();updateCutaway();findNear();liveStatus3D()}
-  stepRain(dt);stepFx(dt);(W.spins||[]).forEach(s=>s.rotation.z+=dt*.8);
+  stepRain(dt);stepFx(dt);nearMarker();if(W.party){if(performance.now()<W.party)W.hemi.color.setHSL((W.t*.4)%1,.7,.65);else{W.party=0;W.hemi.color.set('#ffffff')}}(W.spins||[]).forEach(s=>s.rotation.z+=dt*.8);
   const tvOn=W.isNight||true;W.itemObjs.forEach(o=>{const sc=o.userData.screen;if(sc&&o.userData.on){sc.material=M(['#6bb6ff','#ff8fa8','#f0c040','#3cc9b7'][Math.floor(W.t*2)%4],{emissive:'#335'})}});
   W.renderer.render(W.scene,W.camera);measureFps(dt);
 }
@@ -193,28 +194,29 @@ function stepPlayer(dt){
   const me=LV.me,o=W.meObj;if(!me||!o)return;
   let mx=W.joy.x,mz=W.joy.y;if(W.keys.KeyW||W.keys.ArrowUp)mz=-1;if(W.keys.KeyS||W.keys.ArrowDown)mz=1;if(W.keys.KeyA||W.keys.ArrowLeft)mx=-1;if(W.keys.KeyD||W.keys.ArrowRight)mx=1;
   const mag=Math.min(1,Math.hypot(mx,mz));let vx=0,vz=0;
-  if(mag>.08&&!W.edit){W.target=null;const ang=Math.atan2(mx,mz)+W.yaw;const sp=(W.run||mag>.92||W.keys.ShiftLeft?5.2:2.6)*mag;vx=Math.sin(ang)*sp;vz=Math.cos(ang)*sp;me.act=''}
+  if(mag>.08&&!W.edit){if(me.act)standUp();W.target=null;const ang=Math.atan2(mx,mz)+W.yaw;const sp=(W.run||mag>.92||W.keys.ShiftLeft?5.2:2.6)*mag;vx=Math.sin(ang)*sp;vz=Math.cos(ang)*sp;me.act=''}
   else if(W.target){const dx=W.target.x-me.x,dz=W.target.z-me.z,d=Math.hypot(dx,dz);if(d<.15){W.target=null;const cb=W.onArrive;W.onArrive=null;cb&&cb()}else{const sp=d>4?5.2:2.6;vx=dx/d*sp;vz=dz/d*sp}}
   const p={x:me.x+vx*dt,z:me.z+vz*dt};
   // chuyển tầng qua cầu thang
   if(me.fl===0&&onStairs(me.x,me.z)&&p.z<=STAIR.zt+.05)me.fl=1;
   else if(me.fl===1&&onStairs(p.x,p.z)&&p.z>STAIR.zt+.05)me.fl=0;
   if(me.fl===1&&!inHouseXZ(p.x,p.z)&&!(p.x>-6&&p.x<HOUSE.x1&&p.z>2&&p.z<6)){/* rơi khỏi tầng 2 */me.fl=0}
-  collide(p,me.fl);me.x=p.x;me.z=p.z;
-  const gy=groundY(me.x,me.z,me.fl);if(!W.onGround){W.vy-=22*dt;me.y+=W.vy*dt;if(me.y<=gy){me.y=gy;W.onGround=true;W.vy=0}}else me.y+=(gy-me.y)*Math.min(1,dt*14);
+  const seated=(me.act==='sit'||me.act==='sleep')&&me.seatY!=null;
+  if(!seated){collide(p,me.fl);me.x=p.x;me.z=p.z}
+  const gy=seated?me.seatY:groundY(me.x,me.z,me.fl);if(!W.onGround){W.vy-=22*dt;me.y+=W.vy*dt;if(me.y<=gy){me.y=gy;W.onGround=true;W.vy=0}}else me.y+=(gy-me.y)*Math.min(1,dt*(seated?20:14));
   const moving=Math.hypot(vx,vz)>.1;if(moving){const tr=Math.atan2(vx,vz);let d=tr-me.ry;while(d>Math.PI)d-=Math.PI*2;while(d<-Math.PI)d+=Math.PI*2;me.ry+=d*Math.min(1,dt*12)}
   me.vx=vx;me.vz=vz;me.moving=moving;
   const swim=gy<-.3&&W.onGround;me.anim=!W.onGround?'jump':swim?'swim':moving?(Math.hypot(vx,vz)>4?'run':'walk'):(me.act||me.emoAnim&&W.t<me.emoUntil&&me.emoAnim||'idle');
   if(moving&&W.t-(W.stepT||0)>(me.anim==='run'?.22:.34)){W.stepT=W.t;if(!swim)sfx('step');else if(Math.random()<.3)sfx('splash')}
-  o.position.set(me.x,me.y,me.z);o.rotation.y=me.ry;animChar(o,me.anim,W.t);
+  o.position.set(me.x,me.y,me.z);o.rotation.y=me.ry;animChar(o,me.anim,W.t);if(seated&&me.swing&&me.act==='sit')o.position.z+=Math.sin(W.t*2)*.12;if(!seated)me.swing=false;
   W.px=me.x;W.pz=me.z;livePublish3D(moving);p2pPos();
 }
-function jump(){if(!W.onGround||!LV.me)return;W.onGround=false;W.vy=7.5;sfx('jump');haptic(10);LV.me.act=''}
+function jump(){if(!W.onGround||!LV.me)return;if(LV.me.act){standUp();return}W.onGround=false;W.vy=7.5;sfx('jump');haptic(10);LV.me.act=''}
 /* ---------- camera ---------- */
 const CAMS={follow:{d:8.5,p:.62,n:'Theo sau'},near:{d:4.2,p:.32,n:'Cận cảnh'},high:{d:15,p:1.05,n:'Nhìn từ trên'},free:{d:9,p:.7,n:'Xoay tự do'}};
 function cycleCam(){const ks=Object.keys(CAMS);W.cam=ks[(ks.indexOf(W.cam)+1)%ks.length];W.dist=CAMS[W.cam].d;W.pitch=CAMS[W.cam].p;toast('🎥 Góc nhìn: '+CAMS[W.cam].n);ls.set('cam',W.cam)}
 function stepCamera(dt){
-  const me=LV.me;if(!me)return;const ty=me.y+1.1,dist=W.edit?16:W.dist,pitch=W.edit?1.1:W.pitch;
+  const me=LV.me;if(!me)return;camAssist(dt);const ty=me.y+1.1,dist=W.edit?16:W.dist,pitch=W.edit?1.1:W.pitch;
   const cx=me.x+Math.sin(W.yaw)*Math.cos(pitch)*dist,cz=me.z+Math.cos(W.yaw)*Math.cos(pitch)*dist,cy=ty+Math.sin(pitch)*dist;
   const k=Math.min(1,dt*6);W.camera.position.x+=(cx-W.camera.position.x)*k;W.camera.position.y+=(cy-W.camera.position.y)*k;W.camera.position.z+=(cz-W.camera.position.z)*k;W.camera.lookAt(me.x,ty,me.z);
 }

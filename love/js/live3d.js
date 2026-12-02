@@ -17,7 +17,7 @@ function liveInit(){
     r.on('vault',m=>{if(!m.isMe)vaultApply(m.data)},()=>{});
     r.onPeers(ch=>{const p=ch.peers.find(x=>!x.isMe&&x.kind==='viewer'&&x.presence&&x.presence.av&&x.presence.av.w===partner());const was=LV.ptOnline;LV.ptOnline=!!p;if(p)applyRemote3D(p.presence.av,true);else if(was)liveStatus3D()},()=>{LV.roomApi=null});livePublish3D(true)}).catch(()=>{});
 }
-function liveData(){const m=LV.me;return {v3:1,w:S.me,x:+m.x.toFixed(2),z:+m.z.toFixed(2),fl:m.fl,ry:+m.ry.toFixed(2),vx:+(m.vx||0).toFixed(2),vz:+(m.vz||0).toFixed(2),act:m.act||'',on:document.hidden?0:1,hb:Date.now(),say:m.say||'',sayId:m.sayId||'',emo:m.emo||'',emoId:m.emoId||'',ix:m.ix||null,emoA:m.emoA||'',typ:m.typ||0}}
+function liveData(){const m=LV.me;return {v3:1,w:S.me,x:+m.x.toFixed(2),z:+m.z.toFixed(2),fl:m.fl,ry:+m.ry.toFixed(2),vx:+(m.vx||0).toFixed(2),vz:+(m.vz||0).toFixed(2),act:m.act||'',on:document.hidden?0:1,hb:Date.now(),say:m.say||'',sayId:m.sayId||'',emo:m.emo||'',emoId:m.emoId||'',ix:m.ix||null,emoA:m.emoA||'',typ:m.typ||0,sy:m.seatY!=null&&m.act?+m.seatY.toFixed(2):null,so:m.sitOn||'',sp:m.spot||0,sw:m.swing?1:0}}
 function livePublish3D(force,quiet){
   if(!LV.me||!S.B)return;const now=Date.now();
   if(LV.roomApi&&(force||now-LV.pubT>100)){LV.pubT=now;LV.roomApi.presence({av:liveData()}).catch(()=>{})}
@@ -28,8 +28,8 @@ function livePublish3D(force,quiet){
 function applyRemote3D(d,fresh){
   if(!d||d.w!==partner())return;const c=LV.pt,first=!LV.ptPrev;
   if(!d.v3){d={...d,x:-1.5,z:9,fl:0,ry:0}}
-  c.rx=d.x;c.rz=d.z;c.vx=d.vx||0;c.vz=d.vz||0;c.recvT=performance.now();c.fl=d.fl||0;c.act=d.act||'';c.on=d.on;c.hb=d.hb;c.ryT=d.ry;
-  if(first||Math.hypot(c.x-d.x,c.z-d.z)>12){c.x=d.x;c.z=d.z;c.y=groundY(d.x,d.z,c.fl)}
+  c.rx=d.x;c.rz=d.z;c.vx=d.vx||0;c.vz=d.vz||0;c.recvT=performance.now();c.fl=d.fl||0;c.act=d.act||'';c.sy=d.sy;c.sitOn=d.so||null;c.spot=d.sp||0;c.swing=!!d.sw;c.on=d.on;c.hb=d.hb;c.ryT=d.ry;
+  if(first||Math.hypot(c.x-d.x,c.z-d.z)>12||(c.act&&c.sy!=null)){c.x=d.x;c.z=d.z;c.y=groundY(d.x,d.z,c.fl)}
   if(!first){
     if(d.sayId&&d.sayId!==c.seen.say){bubble3D(c,d.say,5000);liveLog(partner(),d.say);sfx('msg')}
     if(d.emoId&&d.emoId!==c.seen.emo){bubble3D(c,d.emo,3500);if(d.emoA){c.emoAnim=d.emoA;c.emoUntil=W.t+3}}
@@ -59,9 +59,9 @@ function stepPartner3D(dt){
   const dx=tx-c.x,dz=tz-c.z,d=Math.hypot(dx,dz),moving=d>.12&&!c.act;
   const k=Math.min(1,dt*(d>3?4:6));c.x+=dx*k;c.z+=dz*k;
   if(moving){const tr=Math.atan2(dx,dz);let a=tr-c.ry;while(a>Math.PI)a-=2*Math.PI;while(a<-Math.PI)a+=2*Math.PI;c.ry+=a*Math.min(1,dt*10)}else if(c.ryT!=null&&c.act)c.ry=c.ryT;
-  const gy=groundY(c.x,c.z,c.fl)+(c.act==='sit'?.12:c.act==='sleep'?.35:0);c.y+=(gy-c.y)*Math.min(1,dt*12);
+  const gy=c.act&&c.sy!=null?c.sy:groundY(c.x,c.z,c.fl);c.y+=(gy-c.y)*Math.min(1,dt*12);
   const anim=c.act||(c.emoAnim&&W.t<c.emoUntil?c.emoAnim:moving?(d>1.2?'run':'walk'):(gy<-.3?'swim':'idle'));
-  o.position.set(c.x,c.y,c.z);o.rotation.y=c.ry;animChar(o,anim,W.t);
+  o.position.set(c.x,c.y,c.z);o.rotation.y=c.ry;animChar(o,anim,W.t);if(c.swing&&c.act==='sit')o.position.z+=Math.sin(W.t*2)*.12;
   const off=!ptOn(LV.ptPrev);o.userData.inner.scale.setScalar(off?.92:1);
   if(off&&!o.userData.bub)bubble3D(c,'💤',30000);
   if(charKey(S.me)!==LV.ofKeyMe){LV.ofKeyMe=charKey(S.me);rebuildChar(W.meObj,S.me);attachTag(W.meObj,S.me)}

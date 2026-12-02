@@ -89,5 +89,5 @@ function openShop(){
     b.querySelectorAll('[data-set3]').forEach(x=>x.onclick=()=>{const set=themeSet(x.dataset.set3),cost=Math.round(set.reduce((a,c)=>a+c.p,0)*.8);if(!spend(cost))return;const inv={};set.forEach(c=>inv[c.k]=((S.state.inv3||{})[c.k]||0)+1);setState({inv3:inv},{silent:true});sfx('fanfare');toast(`Đã mua trọn bộ ${THEMES[x.dataset.set3].n}!`);b.innerHTML=body();bind(b)});
     b.querySelectorAll('[data-paint]').forEach(x=>x.onclick=()=>{const [k,c]=x.dataset.paint.split('|');if(!spend(50))return;setState({h3:{paint:{[k]:c}}},{silent:true});applyPaint();b.innerHTML=body();bind(b)})};
   openSheet('Cửa hàng nội thất 🛍️',body(),bind)}
-function applyPaint(){if(!W.ready)return;const pt=(S.state.h3||{}).paint||{};(W.wallMeshes||[]).forEach(m=>{const u=m.userData;if(u.rail)return;const k='w'+u.fl;if(pt[k]&&!u.ext)m.material=M(pt[k]);if(pt[k]&&u.ext)m.material=M(pt[k])});
+function applyPaint(){if(!W.ready)return;const pt=(S.state.h3||{}).paint||{};(W.roomFloors||[]).forEach(f=>{const p=pt['f'+f.userData.fl];f.material=M(p||f.userData.c)});(W.wallMeshes||[]).forEach(m=>{const u=m.userData;if(u.rail)return;const k='w'+u.fl;if(pt[k]&&!u.ext)m.material=M(pt[k]);if(pt[k]&&u.ext)m.material=M(pt[k])});
   (W.slabs||[]).forEach(s=>{const k='f'+s.userData.fl;if(pt[k])s.material=M(pt[k])});if(pt.roof&&W.roof)W.roof.children[0].material=M(pt.roof)}
