@@ -166,6 +166,20 @@ canvas{display:block;width:100%;border-radius:18px;background:var(--card2);touch
 .field label{font-size:13px;font-weight:600}
 .syncdot{width:8px;height:8px;border-radius:50%;background:var(--mu);display:inline-block}
 .syncdot.on{background:var(--mint)}
+/* dễ dùng */
+html.big body{zoom:1.15}
+.card.easy{display:flex;flex-direction:column;gap:8px;border:2px dashed var(--rose2);box-shadow:none}
+.card.easy.warn{border-color:var(--gold)}
+.bigsteps{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px;counter-reset:s}
+.bigsteps li{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:12px;font-size:15px}
+.bigsteps .ic{flex:none;width:44px;height:44px;border-radius:12px;background:var(--card2);display:grid;place-items:center;font-size:22px;font-weight:700;color:var(--rose)}
+.tour{text-align:center;display:flex;flex-direction:column;gap:8px;align-items:center;padding:8px 0}
+.tour .tic{font-size:56px;line-height:1.1}
+.tour h3{font-size:24px}
+.tour p{margin:0;font-size:16px;line-height:1.55;max-width:40ch}
+.dots{display:flex;gap:6px;justify-content:center}
+.dots i{width:8px;height:8px;border-radius:50%;background:var(--ln)}
+.dots i.on{background:var(--rose);width:22px;border-radius:99px}
 /* nhân vật */
 #chars{position:absolute;inset:0;pointer-events:none}
 .ch{position:absolute;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;pointer-events:auto;padding:0;background:none;font-size:clamp(28px,8.5vw,42px);line-height:1;transition:opacity .3s}
@@ -412,11 +426,114 @@ function parseFirebaseConfig(txt){
 }
 const b64e=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o))));
 const b64d=s=>JSON.parse(decodeURIComponent(escape(atob(s))));
-function inviteLink(){const fb=ls.get('fb',null);if(!fb)return '';return location.origin+location.pathname+'#join='+encodeURIComponent(b64e(fb))}
+/* ================= DỄ DÙNG CHO NGƯỜI MỚI ================= */
+/* APP_FB: dán firebaseConfig vào đây để có link mời NGẮN (?nha=…&ai=B). Để null thì dùng link dài (?j=…). */
+const APP_FB=null;
+/* Kết nối luôn nằm trong địa chỉ trang (?nha / ?j) để khi "Thêm vào MH chính" (iPhone dùng bộ nhớ riêng) app vẫn vào đúng nhà. */
+function connUrl(fb,w){
+  const base=location.origin+location.pathname;if(!fb)return base;
+  if(APP_FB&&fb.c&&fb.c.projectId===APP_FB.projectId)return `${base}?nha=${encodeURIComponent(fb.k)}${w?'&ai='+w:''}`;
+  const j={c:fb.c,k:fb.k};if(w)j.w=w;return `${base}?j=${encodeURIComponent(b64e(j))}`;
+}
+function inviteLink(w){return connUrl(ls.get('fb',null),w||partner())}
 function readJoinHash(){
-  const h=location.hash;if(!h.startsWith('#join='))return;
-  try{const j=b64d(decodeURIComponent(h.slice(6)));if(j&&j.c&&j.k){ls.set('fb',j);ls.set('me',null);setTimeout(()=>toast('Đã nhận lời mời — đang vào nhà chung 💞'),300)}}catch(e){setTimeout(()=>toast('Link mời không hợp lệ'),300)}
-  history.replaceState(null,'',location.pathname+location.search);
+  const q=new URLSearchParams(location.search);let fb=null,w=null,bad=false;
+  const take=s=>{try{const j=b64d(s);if(j&&j.c&&j.k){fb={c:j.c,k:j.k};w=j.w||null}else bad=true}catch(e){bad=true}};
+  if(location.hash.startsWith('#join='))take(decodeURIComponent(location.hash.slice(6)));
+  if(q.get('j'))take(q.get('j'));
+  if(q.get('nha')&&APP_FB){fb={c:APP_FB,k:q.get('nha')};w=q.get('ai')}
+  if(bad&&!fb){setTimeout(()=>toast('Link mời không đúng — nhờ người ấy gửi lại nhé'),300);return}
+  if(!fb)return;
+  const cur=ls.get('fb',null),isNew=!cur||cur.k!==fb.k;
+  ls.set('fb',fb);
+  if(w==='A'||w==='B'){if(isNew||!ls.get('me',null))ls.set('me',w)}else if(isNew)ls.set('me',null);
+  if(isNew){S.joined=true;ls.set('tourDone',false)}
+}
+function syncUrl(){if(S.mode!=='firebase')return;const u=connUrl(ls.get('fb',null),S.me);if(u!==location.href)history.replaceState(null,'',u)}
+
+const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const UA=navigator.userAgent;
+const inAppName=()=>/Zalo/i.test(UA)?'Zalo':/FBAN|FBAV|FB_IAB|Messenger/i.test(UA)?'Facebook/Messenger':/Instagram/i.test(UA)?'Instagram':/TikTok|musical_ly|Bytedance/i.test(UA)?'TikTok':/\bLine\//i.test(UA)?'LINE':'';
+const isIOS=()=>/iPhone|iPad|iPod/i.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const isAndroid=()=>/Android/i.test(UA);
+let installEvt=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;if(S.tab==='home')requestRender()});
+addEventListener('appinstalled',()=>{installEvt=null;ls.set('installed',true);toast('Đã cài app 🎉 Mở từ biểu tượng trên màn hình chính nhé')});
+
+/* Thẻ nhắc nhở ở Trang chủ: cài app / bật thông báo — chỉ bản web */
+function easyCards(){
+  if(S.mode==='artifact')return '';
+  let h='';
+  const app=inAppName();
+  if(app)h+=`<section class="card easy warn"><b>⚠️ Bạn đang mở trong ${app}</b><span class="sm">Trình duyệt của ${app} không lưu app lâu dài. Bấm để xem cách mở bằng trình duyệt chính.</span><button class="btn" data-easy="install">Xem cách mở</button></section>`;
+  else if(!isStandalone()&&!ls.get('hideInstall',false))h+=`<section class="card easy"><b>📲 Cài app lên màn hình chính</b><span class="sm">Lần sau chỉ cần chạm biểu tượng là vào nhà, không cần tìm link.</span><div class="row"><button class="btn" data-easy="install">${installEvt?'Cài ngay (1 chạm)':'Xem cách cài'}</button><button class="btn ghost sm" data-easy="later">Để sau</button></div></section>`;
+  else if('Notification' in window&&Notification.permission==='default'&&!ls.get('hideNotif',false))h+=`<section class="card easy"><b>🔔 Bật thông báo</b><span class="sm">Biết ngay khi ${esc(nm(partner()))} nhắn tin, gửi ảnh, ôm bạn trong biệt thự.</span><div class="row"><button class="btn" data-easy="notif">Bật thông báo</button><button class="btn ghost sm" data-easy="nolater">Để sau</button></div></section>`;
+  return h;
+}
+function bindEasy(m){
+  m.querySelectorAll('[data-easy]').forEach(b=>b.onclick=async()=>{const k=b.dataset.easy;
+    if(k==='install'){if(installEvt){installEvt.prompt();try{await installEvt.userChoice}catch(e){}installEvt=null;render()}else openInstallGuide()}
+    if(k==='later'){ls.set('hideInstall',true);render()}
+    if(k==='nolater'){ls.set('hideNotif',true);render()}
+    if(k==='notif'){try{const r=await Notification.requestPermission();toast(r==='granted'?'Đã bật thông báo 🔔':'Chưa bật được — có thể bật lại trong Cài đặt');if(r==='granted')notifyTest()}catch(e){toast('Máy này chưa hỗ trợ thông báo')}render()}
+  });
+}
+function stepList(steps){return `<ol class="bigsteps">${steps.map(s=>`<li><span class="ic">${s[0]}</span><span>${s[1]}</span></li>`).join('')}</ol>`}
+function openInstallGuide(){
+  const app=inAppName(),link=S.mode==='firebase'?connUrl(ls.get('fb',null),S.me):location.href;
+  let html='';
+  if(app)html=`<p style="margin:0">Bạn đang mở link bên trong <b>${app}</b>. Hãy mở bằng trình duyệt chính của máy:</p>
+    ${stepList(isIOS()?[['⋯','Bấm nút <b>⋯</b> hoặc biểu tượng la bàn ở góc màn hình'],['🧭','Chọn <b>Mở bằng Safari</b> (hoặc “Mở trong trình duyệt”)'],['📲','Trong Safari, làm tiếp các bước cài app']]
+      :[['⋮','Bấm nút <b>⋮</b> hoặc <b>⋯</b> ở góc trên bên phải'],['🌐','Chọn <b>Mở bằng trình duyệt</b> / <b>Mở trong Chrome</b>'],['📲','Trong Chrome, làm tiếp các bước cài app']])}
+    <p class="mu sm" style="margin:0">Không thấy nút đó? Sao chép link rồi dán vào ${isIOS()?'Safari':'Chrome'}:</p>`;
+  else if(isIOS())html=`<p style="margin:0">Trên iPhone/iPad, dùng <b>Safari</b>:</p>${stepList([['<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="4" y="10" width="16" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="2"/></svg>','Bấm nút <b>Chia sẻ</b> (ô vuông có mũi tên lên) ở thanh dưới cùng'],['➕','Kéo xuống, chọn <b>Thêm vào MH chính</b>'],['✅','Bấm <b>Thêm</b> ở góc trên bên phải'],['🏡','Ra màn hình chính, chạm biểu tượng <b>Đôi Ta</b> để mở']])}`;
+  else if(isAndroid())html=installEvt?`<p style="margin:0">Máy bạn cài được bằng 1 chạm:</p><button class="btn" id="doInstall" style="padding:14px">📲 Cài app ngay</button>`
+    :`<p style="margin:0">Trên Android, dùng <b>Chrome</b>:</p>${stepList([['⋮','Bấm nút <b>⋮</b> ở góc trên bên phải'],['📲','Chọn <b>Cài đặt ứng dụng</b> hoặc <b>Thêm vào màn hình chính</b>'],['✅','Bấm <b>Cài đặt</b> / <b>Thêm</b>'],['🏡','Chạm biểu tượng <b>Đôi Ta</b> trên màn hình chính để mở']])}`;
+  else html=`<p style="margin:0">Trên máy tính có thể dùng ngay trong trình duyệt. Muốn cài lên điện thoại: mở link này trên điện thoại hoặc quét mã QR trong ⚙️ Cài đặt.</p>`;
+  html+=`<input id="gLink" readonly value="${esc(link)}" aria-label="Link app"><div class="row"><button class="btn ghost" id="gCopy">📋 Sao chép link</button></div>
+    <p class="mu sm" style="margin:0">Không cần tài khoản, không cần mật khẩu. Dữ liệu nằm trong link riêng của hai bạn.</p>`;
+  openSheet('Cài app lên điện thoại',html,()=>{
+    $('#gCopy').onclick=()=>copyText($('#gLink'));
+    const d=$('#doInstall');if(d)d.onclick=async()=>{installEvt.prompt();try{await installEvt.userChoice}catch(e){}installEvt=null;closeSheet();render()};
+  });
+}
+const TOUR=[
+ ['💗','Đếm ngày yêu','Trang đầu hiện số ngày hai bạn bên nhau. Mỗi ngày bấm một biểu tượng cảm xúc để <b>điểm danh</b>, nhận xu 🪙. Bấm <b>Nhớ</b> để người ấy nhận được ngay.'],
+ ['🏡','Biệt thự chung','<b>Chạm sàn</b> để nhân vật đi. <b>Chạm đồ vật</b> để ngồi, nằm, chơi đàn. <b>Chạm người ấy</b> để ôm, hôn, nhảy cùng. Gõ chữ vào ô “Nói gì đó…” để nói chuyện.'],
+ ['🛍️','Trang trí & nuôi thú cưng','Dùng xu mua nội thất, nút ✏️ Sắp xếp để kéo đồ. Tab 🐾 để nhận nuôi và cho thú cưng ăn mỗi ngày.'],
+ ['🎮','Trò chơi & kỷ niệm','Chơi caro, đố nhau, lật thẻ để kiếm xu. Tab 📔 để nhắn tin, đăng ảnh chung, ghi ngày quan trọng.'],
+ ['💡','Cần thêm gì cứ nói','Nút 💡 trên cùng để bình chọn tính năng mới. Nút ⚙️ để đổi tên, chữ to, xem lại hướng dẫn này.'],
+];
+function openTour(i=0){
+  const t=TOUR[i];
+  openSheet(`Hướng dẫn nhanh · ${i+1}/${TOUR.length}`,`<div class="tour"><div class="tic">${t[0]}</div><h3>${t[1]}</h3><p>${t[2]}</p></div>
+    <div class="dots">${TOUR.map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join('')}</div>
+    <div class="row">${i>0?'<button class="btn ghost" id="tPrev">← Trước</button>':'<button class="btn ghost" id="tSkip">Bỏ qua</button>'}<span class="sp"></span><button class="btn" id="tNext">${i<TOUR.length-1?'Tiếp →':'Bắt đầu thôi 💞'}</button></div>`,()=>{
+    const done=()=>{ls.set('tourDone',true);closeSheet();if(S.mode!=='artifact'&&!isStandalone()&&(isIOS()||isAndroid()||inAppName()))setTimeout(openInstallGuide,250)};
+    $('#tNext').onclick=()=>i<TOUR.length-1?openTour(i+1):done();
+    const p=$('#tPrev');if(p)p.onclick=()=>openTour(i-1);
+    const s=$('#tSkip');if(s)s.onclick=done;
+  });
+}
+function openWelcome(){
+  const st=S.state;
+  openSheet('Chào mừng về nhà 💞',`<div class="tour"><div class="tic">${esc(st.emoji[S.me])}❤️${esc(st.emoji[partner()])}</div>
+    <h3>Chào ${esc(nm(S.me))}!</h3><p><b>${esc(nm(partner()))}</b> đã mời bạn vào ngôi nhà chung. Hai bạn đã bên nhau <b>${countDays().toLocaleString('vi-VN')} ngày</b> rồi đó.</p>
+    <p class="mu sm">Không phải ${esc(nm(S.me))}? <button class="btn ghost sm" id="wSw">Tôi là ${esc(nm(partner()))}</button></p></div>
+    <button class="btn" id="wGo" style="padding:14px">Vào nhà 🏡</button>`,()=>{
+    $('#wGo').onclick=()=>{closeSheet();openTour(0)};
+    $('#wSw').onclick=()=>{ls.set('me',partner());S.me=partner();closeSheet();LV.started=false;LV.me=null;liveInit();syncUrl();render();openTour(0)};
+  });
+}
+function firstRunHelp(){
+  if(S.helpShown)return;S.helpShown=true;
+  if(S.joined){setTimeout(openWelcome,400);return}
+  if(!ls.get('tourDone',false))setTimeout(()=>openTour(0),500);
+}
+function applyBig(){document.documentElement.classList.toggle('big',!!ls.get('big',false))}
+async function shareLink(url,text){
+  if(navigator.share){try{await navigator.share({title:'Nhà Của Đôi Ta',text,url});return}catch(e){if(e&&e.name==='AbortError')return}}
+  const t=document.createElement('textarea');t.value=url;document.body.appendChild(t);await copyText(t);t.remove();
 }
 
 function setState(patch,{silent}={}){
@@ -456,7 +573,7 @@ function subscribeAll(){
     S.state=deepMerge(defaultState(),snap.data||{});
     resolveMe();
     if(!S.me){renderWho();return}
-    checkPing();liveInit();requestRender();reminders();
+    checkPing();liveInit();syncUrl();requestRender();reminders();firstRunHelp();
   },e=>{loaded=true;clearTimeout(tm);toast('Mất kết nối dữ liệu chung ('+((e&&(e.code||e.message))||'lỗi')+')');if(!S.state)$('#main').innerHTML=`<div class="splash"><div><div style="font-size:40px">⚠️</div><p class="mu">Không đọc được dữ liệu chung.${S.mode==='firebase'?' Kiểm tra Rules của Firestore và bật đăng nhập Ẩn danh (xem hướng dẫn trong Cài đặt).':''}</p><button class="btn ghost" onclick="openSettings()">Mở cài đặt</button></div></div>`});
   S.B.col('notes').listen('t',150,d=>{S.notes=d.reverse();onNew('notes',S.notes,'lời nhắn mới');if(S.tab==='memo')requestRender();updDot()});
   S.B.col('photos').listen('t',90,d=>{S.photos=d;onNew('photos',d,'ảnh mới');if(S.tab==='memo')requestRender()});
@@ -549,7 +666,7 @@ function renderSetup(){
     if(S.mode==='artifact'&&S.myId)st.members={[S.myId]:me};
     ls.set('me',me);S.me=me;S.state=st;
     try{await S.B.doc('couple/main').set(st)}catch(e){toast(S.mode==='firebase'?'Firebase từ chối ghi — kiểm tra Rules.':'Không tạo được — tài khoản này chỉ có quyền xem.');return}
-    liveInit();render();toast('Chào mừng về nhà 💗');
+    liveInit();syncUrl();render();toast('Chào mừng về nhà 💗');firstRunHelp();
   };
 }
 function renderWho(){
@@ -560,7 +677,7 @@ function renderWho(){
   document.querySelectorAll('[data-me]').forEach(b=>b.onclick=()=>{
     const w=b.dataset.me;S.me=w;ls.set('me',w);
     if(S.mode==='artifact'&&S.myId)setState({members:{[S.myId]:w}},{silent:true});
-    liveInit();render();
+    liveInit();syncUrl();render();firstRunHelp();
   });
 }
 
@@ -609,6 +726,7 @@ function viewHome(m){
     <div class="ymd"><div><b>${y}</b><small>năm</small></div><div><b>${mo}</b><small>tháng</small></div><div><b>${d}</b><small>ngày</small></div><div><b id="clk">--:--:--</b><small>giờ:phút:giây</small></div></div>
     <div class="since">Từ ${fmtD(st.startDate)} · Hôm nay ${fmtD(new Date())}</div>
   </section>
+  ${easyCards()}
 
   <div class="grid2">
     <button class="btn" id="btnMiss" style="padding:14px">💌 Nhớ ${esc(nm(partner()))}</button>
@@ -637,6 +755,7 @@ function viewHome(m){
   $('#btnMiss').onclick=ev=>ping('Nhớ bạn quá! 💗',ev,'💗');
   $('#btnHug').onclick=ev=>ping('Ôm một cái thật chặt 🤗',ev,'🤗');
   const bw=$('#btnWater');if(bw)bw.onclick=water;
+  bindEasy(m);
   m.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{S.tab=b.dataset.go;ls.set('tab',S.tab);render()});
 }
 function tickClock(){const c=$('#clk');if(!c){clearInterval(clockTimer);return}const n=new Date();c.textContent=`${pad(n.getHours())}:${pad(n.getMinutes())}:${pad(n.getSeconds())}`;const dn=$('#dayN');if(dn){const v=countDays().toLocaleString('vi-VN');if(dn.textContent!==v)dn.textContent=v}}
@@ -1351,10 +1470,13 @@ function syncSection(){
     <div class="mu sm">Mọi thay đổi đồng bộ tức thì. Người ấy cần được mời qua nút <b>Share</b> với quyền <b>Contributor</b> hoặc <b>Editor</b>.<br>Muốn người ấy dùng không cần tài khoản Claude: mở bản web độc lập (GitHub Pages) và kết nối Firebase.</div></div>`;
   if(S.mode==='firebase'){const fb=ls.get('fb',{});return `<div class="card flat" style="display:flex;flex-direction:column;gap:8px">
     <div class="row sm"><span class="syncdot ${S.synced?'on':''}"></span><b>Đồng bộ Firebase · dự án ${esc(fb.c&&fb.c.projectId)}</b></div>
-    <div class="mu sm">Gửi link mời (hoặc cho quét mã QR) để người ấy vào đúng ngôi nhà này. Ai có link đều vào được — chỉ gửi cho người ấy thôi nhé.</div>
+    <div class="lbl">Link mời cho ${esc(nm(partner()))}</div>
+    <div class="mu sm">Người ấy chỉ cần bấm link là vào thẳng nhà, app tự nhận là ${esc(nm(partner()))} — không đăng ký, không mật khẩu. Dễ nhất: khi ở cạnh nhau, cho người ấy <b>quét mã QR bằng camera</b>. Link là chìa khóa nhà, chỉ gửi cho người ấy.</div>
     <input id="invLink" readonly value="${esc(inviteLink())}" aria-label="Link mời">
-    <div class="row"><button class="btn sm" id="cpInv">📋 Sao chép link mời</button><button class="btn ghost sm" id="qrBtn">🔳 Hiện mã QR</button><button class="btn ghost sm" id="fbOff">Ngắt kết nối</button></div>
-    <div id="qrBox" hidden style="background:#fff;padding:12px;border-radius:14px;align-self:center"></div></div>`}
+    <div class="row"><button class="btn sm" id="shInv">📤 Gửi link (Zalo, Messenger…)</button><button class="btn ghost sm" id="qrBtn">🔳 Mã QR</button><button class="btn ghost sm" id="cpInv">📋 Sao chép</button></div>
+    <div id="qrBox" hidden style="background:#fff;padding:12px;border-radius:14px;align-self:center"></div>
+    <div class="mu sm">Mở trên máy khác của chính bạn: <button class="btn ghost sm" id="shMine">Gửi link của tôi</button></div>
+    <button class="btn ghost sm" id="fbOff" style="align-self:flex-start">Ngắt kết nối</button></div>`}
   return `<div class="card flat" style="display:flex;flex-direction:column;gap:8px">
     <div class="row sm"><span class="syncdot"></span><b>Chỉ lưu trên máy này</b></div>
     <div class="mu sm">Để hai máy dùng chung, kết nối Firebase (miễn phí, làm một lần ~5 phút):</div>
@@ -1375,6 +1497,7 @@ function openSettings(){
   const canNotify=S.mode!=='artifact'&&'Notification' in window;
   const html=`${syncSection()}
   <div class="card flat" style="display:flex;flex-direction:column;gap:8px">
+    <div class="row"><button class="btn ghost sm" id="helpTour">❓ Xem hướng dẫn</button>${S.mode!=='artifact'?'<button class="btn ghost sm" id="helpInst">📲 Cách cài app</button>':''}</div>
     <div class="sm">Bạn đang là: <b>${esc(st.emoji[S.me]||'')} ${esc(nm(S.me))}</b> <button class="btn ghost sm" id="swMe">Đổi</button></div>
     ${canNotify?`<div class="row sm"><span>🔔 Thông báo: <b>${Notification.permission==='granted'?'đã bật':Notification.permission==='denied'?'bị chặn (mở lại trong cài đặt trình duyệt)':'chưa bật'}</b></span>${Notification.permission==='default'?'<button class="btn sm" id="ntOn">Bật thông báo</button>':''}</div>
       <div class="mu sm">Báo khi người ấy nhắn, gửi ảnh, gửi “nhớ”, đến lượt đi caro, và nhắc ngày quan trọng. Trên iPhone: Safari → Chia sẻ → <b>Thêm vào MH chính</b>, mở app từ biểu tượng đó rồi mới bật được thông báo.</div>`:''}
@@ -1388,6 +1511,7 @@ function openSettings(){
     </div>
     <div class="field"><label for="sSd">Ngày bắt đầu</label><input type="date" id="sSd" value="${esc(st.startDate)}" max="${todayKey()}"></div>
     <label class="row sm"><input type="checkbox" id="sCf" ${st.countFirstDay?'checked':''} style="width:auto"> Tính ngày bắt đầu là ngày thứ 1</label>
+    <label class="row sm"><input type="checkbox" id="sBig" ${ls.get('big',false)?'checked':''} style="width:auto"> Chữ to, dễ đọc hơn</label>
     <div class="field"><label for="sTheme">Giao diện</label><select id="sTheme"><option value="">Theo hệ thống</option><option value="light">Sáng</option><option value="dark">Tối</option></select></div>
     <button class="btn" type="submit">Lưu thay đổi</button>
   </form>
@@ -1405,7 +1529,8 @@ function openSettings(){
     $('#syncCode').value=b64e({...S.state,members:{}});
     $('#fSet').onsubmit=ev=>{ev.preventDefault();
       setState({names:{A:$('#sA').value.trim()||'Anh',B:$('#sB').value.trim()||'Em'},emoji:{A:$('#seA').value.trim()||'👦',B:$('#seB').value.trim()||'👧'},startDate:$('#sSd').value||S.state.startDate,countFirstDay:$('#sCf').checked});
-      ls.set('theme',$('#sTheme').value);applyTheme();closeSheet();toast('Đã lưu')};
+      ls.set('theme',$('#sTheme').value);applyTheme();ls.set('big',$('#sBig').checked);applyBig();closeSheet();toast('Đã lưu')};
+    $('#helpTour').onclick=()=>{closeSheet();openTour(0)};const hi=$('#helpInst');if(hi)hi.onclick=()=>{closeSheet();openInstallGuide()};
     $('#swMe').onclick=()=>{closeSheet();S.me=null;ls.set('me',null);renderWho()};
     const nt=$('#ntOn');if(nt)nt.onclick=async()=>{try{const r=await Notification.requestPermission();toast(r==='granted'?'Đã bật thông báo 🔔':'Chưa được cấp quyền thông báo');if(r==='granted')notifyTest()}catch(e){toast('Trình duyệt này chưa hỗ trợ thông báo')}openSettings()};
     $('#cpCode').onclick=()=>copyText($('#syncCode'));
@@ -1421,6 +1546,8 @@ function notifyTest(){try{const t='Nhà Của Đôi Ta',o={body:'Thông báo đ�
 async function copyText(el){try{await navigator.clipboard.writeText(el.value);toast('Đã sao chép')}catch(e){el.select();toast('Hãy bôi đen và sao chép thủ công')}}
 function bindSync(){
   const ci=$('#cpInv');if(ci)ci.onclick=()=>copyText($('#invLink'));
+  const si=$('#shInv');if(si)si.onclick=()=>shareLink(inviteLink(),`${nm(S.me)} mời ${nm(partner())} về Nhà Của Đôi Ta 💞 Bấm link là vào:`);
+  const sm=$('#shMine');if(sm)sm.onclick=()=>shareLink(inviteLink(S.me),'Link vào Nhà Của Đôi Ta của tôi');
   const off=$('#fbOff');if(off)off.onclick=e=>{const bt=e.currentTarget;if(!bt.dataset.c){bt.dataset.c='1';bt.textContent='Chạm lần nữa để ngắt';return}ls.set('fb',null);location.reload()};
   const qb=$('#qrBtn');if(qb)qb.onclick=async()=>{const box=$('#qrBox');box.hidden=!box.hidden;if(box.hidden||box.firstChild)return;
     try{if(!window.QRCode)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js');new QRCode(box,{text:inviteLink(),width:220,height:220,correctLevel:QRCode.CorrectLevel.L})}catch(e){box.textContent='Không tạo được mã QR — hãy gửi link.'}};
@@ -1486,7 +1613,7 @@ function openRoadmap(){
   S.rmRefresh=()=>{const b=$('#rmBody');if(!b||document.activeElement&&document.activeElement.id==='ideaTxt')return;const y=b.parentElement.scrollTop;b.innerHTML=body();bind(b);b.parentElement.scrollTop=y};
   openSheet('Duyệt tính năng 💡','<div id="rmBody" style="display:flex;flex-direction:column;gap:12px"></div>',()=>{const b=$('#rmBody');b.innerHTML=body();bind(b)});
 }
-applyTheme();
+applyTheme();applyBig();
 boot();
 </script>
 </body></html>
