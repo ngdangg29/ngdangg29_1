@@ -84,7 +84,7 @@ main{flex:1;padding-block:4px 100px;padding-left:max(16px,env(safe-area-inset-le
 .roomtabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
 .roomtabs button{white-space:nowrap;padding:7px 12px;border-radius:99px;background:var(--card);border:1px solid var(--ln);font-weight:500;font-size:13px}
 .roomtabs button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.room{position:relative;width:100%;aspect-ratio:4/3.4;border-radius:22px;overflow:hidden;border:1px solid var(--ln);box-shadow:var(--shadow);touch-action:none;user-select:none;-webkit-user-select:none}
+.room{position:relative;isolation:isolate;width:100%;aspect-ratio:4/3.4;border-radius:22px;overflow:hidden;border:1px solid var(--ln);box-shadow:var(--shadow);touch-action:none;user-select:none;-webkit-user-select:none}
 .room .wall{position:absolute;inset:0 0 38% 0}
 .room .wall::after{content:"";position:absolute;left:0;right:0;bottom:0;height:10px;background:rgba(0,0,0,.08)}
 .room .floor{position:absolute;inset:62% 0 0 0}
@@ -113,7 +113,7 @@ main{flex:1;padding-block:4px 100px;padding-left:max(16px,env(safe-area-inset-le
 .si .nm{font-size:12.5px;font-weight:500}
 .sw{width:100%;height:40px;border-radius:10px;border:1px solid var(--ln)}
 .chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
-.chips button{white-space:nowrap;padding:6px 12px;border-radius:99px;background:var(--card2);border:1px solid var(--ln);font-size:13px}
+.chips button{flex:none;white-space:nowrap;padding:6px 12px;border-radius:99px;background:var(--card2);border:1px solid var(--ln);font-size:13px}
 .chips button[aria-pressed="true"]{background:var(--rose);color:#fff;border-color:var(--rose)}
 
 /* PETS */
@@ -165,6 +165,47 @@ canvas{display:block;width:100%;border-radius:18px;background:var(--card2);touch
 .field label{font-size:13px;font-weight:600}
 .syncdot{width:8px;height:8px;border-radius:50%;background:var(--mu);display:inline-block}
 .syncdot.on{background:var(--mint)}
+/* phòng thay đồ */
+.ch .head{position:relative}
+.ch .gl{position:absolute;left:50%;top:30%;transform:translateX(-50%);font-size:.52em;line-height:1}
+.ch .torso{position:relative;background:var(--sc,#e0446c)}
+.ch .hd{position:absolute;right:-.5em;top:0;font-size:.48em;line-height:1}
+.ch .legs i{background:var(--pc,#3b2a45);box-shadow:inset 0 -.07em 0 var(--shc,#2b1a30)}
+.ch .st-hoodie{border-radius:.32em .32em .14em .14em;background:linear-gradient(transparent 60%,rgba(0,0,0,.14) 60% 66%,transparent 66%),var(--sc)}
+.ch .st-shirt{background:linear-gradient(90deg,transparent 46%,rgba(255,255,255,.8) 46% 54%,transparent 54%),var(--sc)}
+.ch .st-suit{background:linear-gradient(90deg,var(--sc) 34%,#fff 34% 66%,var(--sc) 66%)}
+.ch .st-suit::after{content:"";position:absolute;left:50%;top:0;width:.08em;height:.32em;background:#c0392b;transform:translateX(-50%);border-radius:0 0 .04em .04em}
+.ch .st-dress{width:.82em;height:.6em;border-radius:.2em .2em 0 0;clip-path:polygon(24% 0,76% 0,100% 100%,0 100%)}
+.ch .st-aodai{height:.86em;clip-path:polygon(10% 0,90% 0,90% 52%,100% 100%,56% 100%,50% 56%,44% 100%,0 100%,10% 52%);border-radius:.18em .18em 0 0}
+.ch .st-aodai+.legs{margin-top:-.38em}
+.ch .st-army{background:linear-gradient(90deg,transparent 16%,rgba(0,0,0,.2) 16% 22%,transparent 22% 78%,rgba(0,0,0,.2) 78% 84%,transparent 84%),#55663a}
+.ch .st-army::after{content:"★";position:absolute;left:18%;top:8%;font-size:.22em;color:#f0c040}
+.ch.mini{position:relative;transform:none;font-size:30px;pointer-events:none;display:inline-flex}
+.wardbtn{position:relative}.wardbtn .dot{position:absolute;top:4px;right:4px;width:9px;height:9px;border-radius:50%;background:var(--rose);border:2px solid var(--card)}
+.wd-stage{display:grid;grid-template-columns:1fr 1fr;gap:10px;background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--ln);border-radius:20px;padding:14px 8px 8px}
+.wd-stage figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:6px}
+.wd-stage figcaption{font-size:12px;color:var(--mu);text-align:center}
+.wd-stage .ch.preview{font-size:54px}
+.wd-nick{text-align:center}
+.wd-chat{display:flex;flex-direction:column;gap:8px;padding:10px}
+.wd-msgs{display:flex;flex-direction:column;gap:6px;max-height:190px;overflow-y:auto;padding:2px}
+.wmsg{background:var(--card2);border-radius:14px;padding:7px 11px;max-width:85%;align-self:flex-start;font-size:14px}
+.wmsg.me{align-self:flex-end;background:var(--rose);color:#fff}
+.wmsg small{display:block;opacity:.7;font-size:10px}
+.wmsg.card-o{display:flex;gap:10px;align-items:center;max-width:95%;background:var(--card);border:1px solid var(--ln);color:var(--ink)}
+.wmsg.card-o.me{background:var(--card);color:var(--ink);border-color:var(--rose2)}
+.wd-tabs button{font-weight:600}
+.wd-opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px}
+.wd-opts .opt{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;min-height:60px;justify-content:center}
+.wd-opts .opt b{font-size:26px;font-weight:400;line-height:1.1}
+.wd-opts .opt:not(:has(b)):not(:has(.ch)){font-size:28px}
+.wd-opts .opt small{font-size:10px;color:var(--mu)}
+.wd-opts .opt.on{border:2px solid var(--rose);background:var(--card2)}
+.wd-opts .sw-row{grid-column:1/-1}
+.sw-pick{width:36px;height:36px;border-radius:50%;border:2px dashed var(--mu);display:grid;place-items:center;position:relative;overflow:hidden;cursor:pointer}
+.sw-pick input{position:absolute;inset:0;opacity:0;cursor:pointer;padding:0;border:0}
+.wd-sets{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px}
+.toggle{align-items:center}
 /* dễ dùng */
 html.big body{zoom:1.15}
 .card.easy{display:flex;flex-direction:column;gap:8px;border:2px dashed var(--rose2);box-shadow:none}
@@ -372,9 +413,9 @@ function defaultState(){
       garden:room('sky','grass',[{id:'s8',k:'tree',x:20,y:80,s:2,f:0},{id:'s9',k:'tulip',x:60,y:90,s:1,f:0}]),
     }},
     inv:{}, themes:{wall:['rose','cream','lav','sky'],floor:['wood','tile','grass','carpet']},
-    pets:[], foods:{fish:2,carrot:2}, dates:[], checkins:{}, pings:{}, best:{}, tree:{xp:0,stage:0,w:{}}, roadmap:{}, outfit:{}, ownHats:[]};
+    pets:[], foods:{fish:2,carrot:2}, dates:[], checkins:{}, pings:{}, best:{}, tree:{xp:0,stage:0,w:{}}, roadmap:{}, outfit:{}, ownHats:[], ownWear:[], charName:{}, nick:{}, sets:{}};
 }
-const S={mode:'local',B:null,state:null,me:null,myId:null,user:null,notes:[],photos:[],quizzes:[],ideas:[],caro:null,
+const S={wchat:[],mode:'local',B:null,state:null,me:null,myId:null,user:null,notes:[],photos:[],quizzes:[],ideas:[],caro:null,
   writeChain:Promise.resolve(),readOnly:false,tab:ls.get('tab','home'),busy:false,pendingRender:false,synced:false,loadedOnce:{},remDone:false};
 
 /* Bộ chuyển đổi kho dữ liệu: cùng một giao diện cho Claude (db), Firebase và bộ nhớ máy */
@@ -572,12 +613,13 @@ function subscribeAll(){
     S.state=deepMerge(defaultState(),snap.data||{});
     resolveMe();
     if(!S.me){renderWho();return}
-    checkPing();liveInit();syncUrl();requestRender();reminders();firstRunHelp();
+    checkPing();liveInit();syncUrl();requestRender();reminders();firstRunHelp();initPrivNick();S.wdRefresh&&S.wdRefresh();
   },e=>{loaded=true;clearTimeout(tm);toast('Mất kết nối dữ liệu chung ('+((e&&(e.code||e.message))||'lỗi')+')');if(!S.state)$('#main').innerHTML=`<div class="splash"><div><div style="font-size:40px">⚠️</div><p class="mu">Không đọc được dữ liệu chung.${S.mode==='firebase'?' Kiểm tra Rules của Firestore và bật đăng nhập Ẩn danh (xem hướng dẫn trong Cài đặt).':''}</p><button class="btn ghost" onclick="openSettings()">Mở cài đặt</button></div></div>`});
   S.B.col('notes').listen('t',150,d=>{S.notes=d.reverse();onNew('notes',S.notes,'lời nhắn mới');if(S.tab==='memo')requestRender();updDot()});
   S.B.col('photos').listen('t',90,d=>{S.photos=d;onNew('photos',d,'ảnh mới');if(S.tab==='memo')requestRender()});
   S.B.col('quizzes').listen('t',40,d=>{S.quizzes=d;onNew('quizzes',d,'bộ câu đố mới cho bạn');refreshGamePanel()});
   S.B.col('ideas').listen('t',100,d=>{S.ideas=d;S.rmRefresh&&S.rmRefresh()});
+  S.B.col('wchat').listen('t',60,d=>{S.wchat=d.reverse();onNew('wchat',S.wchat,'tin nhắn ở tủ đồ 👗');S.wdRefresh&&S.wdRefresh();updW()});
   S.B.doc('games/caro').listen(s=>{const prev=S.caro;S.caro=s.exists?s.data:null;caroNotify(prev);refreshGamePanel()});
 }
 function onNew(kind,list,label){
@@ -808,7 +850,7 @@ function viewHouse(m){
     <div class="lbl">Sàn</div><div class="chips">${st.themes.floor.map(k=>`<button data-floor="${k}" aria-pressed="${r.floor===k}">${esc(F_BY[k]?.n||k)}</button>`).join('')}</div>
     <p class="mu sm" style="margin:0">Mua thêm mẫu tường, sàn trong Cửa hàng.</p>
   </section>`:`<div class="emobar">${EMOTES.map(e=>`<button data-emo="${e}" aria-label="Biểu cảm ${e}">${e}</button>`).join('')}</div>
-  <form id="fSay" class="row" style="flex-wrap:nowrap"><input id="sayIn" maxlength="60" placeholder="Nói gì đó với ${esc(nm(partner()))}…" autocomplete="off"><button class="btn" type="submit">Nói</button><button class="btn ghost" type="button" id="btnWard" aria-label="Tủ đồ">👕</button></form>
+  <form id="fSay" class="row" style="flex-wrap:nowrap"><input id="sayIn" maxlength="60" placeholder="Nói gì đó với ${esc(nm(partner()))}…" autocomplete="off"><button class="btn" type="submit">Nói</button><button class="btn ghost wardbtn" type="button" id="btnWard" aria-label="Phòng thay đồ">👗<i class="dot" id="wardDot" hidden></i></button></form>
   <div class="card flat livelog" id="liveLog">${logHtml()}</div>
   <div class="mu sm">Chạm sàn để đi · chạm đồ vật để ngồi/nằm/chơi · chạm ${esc(nm(partner()))} để ôm, hôn, nhảy cùng. ${pets.length?pets.map(p=>esc(p.name)).join(', ')+' đang chơi ở phòng này.':''}</div>`}`;
   m.querySelectorAll('[data-room]').forEach(b=>b.onclick=()=>{if(H.edit||!LV.me){H.room=b.dataset.room;ls.set('room',H.room);H.sel=null;render()}else if(b.dataset.room!==LV.me.room)goRoom(b.dataset.room);else{H.room=b.dataset.room;render()}});
@@ -824,9 +866,9 @@ function viewHouse(m){
     $('#room').addEventListener('click',roomTap);
     m.querySelectorAll('[data-emo]').forEach(b=>b.onclick=()=>sendEmote(b.dataset.emo));
     $('#fSay').onsubmit=ev=>{ev.preventDefault();const i=$('#sayIn');sendSay(i.value);i.value=''};
-    $('#btnWard').onclick=openWardrobe;
+    $('#btnWard').onclick=()=>openWardrobe();
     if(LV.me&&LV.me.room!==H.room){H.room=LV.me.room;ls.set('room',H.room);return viewHouse(m)}
-    drawChars();liveStatus();startLoop();
+    drawChars();liveStatus();startLoop();updW();
   }
 }
 function selBar(){return `<div class="selbar">
@@ -880,14 +922,10 @@ function bindDrag(){
    Trong Claude dùng thêm kênh thời gian thực `room` (presence) để thấy nhau ngay lập tức. */
 const LV={me:null,pt:null,raf:0,last:0,roomApi:null,ptOnline:false,ptLastRecv:0,ptPrev:null,hb:0,saveT:0,log:[],cool:0,started:false};
 const SPEED=24; // % chiều rộng phòng mỗi giây
-const SHIRTS=['#e0446c','#ff8fa8','#6b8cff','#1fa595','#f0b53a','#8a5cd1','#2b1a30','#ffffff','#ff7a3d','#7cc66b'];
-const HATS=[{k:'',e:'',n:'Không',p:0},{k:'bow',e:'🎀',n:'Nơ',p:0},{k:'cap',e:'🧢',n:'Mũ lưỡi trai',p:0},{k:'flower',e:'🌸',n:'Hoa cài',p:0},
-  {k:'grad',e:'🎓',n:'Mũ tốt nghiệp',p:60},{k:'top',e:'🎩',n:'Mũ quý ông',p:80},{k:'crown',e:'👑',n:'Vương miện',p:150},{k:'halo',e:'😇',n:'Thiên thần',p:120}];
 const EMOTES=['💗','👋','😘','🤗','😂','😢','😴','🎉'];
 const IX=[{k:'hug',e:'🤗',n:'Ôm'},{k:'kiss',e:'😘',n:'Hôn'},{k:'five',e:'🙌',n:'Đập tay'},{k:'dance',e:'💃',n:'Nhảy cùng'},{k:'rose',e:'🌹',n:'Tặng hoa'}];
 const ITEM_ACT={sofa:'sit',chair:'sit',swing:'sit',car:'sit',bike:'sit',moto:'sit',bed:'sleep',tent:'sleep',bath:'bath',piano:'play',guitar:'play',tv:'watch',game:'watch',pc:'watch',radio:'play'};
 const ACT_BUB={sleep:'💤',bath:'🫧',play:'🎵',watch:'🎮'};
-function outfitOf(w){const o=(S.state.outfit||{})[w]||{};return {c:o.c||(w==='A'?'#6b8cff':'#e0446c'),hat:o.hat||''}}
 function mkChar(w,s){s=s||{};const room=s.room||'living',x=s.tx??(w==='A'?40:60),y=s.ty??88;return {w,room,x,y,tx:x,ty:y,act:s.act||'',flip:w==='B',moving:false,bub:'',bubUntil:0,dance:0,seen:{}}}
 function liveInit(){
   if(LV.started||!S.me||!S.state)return;LV.started=true;
@@ -930,7 +968,7 @@ function liveStatus(){
   const el=$('#liveStat');if(!S.state||!LV.me)return;
   const on=ptOn(LV.ptPrev),pr=ROOMS.find(r=>r.k===LV.pt.room)||ROOMS[0],same=LV.pt.room===LV.me.room;
   if(el){
-    el.innerHTML=`<span class="syncdot ${on?'on':''}"></span><span class="sp">${esc(S.state.emoji[partner()])} <b>${esc(nm(partner()))}</b> ${LV.ptPrev?(on?`đang ở ${pr.e} ${esc(pr.n.toLowerCase())}`:`đang offline${LV.ptPrev.hb?' · lần cuối '+new Date(LV.ptPrev.hb).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'}):''}`):'chưa vào nhà lần nào'}</span>${LV.ptPrev&&!same?`<button class="btn sm" id="goPt">Đến chỗ ${esc(nm(partner()))}</button>`:''}`;
+    el.innerHTML=`<span class="syncdot ${on?'on':''}"></span><span class="sp">${esc(S.state.emoji[partner()])} <b>${esc(charLabel(partner()))}</b> ${LV.ptPrev?(on?`đang ở ${pr.e} ${esc(pr.n.toLowerCase())}`:`đang offline${LV.ptPrev.hb?' · lần cuối '+new Date(LV.ptPrev.hb).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'}):''}`):'chưa vào nhà lần nào'}</span>${LV.ptPrev&&!same?`<button class="btn sm" id="goPt">Đến chỗ ${esc(nm(partner()))}</button>`:''}`;
     const g=$('#goPt');if(g)g.onclick=()=>goRoom(LV.pt.room,true);
   }
   document.querySelectorAll('[data-room]').forEach(b=>{const k=b.dataset.room;let t='';if(LV.me.room===k)t+=S.state.emoji[S.me];if(LV.ptPrev&&LV.pt.room===k)t+=S.state.emoji[partner()];const i=b.querySelector('i');if(i)i.textContent=t});
@@ -953,16 +991,15 @@ function loop(ts){
   }
   drawChars(ts);LV.raf=requestAnimationFrame(loop);
 }
-function charHtml(w){const o=outfitOf(w),hat=HATS.find(h=>h.k===o.hat);
-  return `<div class="bub" hidden></div><div class="fig"><div class="hat">${hat&&hat.e?hat.e:''}</div><div class="head">${esc(S.state.emoji[w])}</div><div class="torso" style="background:${/^#[0-9a-f]{6}$/i.test(o.c)?o.c:'#e0446c'}"></div><div class="legs"><i></i><i></i></div></div><div class="tag">${esc(nm(w))}</div>`}
 function drawChars(ts){
   const layer=$('#chars');if(!layer||!LV.me)return;ts=ts||performance.now();
   for(const c of [LV.me,LV.pt]){
     let el=layer.querySelector(`[data-w="${c.w}"]`);
     const show=c.room===H.room&&(c===LV.me||LV.ptPrev);
     if(!show){if(el)el.remove();continue}
-    if(!el){el=document.createElement('button');el.className='ch';el.dataset.w=c.w;el.setAttribute('aria-label',c===LV.me?'Nhân vật của bạn':`${nm(c.w)} — chạm để tương tác`);el.innerHTML=charHtml(c.w);layer.appendChild(el);
+    if(!el){el=document.createElement('button');el.className='ch';el.dataset.w=c.w;el.setAttribute('aria-label',c===LV.me?'Nhân vật của bạn':`${nm(c.w)} — chạm để tương tác`);layer.appendChild(el);
       el.onclick=ev=>{ev.stopPropagation();if(c===LV.pt)openIx();else showBub(LV.me,'😊',1500)}}
+    const key=charKey(c.w);if(el.dataset.k!==key){if(el.dataset.k&&c===LV.pt)showBub(c,'✨',1600);el.dataset.k=key;el.innerHTML=charHtml(c.w)}
     el.style.left=c.x+'%';el.style.top=c.y+'%';el.style.zIndex=Math.round(c.y)+1;
     const off=c===LV.pt&&!ptOn(LV.ptPrev);
     el.className='ch'+(c.moving?' walk':'')+(c.flip?' flip':'')+(c.act&&!c.moving?' '+c.act:'')+(off?' off':'')+(c.dance>ts?' dance':'')+(c===LV.me?' mine':'');
@@ -1015,18 +1052,128 @@ function ixEffect(k,fromPt){
   setTimeout(()=>{const [x1,y1]=roomPt(a),[x2,y2]=roomPt(b);floatAt((x1+x2)/2,(y1+y2)/2,k==='rose'?'🌹':k==='five'?'✨':'💗',8)},400);
   startLoop();
 }
-function openWardrobe(){
-  const body=()=>{const o=outfitOf(S.me),own=S.state.ownHats||[];
-    return `<div class="row" style="justify-content:center"><div class="ch preview">${charHtml(S.me)}</div></div>
-    <div class="lbl">Màu áo</div><div class="sw-row">${SHIRTS.map(c=>`<button data-shirt="${c}" style="background:${c}" aria-label="Áo màu ${c}" aria-pressed="${o.c===c}"></button>`).join('')}</div>
-    <div class="lbl">Mũ & phụ kiện</div><div class="shop">${HATS.map(h=>{const has=!h.p||own.includes(h.k);return `<div class="si"><div class="e">${h.e||'🚫'}</div><div class="nm">${esc(h.n)}</div>${o.hat===h.k?'<span class="mu sm">Đang đội</span>':has?`<button class="btn ghost sm" data-hat="${h.k}">Đội</button>`:`<button class="btn sm" data-buyhat="${h.k}">🪙 ${h.p}</button>`}</div>`}).join('')}</div>`};
-  const bind=b=>{
-    const re=()=>{b.innerHTML=body();bind(b);const l=$('#chars');if(l){const el=l.querySelector(`[data-w="${S.me}"]`);if(el)el.remove()}drawChars()};
-    b.querySelectorAll('[data-shirt]').forEach(x=>x.onclick=()=>{setState({outfit:{[S.me]:{...outfitOf(S.me),c:x.dataset.shirt}}},{silent:true});re()});
-    b.querySelectorAll('[data-hat]').forEach(x=>x.onclick=()=>{setState({outfit:{[S.me]:{...outfitOf(S.me),hat:x.dataset.hat}}},{silent:true});re()});
-    b.querySelectorAll('[data-buyhat]').forEach(x=>x.onclick=()=>{const h=HATS.find(z=>z.k===x.dataset.buyhat);if(!spend(h.p))return;setState({ownHats:[...(S.state.ownHats||[]),h.k],outfit:{[S.me]:{...outfitOf(S.me),hat:h.k}}},{silent:true});toast(`Đã mua ${h.n} ${h.e}`);re()});
+/* ================= PHÒNG THAY ĐỒ ================= */
+const SHIRTS=['#e0446c','#ff8fa8','#6b8cff','#1fa595','#f0b53a','#8a5cd1','#2b1a30','#ffffff','#ff7a3d','#7cc66b','#c0392b','#a3d5ff'];
+const PANTS=['#3b2a45','#2b4a7a','#6b4532','#1f2937','#f3f4f6','#c9a27a','#e0446c','#55663a'];
+const SHOES=['#2b1a30','#ffffff','#e0446c','#6b4532','#6b8cff','#f0b53a'];
+const FACES=['👦','👧','🧑','👨','👩','👱‍♂️','👱‍♀️','👨‍🦱','👩‍🦱','👨‍🦰','👩‍🦰','🧔','🐻','🐰','🐱','🐶','🦊','🐼','🐹','🐧'];
+const STYLES=[{k:'tee',n:'Áo thun',p:0},{k:'hoodie',n:'Hoodie',p:0},{k:'shirt',n:'Sơ mi',p:0},{k:'dress',n:'Váy xòe',p:0},{k:'suit',n:'Vest',p:120},{k:'aodai',n:'Áo dài',p:100},{k:'army',n:'Quân phục',p:150}];
+const HATS=[{k:'',e:'',n:'Không',p:0},{k:'bow',e:'🎀',n:'Nơ',p:0},{k:'cap',e:'🧢',n:'Mũ lưỡi trai',p:0},{k:'flower',e:'🌸',n:'Hoa cài',p:0},
+  {k:'grad',e:'🎓',n:'Mũ tốt nghiệp',p:60},{k:'top',e:'🎩',n:'Mũ quý ông',p:80},{k:'crown',e:'👑',n:'Vương miện',p:150},{k:'halo',e:'😇',n:'Thiên thần',p:120},{k:'helmet',e:'🪖',n:'Mũ cối',p:80}];
+const GLASSES=['','👓','🕶️','🥽'];
+const HANDS=['','🌹','💐','🎈','🧋','🍦','🧸','📱','☂️','🎸','💌','🍰'];
+const QUICK_W=['😍 Đẹp quá!','Thử bộ khác đi 🙈','Mặc đồ đôi nhé 👫','Hợp với bạn lắm 💕','Mình thay đồ rồi, xem đi ✨'];
+const cleanEmo=s=>[...String(s||'')].filter(ch=>/\p{Extended_Pictographic}|\p{Emoji_Modifier}|\u200d|\ufe0f|\p{Regional_Indicator}/u.test(ch)).slice(0,8).join('');
+const hexOk=c=>/^#[0-9a-f]{6}$/i.test(c||'');
+function outfitOf(w){const o=(S.state.outfit||{})[w]||{};
+  return {face:o.face||'',st:STYLES.some(s=>s.k===o.st)?o.st:'tee',c:hexOk(o.c)?o.c:(w==='A'?'#6b8cff':'#e0446c'),p:hexOk(o.p)?o.p:'#3b2a45',sh:hexOk(o.sh)?o.sh:'#2b1a30',hat:o.hat||'',hatE:o.hatE||'',gl:o.gl||'',hd:o.hd||''}}
+function hatEmoji(o){return o.hat==='x'?o.hatE:((HATS.find(h=>h.k===o.hat)||{}).e||'')}
+let NICK_PRIV=ls.get('nickPriv','');
+function myNickFor(){const shared=((S.state.nick||{})[S.me])||'';return shared||NICK_PRIV}
+function charLabel(w){if(w===partner()){const n=myNickFor();if(n)return n}return ((S.state.charName||{})[w])||nm(w)}
+function charHtml(w,o,noTag){o=o||outfitOf(w);
+  return `<div class="bub" hidden></div><div class="fig"><div class="hat">${esc(hatEmoji(o))}</div><div class="head">${esc(o.face||S.state.emoji[w])}${o.gl?`<span class="gl">${esc(o.gl)}</span>`:''}</div><div class="torso st-${o.st}" style="--sc:${o.c}">${o.hd?`<span class="hd">${esc(o.hd)}</span>`:''}</div><div class="legs" style="--pc:${o.p};--shc:${o.sh}"><i></i><i></i></div></div>${noTag?'':`<div class="tag">${esc(charLabel(w))}</div>`}`}
+function charKey(w){return JSON.stringify(outfitOf(w))+charLabel(w)}
+function initPrivNick(){
+  if(S.mode!=='artifact'||!S.myId||S.privInit)return;S.privInit=true;
+  try{S.B.doc(`data/users/${S.myId}/priv`).listen(s=>{if(s.exists&&typeof s.data.nick==='string'){NICK_PRIV=s.data.nick;ls.set('nickPriv',NICK_PRIV);S.wdRefresh&&S.wdRefresh()}})}catch(e){}
+}
+function savePrivNick(t){NICK_PRIV=t;ls.set('nickPriv',t);if(S.mode==='artifact'&&S.myId)S.B.doc(`data/users/${S.myId}/priv`).set({nick:t}).catch(()=>{})}
+function owned(slot,k){return (S.state.ownWear||[]).includes(slot+':'+k)||(slot==='hat'&&(S.state.ownHats||[]).includes(k))}
+function buyWear(slot,k,price,name){if(!price||owned(slot,k))return true;if(!spend(price))return false;setState({ownWear:[...(S.state.ownWear||[]),slot+':'+k]},{silent:true});toast(`Đã mua ${name} cho nhà 🛍️`);return true}
+function updW(){const d=$('#wardDot');if(!d||!S.state)return;const r=ls.get('readW',0);d.hidden=!(S.wchat||[]).some(m=>m.from===partner()&&m.t>r)}
+
+const WD={tab:'me',slot:'face',draft:null};
+function openWardrobe(tab){
+  if(typeof tab==='string')WD.tab=tab;initPrivNick();
+  const stage=()=>{const pn=(S.state.nick||{})[partner()];
+    const ptO=WD.tab==='pt'&&WD.draft?WD.draft:outfitOf(partner());
+    return `<div class="wd-stage"><figure><div class="ch preview">${charHtml(S.me)}</div><figcaption>Bạn</figcaption></figure>
+      <figure><div class="ch preview">${charHtml(partner(),ptO)}</div><figcaption>${WD.tab==='pt'&&WD.draft?'Bản phối cho người ấy':esc(nm(partner()))+' đang mặc'}</figcaption></figure></div>
+      ${pn?`<div class="sm wd-nick">💕 ${esc(nm(partner()))} gọi bạn là <b>“${esc(pn)}”</b></div>`:''}`};
+  const msgs=()=>{const list=(S.wchat||[]).slice(-40);
+    return list.length?list.map(m=>{const mine=m.from===S.me;
+      if(m.kind==='outfit'){const forMe=m.to===S.me;
+        return `<div class="wmsg card-o ${mine?'me':''}"><div class="ch mini">${charHtml(m.to,{...outfitOf(m.to),...(m.o||{})},true)}</div><div class="sp"><b>${mine?`Bạn gợi ý đồ cho ${esc(nm(m.to))}`:`${esc(nm(m.from))} gợi ý đồ cho bạn`}</b>
+          ${m.st==='ok'?'<div class="sm" style="color:var(--mint)">✓ Đã mặc</div>':m.st==='no'?'<div class="sm mu">Để lần sau</div>':forMe?`<div class="row" style="gap:6px;margin-top:4px"><button class="btn sm" data-wok="${esc(m.id)}">👗 Mặc luôn</button><button class="btn ghost sm" data-wno="${esc(m.id)}">Để sau</button></div>`:'<div class="sm mu">Đang chờ người ấy…</div>'}</div></div>`}
+      return `<div class="wmsg ${mine?'me':''}">${esc(m.text)}<small>${esc(S.state.emoji[m.from]||'')} ${new Date(m.t).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})}</small></div>`}).join('')
+      :`<p class="mu sm" style="margin:0">Chat ở đây khi thay đồ: khen nhau, nhờ người ấy chọn đồ, hoặc gửi bộ đồ bạn phối cho người ấy 👗</p>`};
+  const editor=(target)=>{
+    const o=target==='pt'?WD.draft:outfitOf(S.me),slots=[['face','🙂 Mặt'],['st','👕 Kiểu áo'],['c','🎨 Màu áo'],['p','👖 Quần/váy'],['sh','👟 Giày'],['hat','🎩 Mũ'],['gl','👓 Kính'],['hd','🌹 Cầm tay'],['custom','✨ Tự thêm']];
+    let opts='';
+    const pick=(v,cur,label,extra='')=>`<button class="opt ${cur?'on':''}" data-set="${esc(v)}" aria-pressed="${cur}" ${extra}>${label}</button>`;
+    if(WD.slot==='face')opts=[''].concat(FACES).map(f=>pick('face|'+f,o.face===f,f||esc(S.state.emoji[target==='pt'?partner():S.me])+'<small>mặc định</small>')).join('');
+    if(WD.slot==='st')opts=STYLES.map(s=>pick('st|'+s.k,o.st===s.k,`<span class="ch mini">${charHtml(target==='pt'?partner():S.me,{...o,st:s.k},true)}</span>${esc(s.n)}${s.p&&!owned('st',s.k)?`<small>🪙 ${s.p}</small>`:''}`)).join('');
+    if(WD.slot==='c'||WD.slot==='p'||WD.slot==='sh'){const L=WD.slot==='c'?SHIRTS:WD.slot==='p'?PANTS:SHOES;opts=`<div class="sw-row">${L.map(c=>`<button data-set="${WD.slot}|${c}" style="background:${c}" aria-label="Màu ${c}" aria-pressed="${o[WD.slot]===c}"></button>`).join('')}<label class="sw-pick" aria-label="Chọn màu khác"><input type="color" id="wdColor" value="${o[WD.slot]}">🎨</label></div>`}
+    if(WD.slot==='hat')opts=HATS.map(h=>pick('hat|'+h.k,o.hat===h.k,`<b>${h.e||'🚫'}</b>${esc(h.n)}${h.p&&!owned('hat',h.k)?`<small>🪙 ${h.p}</small>`:''}`)).join('');
+    if(WD.slot==='gl')opts=GLASSES.map(g=>pick('gl|'+g,o.gl===g,`<b>${g||'🚫'}</b>`)).join('');
+    if(WD.slot==='hd')opts=HANDS.map(g=>pick('hd|'+g,o.hd===g,`<b>${g||'🚫'}</b>`)).join('');
+    if(WD.slot==='custom')opts=`<div class="field" style="grid-column:1/-1"><label for="cuE">Dán hoặc gõ một biểu tượng cảm xúc bất kỳ (ví dụ 🦋 🐱 ⚽ 🌙)</label>
+      <div class="row" style="flex-wrap:nowrap"><input id="cuE" maxlength="16" placeholder="🦋" style="font-size:22px;width:90px"><select id="cuS" style="width:auto"><option value="hat">Đội trên đầu</option><option value="hd">Cầm trên tay</option><option value="gl">Đeo trên mặt</option><option value="face">Làm khuôn mặt</option></select><button class="btn" id="cuGo" type="button">Mặc</button></div>
+      <span class="mu sm">Muốn đồ gì cũng được — miễn là có biểu tượng cảm xúc. Màu áo, quần, giày thì chọn 🎨 ở mục màu.</span></div>`;
+    return `<div class="chips">${slots.map(([k,n])=>`<button data-slot="${k}" aria-pressed="${WD.slot===k}">${n}</button>`).join('')}</div><div class="wd-opts">${opts}</div>`;
   };
-  openSheet('Tủ đồ 👕',body(),bind);
+  const body=()=>{
+    if(WD.tab==='pt'&&!WD.draft)WD.draft=outfitOf(partner());
+    let main='';
+    if(WD.tab==='me')main=editor('me')+`<p class="mu sm" style="margin:0">Mỗi lần đổi, ${esc(nm(partner()))} thấy ngay nhân vật của bạn thay đồ trong biệt thự.</p>`;
+    if(WD.tab==='pt')main=editor('pt')+`<div class="row"><button class="btn" id="wdSend">💌 Gửi bộ này cho ${esc(nm(partner()))}</button><button class="btn ghost sm" id="wdReset">Lấy lại đồ đang mặc</button></div><p class="mu sm" style="margin:0">Người ấy nhận thẻ gợi ý trong chat và bấm “Mặc luôn” là nhân vật thay ngay.</p>`;
+    if(WD.tab==='sets'){const sets=((S.state.sets||{})[S.me])||[];
+      main=`<div class="wd-sets">${sets.length?sets.map((x,i)=>`<div class="si"><div class="ch mini">${charHtml(S.me,{...outfitOf(S.me),...x.o},true)}</div><div class="nm">${esc(x.n)}</div><div class="row" style="gap:4px;justify-content:center"><button class="btn sm" data-wear="${i}">Mặc</button><button class="btn ghost sm" data-delset="${i}" aria-label="Xóa ${esc(x.n)}">✕</button></div></div>`).join(''):'<p class="mu sm" style="margin:0;grid-column:1/-1">Chưa lưu bộ nào. Lưu bộ đang mặc để đổi nhanh lần sau (Đi chơi, Ở nhà, Đi tiệc…).</p>'}</div>
+        <form id="fSet2" class="row" style="flex-wrap:nowrap"><input id="setName" maxlength="20" placeholder="Tên bộ đồ, ví dụ: Đi chơi"><button class="btn" type="submit">⭐ Lưu bộ đang mặc</button></form>`}
+    if(WD.tab==='name'){const shared=((S.state.nick||{})[S.me])||'',cur=shared||NICK_PRIV;
+      main=`<form id="fName" style="display:flex;flex-direction:column;gap:12px">
+        <div class="field"><label for="wdCn">Tên nhân vật của bạn</label><input id="wdCn" maxlength="16" value="${esc((S.state.charName||{})[S.me]||'')}" placeholder="${esc(nm(S.me))}"><span class="mu sm">Hiện trên đầu nhân vật trong biệt thự. Cả hai đều thấy.</span></div>
+        <div class="field"><label for="wdNick">Biệt danh bạn đặt cho ${esc(nm(partner()))}</label><input id="wdNick" maxlength="16" value="${esc(cur)}" placeholder="Ví dụ: Mèo con, Gấu béo…"></div>
+        <label class="row sm toggle"><input type="checkbox" id="wdShow" ${shared||!cur?'checked':''} style="width:auto"> <span>Cho ${esc(nm(partner()))} thấy biệt danh này</span></label>
+        <span class="mu sm" id="wdHint"></span>
+        <button class="btn" type="submit">Lưu</button></form>`}
+    return `<div id="wdStage">${stage()}</div>
+      <section class="card flat wd-chat"><div class="wd-msgs" id="wdMsgs">${msgs()}</div>
+        <div class="chips">${QUICK_W.map(q=>`<button data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>
+        <form id="wdForm" class="row" style="flex-wrap:nowrap"><input id="wdIn" maxlength="200" placeholder="Nhắn ${esc(nm(partner()))}: “mặc áo dài đỏ đi”…" autocomplete="off"><button class="btn" type="submit">Gửi</button></form></section>
+      <div class="chips wd-tabs">${[['me','👕 Đồ của tôi'],['pt','🎁 Chọn đồ cho '+nm(partner())],['sets','⭐ Bộ đã lưu'],['name','🏷️ Tên & biệt danh']].map(([k,n])=>`<button data-tab2="${k}" aria-pressed="${WD.tab===k}">${esc(n)}</button>`).join('')}</div>
+      <div id="wdMain" style="display:flex;flex-direction:column;gap:10px">${main}</div>`;
+  };
+  const sendMsg=async m=>{try{await S.B.col('wchat').add({from:S.me,t:Date.now(),...m})}catch(e){toast('Chưa gửi được, thử lại nhé');throw e}};
+  const applySet=(k,v)=>{
+    if(WD.tab==='pt'){WD.draft={...WD.draft,[k]:v};return true}
+    setState({outfit:{[S.me]:{...outfitOf(S.me),[k]:v}}},{silent:true});return true;
+  };
+  const bind=b=>{
+    const re=()=>{const y=b.parentElement.scrollTop;b.innerHTML=body();bind(b);b.parentElement.scrollTop=y;const m=$('#wdMsgs');if(m)m.scrollTop=m.scrollHeight;drawChars()};
+    const m=$('#wdMsgs');m.scrollTop=m.scrollHeight;
+    ls.set('readW',Math.max(0,...(S.wchat||[]).map(x=>x.t||0)));updW();
+    b.querySelectorAll('[data-tab2]').forEach(x=>x.onclick=()=>{WD.tab=x.dataset.tab2;if(WD.tab==='pt')WD.draft=null;re()});
+    b.querySelectorAll('[data-slot]').forEach(x=>x.onclick=()=>{WD.slot=x.dataset.slot;re()});
+    b.querySelectorAll('[data-set]').forEach(x=>x.onclick=()=>{const [k,v]=x.dataset.set.split('|');
+      if(k==='st'){const s=STYLES.find(z=>z.k===v);if(!buyWear('st',v,s.p,s.n))return}
+      if(k==='hat'){const h=HATS.find(z=>z.k===v);if(!buyWear('hat',v,h.p,h.n))return}
+      applySet(k,v);re()});
+    const col=$('#wdColor');if(col)col.onchange=()=>{applySet(WD.slot,col.value);re()};
+    const cu=$('#cuGo');if(cu)cu.onclick=()=>{const e=cleanEmo($('#cuE').value),sl=$('#cuS').value;if(!e){toast('Hãy nhập một biểu tượng cảm xúc');return}
+      if(sl==='hat'){applySet('hat','x');applySet('hatE',e)}else applySet(sl,e);toast('Đã mặc '+e);re()};
+    b.querySelectorAll('[data-q]').forEach(x=>x.onclick=()=>sendMsg({text:x.dataset.q}).catch(()=>{}));
+    $('#wdForm').onsubmit=ev=>{ev.preventDefault();const i=$('#wdIn'),t=i.value.trim();if(!t)return;i.value='';sendMsg({text:t}).catch(()=>{i.value=t})};
+    const sd=$('#wdSend');if(sd)sd.onclick=()=>sendMsg({kind:'outfit',to:partner(),o:WD.draft,st:''}).then(()=>toast(`Đã gửi bộ đồ cho ${nm(partner())} 💌`)).catch(()=>{});
+    const rs=$('#wdReset');if(rs)rs.onclick=()=>{WD.draft=outfitOf(partner());re()};
+    b.querySelectorAll('[data-wok]').forEach(x=>x.onclick=()=>{const msg=(S.wchat||[]).find(z=>z.id===x.dataset.wok);if(!msg)return;
+      setState({outfit:{[S.me]:{...outfitOf(S.me),...msg.o}}},{silent:true});S.B.doc('wchat/'+msg.id).update({st:'ok'}).catch(()=>{});
+      sendMsg({text:'Mặc rồi nè ✨ Đẹp không?'}).catch(()=>{});showBub(LV.me||{},'✨',2000);toast('Đã thay đồ 👗');re()});
+    b.querySelectorAll('[data-wno]').forEach(x=>x.onclick=()=>{S.B.doc('wchat/'+x.dataset.wno).update({st:'no'}).catch(()=>{});re()});
+    b.querySelectorAll('[data-wear]').forEach(x=>x.onclick=()=>{const st=((S.state.sets||{})[S.me]||[])[+x.dataset.wear];if(st){setState({outfit:{[S.me]:{...outfitOf(S.me),...st.o}}},{silent:true});toast('Đã thay: '+st.n);re()}});
+    b.querySelectorAll('[data-delset]').forEach(x=>x.onclick=()=>{const sets=[...(((S.state.sets||{})[S.me])||[])];sets.splice(+x.dataset.delset,1);setState({sets:{[S.me]:sets}},{silent:true});re()});
+    const fs=$('#fSet2');if(fs)fs.onsubmit=ev=>{ev.preventDefault();const sets=[...(((S.state.sets||{})[S.me])||[])];if(sets.length>=6){toast('Tối đa 6 bộ — xóa bớt một bộ nhé');return}
+      sets.push({n:$('#setName').value.trim()||'Bộ '+(sets.length+1),o:outfitOf(S.me)});setState({sets:{[S.me]:sets}},{silent:true});toast('Đã lưu bộ đồ ⭐');re()};
+    const fn=$('#fName');if(fn){const hint=()=>{$('#wdHint').textContent=$('#wdShow').checked?`${nm(partner())} sẽ thấy: “${nm(S.me)} gọi bạn là ${$('#wdNick').value.trim()||'…'}”.`:`Biệt danh chỉ hiện trên máy của bạn${S.mode==='artifact'?' (lưu riêng trong tài khoản của bạn)':''} — ${nm(partner())} không thấy.`};
+      hint();$('#wdShow').onchange=hint;$('#wdNick').oninput=hint;
+      fn.onsubmit=ev=>{ev.preventDefault();const cn=$('#wdCn').value.trim(),nk=$('#wdNick').value.trim(),show=$('#wdShow').checked;
+        setState({charName:{[S.me]:cn},nick:{[S.me]:show?nk:''}},{silent:true});savePrivNick(show?'':nk);toast('Đã lưu tên & biệt danh 🏷️');re()}}
+  };
+  S.wdRefresh=()=>{const st=$('#wdStage');if(!st)return;st.innerHTML=stage();const m=$('#wdMsgs');if(m){const atEnd=m.scrollHeight-m.scrollTop-m.clientHeight<40;m.innerHTML=msgs();if(atEnd)m.scrollTop=m.scrollHeight;
+      m.querySelectorAll('[data-wok],[data-wno]').length&&bindChatBtns()}ls.set('readW',Math.max(0,...(S.wchat||[]).map(x=>x.t||0)));updW()};
+  const bindChatBtns=()=>{const b=$('#sheetBody');if(b)bind(b)};
+  openSheet('Phòng thay đồ 👗','',b=>{b.innerHTML=body();bind(b)});
 }
 
 /* ================= CỬA HÀNG ================= */
@@ -1567,7 +1714,7 @@ function bindSync(){
 function applyTheme(){const t=ls.get('theme','');if(t)document.documentElement.setAttribute('data-theme',t);else document.documentElement.removeAttribute('data-theme')}
 
 /* ================= DUYỆT TÍNH NĂNG ================= */
-const RELEASE={v:'2.1',items:['MỚI: Nhân vật hai người trong biệt thự — đi lại, nói chuyện, biểu cảm, ôm/hôn/nhảy cùng theo thời gian thực','Tủ đồ: đổi màu áo, mũ, phụ kiện cho nhân vật','Đồng bộ 2 máy qua Firebase + link mời / mã QR (không cần tài khoản Claude)','Album ảnh chung','Cờ caro đôi (đánh lượt, không cần online cùng lúc)','Ai hiểu ai hơn — ra đề về bản thân cho người kia đoán','Cây tình yêu — cùng tưới mỗi ngày','Thông báo trên điện thoại (bản web, khi app đang mở nền) + nhắc ngày quan trọng','Cài như app trên màn hình chính (PWA)']};
+const RELEASE={v:'2.3',items:['MỚI: Phòng thay đồ — kiểu áo (cả áo dài, vest, quân phục), màu áo/quần/giày, mũ, kính, đồ cầm tay, tự thêm đồ bằng biểu tượng bất kỳ, lưu bộ đồ','Chọn đồ cho người ấy và gửi đề nghị; chat ngay trong tủ đồ','Đặt tên nhân vật, biệt danh cho người ấy (tùy chọn cho người ấy thấy)','Link mời vào thẳng, hướng dẫn cài app, chữ to','MỚI: Nhân vật hai người trong biệt thự — đi lại, nói chuyện, biểu cảm, ôm/hôn/nhảy cùng theo thời gian thực','Tủ đồ: đổi màu áo, mũ, phụ kiện cho nhân vật','Đồng bộ 2 máy qua Firebase + link mời / mã QR (không cần tài khoản Claude)','Album ảnh chung','Cờ caro đôi (đánh lượt, không cần online cùng lúc)','Ai hiểu ai hơn — ra đề về bản thân cho người kia đoán','Cây tình yêu — cùng tưới mỗi ngày','Thông báo trên điện thoại (bản web, khi app đang mở nền) + nhắc ngày quan trọng','Cài như app trên màn hình chính (PWA)']};
 const ROADMAP=[
  {id:'datelog',e:'📍',t:'Nhật ký hẹn hò',d:'Ghi từng buổi hẹn: địa điểm, món ăn, chấm điểm, kèm ảnh; xem theo dòng thời gian.'},
  {id:'bucket',e:'✅',t:'100 điều muốn làm cùng nhau',d:'Danh sách chung, tick khi hoàn thành, nhận xu và huy hiệu.'},
