@@ -144,9 +144,9 @@ function dayLight(){
   W.stars.material.opacity=1-day;W.moon.visible=W.isNight;W.moon.position.set(W.px-40,45,W.pz-60);
   W.rain.visible=W.weather==='rain'&&!W.inHouse;
 }
-function stepRain(dt){if(!W.rain.visible)return;const p=W.rain.geometry.attributes.position,a=p.array;for(let i=0;i<a.length;i+=6){if(a[i+1]<=0||!a[i+4]){const x=W.px+(Math.random()-.5)*40,z=W.pz+(Math.random()-.5)*40,y=Math.random()*20+5;a[i]=a[i+3]=x;a[i+2]=a[i+5]=z;a[i+1]=y;a[i+4]=y+.6}a[i+1]-=dt*22;a[i+4]-=dt*22}p.needsUpdate=true}
+function stepRain(dt){if(!W.rain.visible)return;const p=W.rain.geometry.attributes.position,a=p.array;for(let i=0;i<a.length;i+=6){if(a[i+1]<=0||!a[i+4]){const x=(W.px||0)+(Math.random()-.5)*40,z=(W.pz||0)+(Math.random()-.5)*40,y=Math.random()*20+5;a[i]=a[i+3]=x;a[i+2]=a[i+5]=z;a[i+1]=y;a[i+4]=y+.6}a[i+1]-=dt*22;a[i+4]-=dt*22}p.needsUpdate=true}
 /* pháo hoa */
-function fireworks(n=5){if(!W.ready)return;for(let k=0;k<n;k++)setTimeout(()=>{const g=new THREE.BufferGeometry(),N=120,p=new Float32Array(N*3),v=[];const cx=W.px+(Math.random()-.5)*20,cy=18+Math.random()*8,cz=W.pz-10-Math.random()*10;
+function fireworks(n=5){if(!W.ready)return;for(let k=0;k<n;k++)setTimeout(()=>{const g=new THREE.BufferGeometry(),N=120,p=new Float32Array(N*3),v=[];const cx=(W.px||0)+(Math.random()-.5)*20,cy=18+Math.random()*8,cz=(W.pz||0)-10-Math.random()*10;
   for(let i=0;i<N;i++){p[i*3]=cx;p[i*3+1]=cy;p[i*3+2]=cz;const a=Math.random()*Math.PI*2,b=Math.acos(2*Math.random()-1),s=6+Math.random()*3;v.push([Math.sin(b)*Math.cos(a)*s,Math.cos(b)*s,Math.sin(b)*Math.sin(a)*s])}
   g.setAttribute('position',new THREE.BufferAttribute(p,3));const col=['#ff5f86','#f0c040','#6b8cff','#3cc9b7','#ffffff'][k%5];const pts=new THREE.Points(g,new THREE.PointsMaterial({color:col,size:.45,transparent:true,fog:false}));W.scene.add(pts);
   (W.fx=W.fx||[]).push({pts,v,t:0});sfx('pop')},k*450)}

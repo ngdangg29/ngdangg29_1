@@ -44,3 +44,17 @@ let ui32T=0;W.ticks=W.ticks||[];W.ticks.push(dt=>{if(!W.ready)return;syncEdges()
   document.addEventListener('touchmove',e=>{if(e.touches.length>1||(e.scale&&e.scale!==1))e.preventDefault()},{passive:false});
   let lastT=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lastT<320&&!e.target.closest('input,textarea,select,[contenteditable]')){e.preventDefault();const b=e.target.closest('button,[data-h]');if(b)b.click()}lastT=n},{passive:false});
   document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false})})();
+/* nạp sẵn toàn bộ nhà (cả tầng 2, 3, đồ đạc đang ẩn): biên dịch shader + đẩy texture lên GPU ngay khi vào, tránh giật khi lên tầng */
+function warmScene(){const r=W.renderer,sc=W.scene,cam=W.camera;if(!r||!sc||!cam)return;const hid=[],fc=[];
+  sc.traverse(o=>{if(!o.visible){hid.push(o);o.visible=true}if(o.frustumCulled){fc.push(o);o.frustumCulled=false}
+    const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[];ms.forEach(m=>{['map','alphaMap','emissiveMap','normalMap','gradientMap'].forEach(k=>{const t=m[k];if(t&&t.image&&r.initTexture)try{r.initTexture(t)}catch(e){}})})});
+  const rt=new THREE.WebGLRenderTarget(64,64);try{r.compile(sc,cam);r.setRenderTarget(rt);r.render(sc,cam)}catch(e){}r.setRenderTarget(null);rt.dispose();
+  hid.forEach(o=>o.visible=false);fc.forEach(o=>o.frustumCulled=true);W.warmN=hid.length}
+let warmed=0;W.ticks.push(()=>{if(!W.ready||!W.renderer||!LV.me)return;if(!warmed){warmed=W.t;return}if(warmed>0&&W.t-warmed>.4){warmed=-1;setTimeout(warmScene,30)}});
+/* dựng sẵn nhà 3D ngầm khi đang ở tab khác → bấm Biệt thự là vào ngay, mọi tầng đã nạp */
+let preBuilt=false;
+function preBuildWorld(){if(preBuilt||W.ready||W.loading||!S.state||!S.me||S.tab==='house')return;if(navigator.connection&&navigator.connection.saveData)return;preBuilt=true;
+  try{if(!W.wrap){W.wrap=document.createElement('div');W.wrap.className='w3d';W.wrap.innerHTML=hudHtml();bindHud(W.wrap)}
+    const ld=W.wrap.querySelector('.w3d-load');initWorld().then(()=>{if(ld)ld.hidden=true;W.preTut=!ls.get('tut3d',false);setTimeout(()=>{try{warmScene()}catch(e){}},300)}).catch(()=>{W.loading=false})}catch(e){}}
+(window.requestIdleCallback||(f=>setTimeout(f,3000)))(()=>setTimeout(function t(){if(!W.ready&&!preBuilt){if(S.state&&S.me&&S.tab!=='house')preBuildWorld();else setTimeout(t,2000)}},2500));
+(function(){const _v=viewHouse;viewHouse=function(m){const pre=W.ready&&W.preTut;W.preTut=false;_v(m);if(pre&&!ls.get('tut3d',false))setTimeout(openTut3D,600)}})();
