@@ -54,7 +54,7 @@ function dgStep(dt){const me=LV.me,o=W.meObj;if(!me||!o)return;
     me.x=pt.x-Math.sin(pt.ry)*.6;me.z=pt.z-Math.cos(pt.ry)*.6;me.y=pt.y-.04;me.ry=pt.ry;me.seatY=me.y;me.fl=0;me.vx=pt.vx||0;me.vz=pt.vz||0;me.moving=false;me.anim='sit'}
   else{let mx=W.joy.x,mz=W.joy.y;if(W.keys.KeyW||W.keys.ArrowUp)mz=-1;if(W.keys.KeyS||W.keys.ArrowDown)mz=1;if(W.keys.KeyA||W.keys.ArrowLeft)mx=-1;if(W.keys.KeyD||W.keys.ArrowRight)mx=1;
     const mag=Math.min(1,Math.hypot(mx,mz));let vx=0,vz=0;if(mag>.08&&!DG.land){const a=Math.atan2(mx,mz)+W.yaw,sp=(W.run||W.keys.ShiftLeft?15:9)*mag;vx=Math.sin(a)*sp;vz=Math.cos(a)*sp}
-    DG.vx+=(vx-DG.vx)*Math.min(1,dt*2.6);DG.vz+=(vz-DG.vz)*Math.min(1,dt*2.6);me.x=clamp(me.x+DG.vx*dt,-70,70);me.z=clamp(me.z+DG.vz*dt,-70,70);
+    DG.vx+=(vx-DG.vx)*Math.min(1,dt*2.6);DG.vz+=(vz-DG.vz)*Math.min(1,dt*2.6);me.x=clamp(me.x+DG.vx*dt,-70,70);me.z=clamp(me.z+DG.vz*dt,-70,138);
     const up=DG.land?-1.6:DG.up+(W.keys.Space||W.keys.KeyE?1:0)-(W.keys.KeyQ||W.keys.KeyC?1:0);DG.alt=clamp(DG.alt+up*5.5*dt,0,30);
     const gy=Math.max(0,groundY(me.x,me.z,0));DG.y+=(gy+.25+DG.alt-DG.y)*Math.min(1,dt*4);me.y=DG.y+1.0*DG.s;me.seatY=me.y;me.fl=0;
     const sp=Math.hypot(DG.vx,DG.vz);if(sp>.3){const tr=Math.atan2(DG.vx,DG.vz);let d=tr-me.ry;while(d>Math.PI)d-=Math.PI*2;while(d<-Math.PI)d+=Math.PI*2;me.ry+=d*Math.min(1,dt*3.5)}

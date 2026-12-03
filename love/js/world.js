@@ -170,8 +170,9 @@ function collide(p,fl,r=.3){
   const cs=W.circles.concat(W.itemCircles||[]);for(const c of cs){if((c.fl||0)!==fl)continue;
     if(c.box){const cx=clamp(p.x,c.box.x0,c.box.x1),cz=clamp(p.z,c.box.z0,c.box.z1),ex=p.x-cx,ez=p.z-cz,d=Math.hypot(ex,ez);if(d<r){if(d<1e-6){p.z=c.box.z1+r}else{p.x=cx+ex/d*r;p.z=cz+ez/d*r}}continue}
     const ex=p.x-c.x,ez=p.z-c.z,d=Math.hypot(ex,ez),min=r+c.r;if(d<min&&d>1e-6){p.x=c.x+ex/d*min;p.z=c.z+ez/d*min}}
-  if(p.z<VLT.z0+1&&p.z>VZ(VLT.n)-8){p.x=clamp(p.x,-VLT.x+.3,VLT.x-.3)}else{p.x=clamp(p.x,-62,62);p.z=clamp(p.z,-62,62)}
+  if(p.z<VLT.z0+1&&p.z>VZ(VLT.n)-8){p.x=clamp(p.x,-VLT.x+.3,VLT.x-.3)}else wBound(p)
 }
+function wBound(p){p.x=clamp(p.x,-62,62);p.z=clamp(p.z,-62,62)}
 /* ---------- vòng lặp ---------- */
 function loop3(){
   if(!W.ready)return;requestAnimationFrame(loop3);
