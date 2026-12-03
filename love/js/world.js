@@ -194,8 +194,9 @@ function stepPlayer(dt){
   const me=LV.me,o=W.meObj;if(!me||!o)return;
   let mx=W.joy.x,mz=W.joy.y;if(W.keys.KeyW||W.keys.ArrowUp)mz=-1;if(W.keys.KeyS||W.keys.ArrowDown)mz=1;if(W.keys.KeyA||W.keys.ArrowLeft)mx=-1;if(W.keys.KeyD||W.keys.ArrowRight)mx=1;
   const mag=Math.min(1,Math.hypot(mx,mz));let vx=0,vz=0;
-  if(mag>.08&&!W.edit&&!W.lockMove){const bk=me.act==='bike';if(me.act&&!bk)standUp();W.target=null;const ang=Math.atan2(mx,mz)+W.yaw;const sp=(W.run||mag>.92||W.keys.ShiftLeft?5.2:2.6)*mag*(bk?1.9:1)*(W.spMul||1);vx=Math.sin(ang)*sp;vz=Math.cos(ang)*sp;if(!bk)me.act=''}
+  if(mag>.08&&!W.edit&&!W.lockMove){const bk=me.act==='bike'||me.act==='car';if(me.act&&!bk)standUp();W.target=null;const ang=Math.atan2(mx,mz)+W.yaw;const sp=(W.run||mag>.92||W.keys.ShiftLeft?5.2:2.6)*mag*(bk?1.9:1)*(W.spMul||1);vx=Math.sin(ang)*sp;vz=Math.cos(ang)*sp;if(!bk)me.act=''}
   else if(W.target){const dx=W.target.x-me.x,dz=W.target.z-me.z,d=Math.hypot(dx,dz);if(d<.15){W.target=null;const cb=W.onArrive;W.onArrive=null;cb&&cb()}else{const sp=(d>4?5.2:2.6)*(me.act==='bike'?1.9:1);vx=dx/d*sp;vz=dz/d*sp}}
+  if(me.act==='car'&&typeof carDrive==='function'){const r=carDrive(vx,vz,dt,mag);vx=r[0];vz=r[1]}
   const p={x:me.x+vx*dt,z:me.z+vz*dt};
   // chuyển tầng qua cầu thang
   if(me.fl===0&&onStairs(me.x,me.z)&&p.z<=STAIR.zt+.05)me.fl=1;
@@ -204,10 +205,10 @@ function stepPlayer(dt){
   const seated=(me.act==='sit'||me.act==='sleep')&&me.seatY!=null;
   if(!seated){collide(p,me.fl);me.x=p.x;me.z=p.z}
   const gy=seated?me.seatY:groundY(me.x,me.z,me.fl);if(!W.onGround){W.vy-=22*dt;me.y+=W.vy*dt;if(me.y<=gy){me.y=gy;W.onGround=true;W.vy=0}}else me.y+=(gy-me.y)*Math.min(1,dt*(seated?20:14));
-  const moving=Math.hypot(vx,vz)>.1;if(moving){const tr=Math.atan2(vx,vz);let d=tr-me.ry;while(d>Math.PI)d-=Math.PI*2;while(d<-Math.PI)d+=Math.PI*2;me.ry+=d*Math.min(1,dt*12)}
+  const moving=Math.hypot(vx,vz)>.1;if(moving&&me.act!=='car'){const tr=Math.atan2(vx,vz);let d=tr-me.ry;while(d>Math.PI)d-=Math.PI*2;while(d<-Math.PI)d+=Math.PI*2;me.ry+=d*Math.min(1,dt*12)}
   me.vx=vx;me.vz=vz;me.moving=moving;
-  const swim=gy<-.3&&W.onGround;me.anim=me.act==='bike'?'bike':!W.onGround?'jump':swim?'swim':moving?(Math.hypot(vx,vz)>4?'run':'walk'):(me.act||me.emoAnim&&W.t<me.emoUntil&&me.emoAnim||'idle');
-  if(moving&&W.t-(W.stepT||0)>(me.anim==='run'?.22:.34)){W.stepT=W.t;if(!swim)sfx('step');else if(Math.random()<.3)sfx('splash')}
+  const swim=gy<-.3&&W.onGround;me.anim=me.act==='bike'||me.act==='car'?me.act:!W.onGround?'jump':swim?'swim':moving?(Math.hypot(vx,vz)>4?'run':'walk'):(me.act||me.emoAnim&&W.t<me.emoUntil&&me.emoAnim||'idle');
+  if(moving&&me.act!=='car'&&W.t-(W.stepT||0)>(me.anim==='run'?.22:.34)){W.stepT=W.t;if(!swim)sfx('step');else if(Math.random()<.3)sfx('splash')}
   o.position.set(me.x,me.y,me.z);o.rotation.y=me.ry;animChar(o,me.anim,W.t);if(seated&&me.swing&&me.act==='sit')o.position.z+=Math.sin(W.t*2)*.12;if(!seated)me.swing=false;
   W.px=me.x;W.pz=me.z;livePublish3D(false);p2pPos();
 }

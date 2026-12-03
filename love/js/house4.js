@@ -275,7 +275,7 @@ const _acts4=itemActs;itemActs=function(o){const base=_acts4(o),it=o.userData.it
     bamboo:()=>add('Nghe gió thổi qua trúc','🎋',()=>{emoFx('🎋');[0,.3,.6].forEach(t=>tone(880+Math.random()*400,.6,'sine',.02,t))}),
     crib:()=>{add('Ru em bé','🎶',()=>{emoFx('🎶');[392,392,440,392,523,494].forEach((f,i)=>tone(f,.45,'sine',.04,i*.45))});add('Ước mơ tương lai','🌈',()=>openFuture())},
     bike2:()=>add('Đạp xe đôi','🚲',()=>{const p=itemAt(it,1,0);me.x=p.x;me.z=p.z;me.act='bike';me.sitOn=null;me.seatY=null;livePublish3D(true);toast('🚲 Lên xe! Dùng joystick để đạp · nút lớn để xuống xe');sfx('jump')}),
-    car:()=>add('Lái xe ra thị trấn','🚗',()=>{sfx('fanfare');toast('🚗 Bíp bíp! Đi thị trấn nào');gotoZone('town')}),
+    car:()=>{add('Lái ô tô','🚗',()=>enterCar());add('Gara & sơn xe','🎨',()=>openGarage());add('Lái ra thị trấn','🏘️',()=>{gotoZone('town');enterCar()})},
     telescope:()=>add('Ngắm sao','🔭',()=>{if(!W.isNight){toast('☀️ Trời còn sáng — tối quay lại ngắm sao nhé');return}emoFx('🌠');onceDay('star',()=>{addCoins(15);toast('Thấy một ngôi sao băng! Ước điều gì đi 🌠 +15🪙')})}),
     crate:()=>add('Lục thùng đồ cũ','📦',()=>{emoFx('🧐');if(!onceDay('crate_'+it.id,()=>{const n=3+Math.floor(Math.random()*12);addCoins(n);toast(`Tìm thấy ${n}🪙 trong thùng cũ`)}))toast('Thùng này lục hôm nay rồi')}),
     photo:()=>{add('Chọn ảnh từ album','🖼️',()=>pickPhoto(o));if(it.ph)add('Xem ảnh lớn','🔍',()=>viewPhoto(o))},leds:()=>add(o.userData.on?'Tắt dây đèn':'Bật dây đèn','✨',()=>toggleOn(o)),
