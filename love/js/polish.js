@@ -78,3 +78,6 @@ W.ticks.push(stepNight);
 let precomp=false;W.ticks.push(()=>{if(precomp||!W.ready||!W.renderer)return;precomp=true;setTimeout(()=>{try{W.renderer.compile(W.scene,W.camera)}catch(e){}},50)});
 /* 3. Đo thời gian mở app (hiện trong Cài đặt → Thông tin) */
 window.addEventListener('load',()=>{try{const n=performance.getEntriesByType('navigation')[0];if(n)ls.set('loadMs',Math.round(n.loadEventStart))}catch(e){}});
+/* ---------- quà 100.000 xu (một lần cho cả nhà) ---------- */
+(function(){let seen=0;const iv=setInterval(()=>{if(!S.state||!S.me)return;if(!seen){seen=Date.now();return}if(Date.now()-seen<4000)return;clearInterval(iv);if(S.state.gift100k)return;
+  setState({coins:(S.state.coins||0)+100000,gift100k:1},{silent:true});renderTop();setTimeout(()=>{toast('🎁 Nhà mình được tặng 100.000🪙!');sfx('fanfare')},600)},1000)})();
