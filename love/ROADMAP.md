@@ -96,7 +96,7 @@ Triển khai: **làm hết rồi xuất bản một lần** (bản 3.1.0). Tiế
 | 7 | 25 | Hiệu năng/âm thanh | Âm thanh 3D theo vị trí · Nhạc theo khu vực · Ánh sáng đêm đẹp hơn · Tải nhanh hơn |
 
 ## Tiến độ triển khai bản 3.1.0
-- [ ] Đợt A – Nhà ở & trang trí (câu 1–8)
+- [x] Đợt A – Nhà ở & trang trí (câu 1–8) — `js/house4.js`
 - [ ] Đợt B – Sinh hoạt, tương tác, chỉ số, vật thể (câu 9–12)
 - [ ] Đợt C – NPC, kỷ niệm, trò 3D trong nhà, cờ (câu 13–16)
 - [ ] Đợt D – Game nhanh, hành động, sáng tạo, tình yêu (câu 17–20)

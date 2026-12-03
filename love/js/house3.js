@@ -3,10 +3,10 @@
 const SEAT={sofa:{h:.47,z:.1,spots:[-.45,.45]},armchair:{h:.5,z:.08},chair:{h:.48,z:.05},stool:{h:.54,z:0},bench:{h:.49,z:.06,spots:[-.4,.4]},swing:{h:.54,z:0,spots:[-.25,.25]},
   beanbag:{h:.4,z:0},cushion:{h:.12,z:0},toilet:{h:.42,z:.08},umbrella:{h:.45,z:.75},roundtable:{h:.45,z:.75},table:{h:.45,z:.7},lowtable:{h:.1,z:.55},bathtub:{h:.2,z:.1}};
 const BED={bed:{h:.66,feet:.78,spots:[-.36,.36]},sbed:{h:.66,feet:.72},beachchair:{h:.42,feet:.6},tent:{h:.05,feet:.55}};
-function itemAt(it,lx,lz){const a=(it.r||0)*Math.PI/2;return {x:it.x+lx*Math.cos(a)+lz*Math.sin(a),z:it.z-lx*Math.sin(a)+lz*Math.cos(a)}}
+function itemAt(it,lx,lz){const a=itRot(it);return {x:it.x+lx*Math.cos(a)+lz*Math.sin(a),z:it.z-lx*Math.sin(a)+lz*Math.cos(a)}}
 function seatFor(it,kind){const c=C3[it.k];if(!c)return null;const S0=(kind==='sleep'?BED:SEAT)[c.b];if(!S0)return null;
   const spots=S0.spots||[0],other=LV.pt&&ptOn(LV.ptPrev)&&LV.pt.sitOn===it.id?LV.pt.spot:null;const spot=spots.length>1&&other===0?1:0;
-  const lx=spots[spot],p=itemAt(it,lx,kind==='sleep'?S0.feet:S0.z),fy=groundY(it.x,it.z,it.fl||0);return {x:p.x,z:p.z,y:fy+S0.h-(kind==='sleep'?-.18:.4),ry:(it.r||0)*Math.PI/2,spot}}
+  const lx=spots[spot],p=itemAt(it,lx,kind==='sleep'?S0.feet:S0.z),fy=groundY(it.x,it.z,it.fl||0);return {x:p.x,z:p.z,y:fy+S0.h-(kind==='sleep'?-.18:.4),ry:itRot(it),spot}}
 function seatKind(c){return BED[c.b]?'sleep':SEAT[c.b]?'sit':''}
 function sitOnItem(o,kind){const it=o.userData.item,me=LV.me,s=seatFor(it,kind);if(!s)return;me.x=s.x;me.z=s.z;me.ry=s.ry;me.seatY=s.y;me.act=kind==='sleep'?'sleep':'sit';me.sitOn=it.id;me.spot=s.spot;W.target=null;livePublish3D(true);haptic(12)}
 function standUp(){const me=LV.me;if(!me||!me.act)return;const o=me.sitOn&&W.itemObjs.get(me.sitOn);me.act='';me.seatY=null;
@@ -43,7 +43,7 @@ function itemActs(o){const it=o.userData.item,c=C3[it.k];if(!c)return [];const b
     plant:()=>add('Tưới cây','💧',()=>waterPlant(o)),tallplant:()=>add('Tưới cây','💧',()=>waterPlant(o)),cactus:()=>add('Tưới cây','💧',()=>waterPlant(o)),tree:()=>add('Tưới cây','💧',()=>waterPlant(o)),
     pine:()=>add('Tưới cây','💧',()=>waterPlant(o)),blossom:()=>add('Ngắm hoa','🌸',()=>emoFx('😍')),kumquat:()=>add('Hái quất','🍊',()=>emoFx('🍊')),flowerbed:()=>add('Tưới hoa','💧',()=>waterPlant(o)),
     snowman:()=>add('Ôm người tuyết','⛄',()=>emoFx('🥶','hug')),ring:()=>add('Mang phao ra hồ bơi','🛟',()=>{const me=LV.me;me.x=5;me.z=12;me.fl=0;livePublish3D(true)}),
-    arch:()=>add('Chụp ảnh dưới cổng hoa','📸',()=>shot3D()),tchest:()=>add('Ngắm kho báu','✨',()=>emoFx('🤩')),throne:()=>{add('Ngồi ngai vàng','👑',()=>{const s=itemAt(it,0,.1);const me=LV.me;me.x=s.x;me.z=s.z;me.ry=(it.r||0)*Math.PI/2;me.seatY=groundY(it.x,it.z,it.fl||0)+.25;me.act='sit';me.sitOn=it.id;livePublish3D(true)})},
+    arch:()=>add('Chụp ảnh dưới cổng hoa','📸',()=>shot3D()),tchest:()=>add('Ngắm kho báu','✨',()=>emoFx('🤩')),throne:()=>{add('Ngồi ngai vàng','👑',()=>{const s=itemAt(it,0,.1);const me=LV.me;me.x=s.x;me.z=s.z;me.ry=itRot(it);me.seatY=groundY(it.x,it.z,it.fl||0)+.25;me.act='sit';me.sitOn=it.id;livePublish3D(true)})},
     crystal:()=>add('Ước một điều','🔮',()=>{emoFx('✨');onceDay('wish',()=>{addCoins(20);toast('Điều ước đã được gửi tới vì sao 🌟 +20🪙')})}),statue:()=>add('Ngắm tượng uyên ương','💞',()=>emoFx('🥰')),
   }[b]||(()=>{}))();
   if(b==='stand'||b==='deco'){const E={'🎂':['Ăn bánh kem','😋'],'🫖':['Rót trà','🍵'],'🍷':['Nâng ly cùng nhau','🥂'],'🧸':['Ôm gấu bông','🤗','hug'],'🎈':['Thả bóng bay','🎈'],'🎁':['Gửi quà bí mật','🎁'],'🕯️':['Thắp nến','🕯️'],'🪩':['Bật tiệc disco','🪩','dance'],

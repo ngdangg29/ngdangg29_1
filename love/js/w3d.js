@@ -79,6 +79,13 @@ function animChar(ch,anim,t,speed=1){
   const r=ch.userData.rig;if(!r)return;const sw=Math.sin(t*(anim==='run'?14:9));let by=0,lr=0,lx=0,ar=[0,0],az=[0,0],bodyRx=0,rootRx=0,headRz=0;
   if(anim==='walk'||anim==='run'){lr=sw*(anim==='run'?.9:.6);ar=[-sw*.8,sw*.8];by=Math.abs(Math.cos(t*(anim==='run'?14:9)))*.05}
   else if(anim==='sit'){lx=-1.5;by=0;ar=[-.35,-.35]}
+  else if(anim==='bike'){const pd=Math.sin(t*10);r.legs[0].rotation.x=-1.2+pd*.5;r.legs[1].rotation.x=-1.2-pd*.5;ar=[-1.2,-1.2];by=.32;bodyRx=.25}
+  else if(anim==='lift'){const u=Math.abs(Math.sin(t*3));az=[2.6*u+.2,-2.6*u-.2];by=-.02*u}
+  else if(anim==='carry'){ar=[-1.5,-1.5];az=[-.2,.2]}
+  else if(anim==='slow'){by=Math.abs(Math.sin(t*2))*.03;ar=[-1.1,-1.3];az=[-.5,.4];headRz=Math.sin(t*2)*.1}
+  else if(anim==='sad'){ar=[.1,.1];bodyRx=.25;headRz=0}
+  else if(anim==='happy'){by=Math.abs(Math.sin(t*5))*.06;ar=[Math.sin(t*5)*.4,-Math.sin(t*5)*.4]}
+  else if(anim==='clean'){ar=[-1+Math.sin(t*9)*.5,-.3];az=[Math.sin(t*9)*.6,0];bodyRx=.2}
   else if(anim==='sleep'){rootRx=-Math.PI/2;by=0;ar=[.2,.2];headRz=Math.sin(t*1.5)*.05}
   else if(anim==='wave'){az=[0,-2.6+Math.sin(t*12)*.35];by=Math.abs(Math.sin(t*3))*.02}
   else if(anim==='dance'){by=Math.abs(Math.sin(t*6))*.12;ar=[Math.sin(t*6)*1.5,-Math.sin(t*6)*1.5];az=[.6,-.6];headRz=Math.sin(t*6)*.2}
@@ -89,7 +96,7 @@ function animChar(ch,anim,t,speed=1){
   else if(anim==='fish'){ar=[-1.1,-1.1];by=0}
   else if(anim==='cook'||anim==='play'){ar=[-1.1+Math.sin(t*10)*.2,-1.1-Math.sin(t*10)*.2]}
   else{by=Math.sin(t*2)*.012;ar=[Math.sin(t*1.5)*.05,-Math.sin(t*1.5)*.05]}
-  r.legs[0].rotation.x=lx||lr;r.legs[1].rotation.x=lx||-lr;
+  if(anim!=='bike'){r.legs[0].rotation.x=lx||lr;r.legs[1].rotation.x=lx||-lr}
   r.arms[0].rotation.x=ar[0];r.arms[1].rotation.x=ar[1];r.arms[0].rotation.z=az[0];r.arms[1].rotation.z=az[1];
   r.body.rotation.x=bodyRx;r.head.rotation.z=headRz;
   ch.userData.inner&&(ch.userData.inner.position.y=by,ch.userData.inner.rotation.x=rootRx);

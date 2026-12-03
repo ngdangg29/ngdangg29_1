@@ -111,9 +111,9 @@ function syncItems(){
   if(!W.ready)return;migrateH3();const items=(S.state.h3||{}).items||[],seen=new Set(),ons=(S.state.h3||{}).on||{};W.itemCircles=[];
   items.forEach(it=>{const key=JSON.stringify(it);let o=W.itemObjs.get(it.id);seen.add(it.id);
     if(!o||o.userData.key!==key){if(o){W.itemsG.remove(o)}o=buildItem(it);if(!o)return;o.userData.key=key;W.itemsG.add(o);W.itemObjs.set(it.id,o);if(o.userData.spin)(W.spins=W.spins||[]).push(o.userData.spin)}
-    o.position.set(it.x,groundY(it.x,it.z,it.fl||0)+(o.userData.cat.b==='hlantern'?0:0),it.z);o.rotation.y=(it.r||0)*Math.PI/2;
+    o.position.set(it.x,groundY(it.x,it.z,it.fl||0)+(it.y||0)+(it.wh||0),it.z);o.rotation.y=itRot(it);
     const on=!!ons[it.id];if(o.userData.on!==on){o.userData.on=on;applyOn(o)}
-    const c=C3[it.k];if(c&&c.cr>0&&!W.edit&&!o.userData.flat&&!o.userData.wall){const bb=new THREE.Box3();o.updateMatrixWorld(true);o.traverse(m=>{if(m.isMesh)bb.expandByObject(m)});if(!bb.isEmpty()&&bb.max.y-bb.min.y>.2){const sh=.06;W.itemCircles.push({x:it.x,z:it.z,fl:it.fl||0,id:it.id,box:{x0:bb.min.x+sh,x1:bb.max.x-sh,z0:bb.min.z+sh,z1:bb.max.z-sh}})}}});
+    const c=C3[it.k];if(c&&c.cr>0&&!W.edit&&!o.userData.flat&&!o.userData.wall&&!it.y&&!o.userData.nocol){const bb=new THREE.Box3();o.updateMatrixWorld(true);o.traverse(m=>{if(m.isMesh)bb.expandByObject(m)});if(!bb.isEmpty()&&bb.max.y-bb.min.y>.2){const sh=.06;W.itemCircles.push({x:it.x,z:it.z,fl:it.fl||0,id:it.id,box:{x0:bb.min.x+sh,x1:bb.max.x-sh,z0:bb.min.z+sh,z1:bb.max.z-sh}})}}});
   W.itemObjs.forEach((o,id)=>{if(!seen.has(id)){W.itemsG.remove(o);W.itemObjs.delete(id)}});
   if(W.sel&&!W.itemObjs.has(W.sel.userData.item.id))W.sel=null;
 }

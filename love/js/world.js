@@ -67,7 +67,7 @@ function buildHouse(){
   slab(-6,x1,2,6,F2Y,'#d9c3a3',1); // ban công
   // tầng 1: tường ngoài (cửa trước ở z=6, x∈[-3,-1.5])
   const E={ext:true,c:'#fff3e6',win:true};
-  wall(x0,z0,x1,z0,0,E);wall(x0,z0,x0,z1,0,E);wall(x1,z0,x1,z1,0,E);wall(x0,z1,-3,z1,0,E);wall(-1.5,z1,x1,z1,0,E);
+  wall(x0,z0,x1,z0,0,E);wall(x0,z0,x0,2.6,0,E);wall(x0,3.6,x0,z1,0,E);wall(x1,z0,x1,z1,0,E);wall(x0,z1,-3,z1,0,E);wall(-1.5,z1,x1,z1,0,E);
   // vách trong tầng 1: x=1 (cửa vào bếp z[-2.5,-1.5], phòng làm việc z[2,3]); z=0 giữa bếp và phòng làm việc (cửa x[4,5])
   const I={c:'#fde8ef'};wall(1,z0,1,-2.5,0,I);wall(1,-1.5,1,2,0,I);wall(1,3,1,z1,0,I);wall(1,0,4,0,0,I);wall(5,0,x1,0,0,I);
   // tay vịn cầu thang
@@ -86,14 +86,14 @@ function buildHouse(){
   W.inter.push({id:'door',x:-2.25,z:z1+.4,fl:0,r:1.6,label:()=>W.doorOpen?'Đóng cửa':'Mở cửa',icon:'🚪',act:()=>{W.doorOpen=!W.doorOpen;sfx('open')}});
   W.doorOpen=true;
   // mái (ẩn khi vào trong)
-  const roof=new THREE.Group();const rm=new THREE.Mesh(cone(12.5,3.2,4),M('#c75d5d'));rm.rotation.y=Math.PI/4;rm.scale.set(1,1,.78);rm.position.set(0,2*F2Y+1.5,-2);roof.add(rm);W.scene.add(roof);W.roof=roof;
+  const roof=new THREE.Group();const rm=new THREE.Mesh(cone(7.2,3,4),M('#c75d5d'));rm.rotation.y=Math.PI/4;rm.scale.set(1,1,.9);rm.position.set(-3.5,3*F2Y+1.1+1.5,-2);roof.add(rm);W.scene.add(roof);W.roof=roof;
   // bể bơi
   const pw=new THREE.Mesh(new THREE.BoxGeometry(POOL.x1-POOL.x0,.1,POOL.z1-POOL.z0),new THREE.MeshPhongMaterial({color:'#4fc3f7',transparent:true,opacity:.75,shininess:90}));pw.position.set((POOL.x0+POOL.x1)/2,-.15,(POOL.z0+POOL.z1)/2);W.scene.add(pw);W.poolWater=pw;
   const pe=new THREE.Mesh(rbox(POOL.x1-POOL.x0+.6,.2,POOL.z1-POOL.z0+.6,.08,1),M('#f7f3ee'));pe.position.set(pw.position.x,-.08,pw.position.z);pe.scale.y=.6;W.scene.add(pe);pw.renderOrder=2;
   const pb=new THREE.Mesh(new THREE.BoxGeometry(POOL.x1-POOL.x0,.05,POOL.z1-POOL.z0),M('#9fe3ff'));pb.position.set(pw.position.x,-.75,pw.position.z);W.scene.add(pb);
   // cây tình yêu
   W.loveTree=new THREE.Group();W.loveTree.position.set(-6,0,13);W.scene.add(W.loveTree);refreshLoveTree();
-  buildRoomFloors();
+  buildRoomFloors();buildHouse4();
   W.inter.push({id:'tree',x:-6,z:13,fl:0,r:1.8,label:()=>'Tưới cây tình yêu',icon:'💧',act:ev=>water(ev||{clientX:innerWidth/2,clientY:innerHeight/2})});
   W.circles.push({x:-6,z:13,r:.6,fl:0});
 }
@@ -154,11 +154,11 @@ function stepFx(dt){(W.fx||[]).forEach(f=>{f.t+=dt;const a=f.pts.geometry.attrib
   W.fx=(W.fx||[]).filter(f=>{if(f.t>2){W.scene.remove(f.pts);f.pts.geometry.dispose();return false}return true})}
 
 /* ---------- độ cao mặt đất & va chạm ---------- */
-function inHouseXZ(x,z){return x>HOUSE.x0&&x<HOUSE.x1&&z>HOUSE.z0&&z<HOUSE.z1}
+function inHouseXZ(x,z){return (x>HOUSE.x0&&x<HOUSE.x1&&z>HOUSE.z0&&z<HOUSE.z1)||(x>ANNEX.x0&&x<ANNEX.x1&&z>ANNEX.z0&&z<ANNEX.z1)}
 function onStairs(x,z){return x>STAIR.x0&&x<STAIR.x1&&z<STAIR.zb&&z>STAIR.zt}
 function groundY(x,z,fl){
   if(onStairs(x,z)&&fl===0)return clamp((STAIR.zb-z)/(STAIR.zb-STAIR.zt),0,1)*F2Y;
-  if(fl===1)return F2Y;
+  if(fl>=1)return fl*F2Y;
   if(x>POOL.x0&&x<POOL.x1&&z>POOL.z0&&z<POOL.z1)return -.6;
   if(inHouseXZ(x,z))return .06;return 0;
 }
@@ -179,7 +179,7 @@ function loop3(){
   const dt=Math.min(.05,W.clock.getDelta());if(!vis)return;W.t+=dt;
   stepPlayer(dt);stepPartner3D(dt);stepPets3D(dt);farmStep(dt);vaultStep(dt);if(W.race)raceStep();stepCamera(dt);if(W.torch&&W.torch.visible)W.torch.position.set(W.px,2.4,W.pz);
   if(!W.dlT||W.t-W.dlT>2){W.dlT=W.t;dayLight();updateCutaway();findNear();liveStatus3D()}
-  stepRain(dt);stepFx(dt);nearMarker();if(W.party){if(performance.now()<W.party)W.hemi.color.setHSL((W.t*.4)%1,.7,.65);else{W.party=0;W.hemi.color.set('#ffffff')}}(W.spins||[]).forEach(s=>s.rotation.z+=dt*.8);
+  stepRain(dt);stepFx(dt);(W.ticks||[]).forEach(f=>f(dt));nearMarker();if(W.party){if(performance.now()<W.party)W.hemi.color.setHSL((W.t*.4)%1,.7,.65);else{W.party=0;W.hemi.color.set('#ffffff')}}(W.spins||[]).forEach(s=>s.rotation.z+=dt*.8);
   const tvOn=W.isNight||true;W.itemObjs.forEach(o=>{const sc=o.userData.screen;if(sc&&o.userData.on){sc.material=M(['#6bb6ff','#ff8fa8','#f0c040','#3cc9b7'][Math.floor(W.t*2)%4],{emissive:'#335'})}});
   W.renderer.render(W.scene,W.camera);measureFps(dt);
 }
@@ -194,19 +194,19 @@ function stepPlayer(dt){
   const me=LV.me,o=W.meObj;if(!me||!o)return;
   let mx=W.joy.x,mz=W.joy.y;if(W.keys.KeyW||W.keys.ArrowUp)mz=-1;if(W.keys.KeyS||W.keys.ArrowDown)mz=1;if(W.keys.KeyA||W.keys.ArrowLeft)mx=-1;if(W.keys.KeyD||W.keys.ArrowRight)mx=1;
   const mag=Math.min(1,Math.hypot(mx,mz));let vx=0,vz=0;
-  if(mag>.08&&!W.edit){if(me.act)standUp();W.target=null;const ang=Math.atan2(mx,mz)+W.yaw;const sp=(W.run||mag>.92||W.keys.ShiftLeft?5.2:2.6)*mag;vx=Math.sin(ang)*sp;vz=Math.cos(ang)*sp;me.act=''}
-  else if(W.target){const dx=W.target.x-me.x,dz=W.target.z-me.z,d=Math.hypot(dx,dz);if(d<.15){W.target=null;const cb=W.onArrive;W.onArrive=null;cb&&cb()}else{const sp=d>4?5.2:2.6;vx=dx/d*sp;vz=dz/d*sp}}
+  if(mag>.08&&!W.edit&&!W.lockMove){const bk=me.act==='bike';if(me.act&&!bk)standUp();W.target=null;const ang=Math.atan2(mx,mz)+W.yaw;const sp=(W.run||mag>.92||W.keys.ShiftLeft?5.2:2.6)*mag*(bk?1.9:1)*(W.spMul||1);vx=Math.sin(ang)*sp;vz=Math.cos(ang)*sp;if(!bk)me.act=''}
+  else if(W.target){const dx=W.target.x-me.x,dz=W.target.z-me.z,d=Math.hypot(dx,dz);if(d<.15){W.target=null;const cb=W.onArrive;W.onArrive=null;cb&&cb()}else{const sp=(d>4?5.2:2.6)*(me.act==='bike'?1.9:1);vx=dx/d*sp;vz=dz/d*sp}}
   const p={x:me.x+vx*dt,z:me.z+vz*dt};
   // chuyển tầng qua cầu thang
   if(me.fl===0&&onStairs(me.x,me.z)&&p.z<=STAIR.zt+.05)me.fl=1;
   else if(me.fl===1&&onStairs(p.x,p.z)&&p.z>STAIR.zt+.05)me.fl=0;
-  if(me.fl===1&&!inHouseXZ(p.x,p.z)&&!(p.x>-6&&p.x<HOUSE.x1&&p.z>2&&p.z<6)){/* rơi khỏi tầng 2 */me.fl=0}
+  if(me.fl>=1&&!floorHas(me.fl,p.x,p.z)){/* rơi khỏi tầng trên */me.fl=0}
   const seated=(me.act==='sit'||me.act==='sleep')&&me.seatY!=null;
   if(!seated){collide(p,me.fl);me.x=p.x;me.z=p.z}
   const gy=seated?me.seatY:groundY(me.x,me.z,me.fl);if(!W.onGround){W.vy-=22*dt;me.y+=W.vy*dt;if(me.y<=gy){me.y=gy;W.onGround=true;W.vy=0}}else me.y+=(gy-me.y)*Math.min(1,dt*(seated?20:14));
   const moving=Math.hypot(vx,vz)>.1;if(moving){const tr=Math.atan2(vx,vz);let d=tr-me.ry;while(d>Math.PI)d-=Math.PI*2;while(d<-Math.PI)d+=Math.PI*2;me.ry+=d*Math.min(1,dt*12)}
   me.vx=vx;me.vz=vz;me.moving=moving;
-  const swim=gy<-.3&&W.onGround;me.anim=!W.onGround?'jump':swim?'swim':moving?(Math.hypot(vx,vz)>4?'run':'walk'):(me.act||me.emoAnim&&W.t<me.emoUntil&&me.emoAnim||'idle');
+  const swim=gy<-.3&&W.onGround;me.anim=me.act==='bike'?'bike':!W.onGround?'jump':swim?'swim':moving?(Math.hypot(vx,vz)>4?'run':'walk'):(me.act||me.emoAnim&&W.t<me.emoUntil&&me.emoAnim||'idle');
   if(moving&&W.t-(W.stepT||0)>(me.anim==='run'?.22:.34)){W.stepT=W.t;if(!swim)sfx('step');else if(Math.random()<.3)sfx('splash')}
   o.position.set(me.x,me.y,me.z);o.rotation.y=me.ry;animChar(o,me.anim,W.t);if(seated&&me.swing&&me.act==='sit')o.position.z+=Math.sin(W.t*2)*.12;if(!seated)me.swing=false;
   W.px=me.x;W.pz=me.z;livePublish3D(false);p2pPos();
@@ -222,11 +222,11 @@ function stepCamera(dt){
 }
 /* ---------- nhìn xuyên: ẩn mái, tầng 2, hạ tường phía camera ---------- */
 function updateCutaway(){
-  const me=LV.me;if(!me)return;const inH=inHouseXZ(me.x,me.z)||(me.fl===1);W.inHouse=inH;
-  W.roof.visible=!inH;const hideF2=inH&&me.fl===0;W.f2.forEach(m=>m.visible=!hideF2);
+  const me=LV.me;if(!me)return;const inH=inHouseXZ(me.x,me.z)||me.fl>=1;W.inHouse=inH;
+  W.roof.visible=!inH;const top=inH?me.fl:99;if(!W.upper)W.upper=W.scene.children.filter(o=>o.userData&&o.userData.fl>=1);W.upper.forEach(m=>m.visible=m.userData.fl<=top);
   const camDir={x:Math.sin(W.yaw),z:Math.cos(W.yaw)};
-  (W.wallMeshes||[]).forEach(m=>{const u=m.userData;let cut=false;if(inH&&u.fl===me.fl&&!u.rail){cut=u.n.x*camDir.x+u.n.z*camDir.z>.3;if(!u.ext){const towardCam=(u.n.x*camDir.x+u.n.z*camDir.z);cut=Math.abs(towardCam)>.3}}
+  (W.wallMeshes||[]).forEach(m=>{const u=m.userData;let cut=false;if(inH&&u.fl===me.fl&&!u.rail){const f=u.n.x*camDir.x+u.n.z*camDir.z;cut=u.ext?f>.3:Math.abs(f)>.3}
     m.scale.y=cut?.12:1;m.position.y=u.fl*F2Y+(cut?u.h*.06:u.h/2)});
-  W.itemObjs.forEach(o=>{const it=o.userData.item;o.visible=!(hideF2&&it.fl===1)});
-  if(W.ptObj&&LV.pt)W.ptObj.visible=!(hideF2&&LV.pt.fl===1)&&!!LV.ptPrev;
+  W.itemObjs.forEach(o=>{const it=o.userData.item;o.visible=(it.fl||0)<=top});
+  if(W.ptObj&&LV.pt)W.ptObj.visible=(LV.pt.fl||0)<=top&&!!LV.ptPrev;
 }
