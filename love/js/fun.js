@@ -1,6 +1,7 @@
 /* ================= NHÀ 3D 3.1 – ĐỢT D (1/2): Chơi nhanh · Sáng tạo · Trò chơi tình yêu =================
    Nối chữ, Ai là triệu phú, Bầu cua (xu trong game, không quy đổi tiền thật), Xếp gạch, Chạy vô tận,
    Vẽ chung, Làm nhạc beat, Xây lâu đài cát, Trang trí bánh, Đoán cảm xúc, Ai hiểu ai 1 phút, Viết tiếp thư, Hẹn hò theo cốt truyện. */
+function strHash(t){let h=7;for(const c of String(t))h=(h*31+c.charCodeAt(0))%2147483647;return h||1}
 function cvLoop(cv,step){let last=performance.now();const f=t=>{if(!cv.isConnected)return;const dt=Math.min(.05,(t-last)/1000);last=t;if(step(dt)!==false)requestAnimationFrame(f)};requestAnimationFrame(f)}
 function dailyCoins(k,n,msg){const key='dc_'+k+'_'+todayKey();if(ls.get(key))return 0;ls.set(key,1);addCoins(n);toast(msg||`+${n}🪙`);return n}
 function savePhoto(cv,cap){try{S.B.col('photos').add({from:S.me,t:Date.now(),img:cv.toDataURL('image/jpeg',.82),cap}).then(()=>{toast('Đã lưu vào album 📷');questProg('photo')}).catch(()=>toast('Chưa lưu được'))}catch(e){toast('Chưa lưu được')}}
@@ -222,7 +223,7 @@ function openEmoGuess(){const st=S.state.emo||{},pend=st.by&&st.by!==S.me&&st.g=
 const WW=[['Trà sữa','Cà phê'],['Biển','Núi'],['Mèo','Chó'],['Sáng sớm','Đêm khuya'],['Phim hài','Phim kinh dị'],['Ăn cay','Ăn ngọt'],['Ở nhà','Đi chơi'],['Nhắn tin','Gọi điện'],['Mùa hè','Mùa đông'],['Phở','Bún chả'],['Đọc sách','Xem phim'],['Hoa hồng','Hướng dương'],
   ['Ngủ nướng','Dậy sớm'],['Mưa','Nắng'],['Kem','Bánh ngọt'],['Đi bộ','Đi xe'],['Nhạc ballad','Nhạc sôi động'],['Chụp ảnh','Được chụp'],['Nấu ăn','Rửa bát'],['Quà bất ngờ','Quà theo ý'],['Du lịch gần','Du lịch xa'],['Ôm','Nắm tay'],['Màu hồng','Màu xanh'],['Game','Thể thao'],
   ['Lẩu','Nướng'],['Thư tay','Tin nhắn dài'],['Cắm trại','Khách sạn'],['Trà','Nước ép'],['Ồn ào','Yên tĩnh'],['Kế hoạch','Ngẫu hứng'],['Trăng','Sao'],['Socola','Vani']];
-function openWhoWho(){const d=todayKey(),st=S.state.ww&&S.state.ww.d===d?S.state.ww:{d},mine=st[S.me],their=st[partner()];const qs=[...WW].map((q,i)=>[i,seeded(d+'ww'+i)()]).sort((a,b)=>a[1]-b[1]).slice(0,12).map(a=>a[0]);
+function openWhoWho(){const d=todayKey(),st=S.state.ww&&S.state.ww.d===d?S.state.ww:{d},mine=st[S.me],their=st[partner()];const qs=[...WW].map((q,i)=>[i,seeded(strHash(d+'ww'+i))()]).sort((a,b)=>a[1]-b[1]).slice(0,12).map(a=>a[0]);
   const score=(A,B)=>A&&B?A.gu.filter((g,i)=>g===B.me[i]).length:null;
   openSheet('⏱️ Ai hiểu ai 1 phút',`<p class="mu sm" style="margin:0">60 giây · 12 câu “cái này hay cái kia”. Mỗi câu chọn cho <b>bạn</b> rồi đoán <b>${nmP()}</b>. Bộ câu đổi mỗi ngày.</p>
   ${mine?`<div class="card flat"><b>Bạn đã chơi hôm nay</b>${their?`<span>🫵 Bạn đoán đúng <b>${score(mine,their)}/12</b> · 💞 ${nmP()} đoán đúng <b>${score(their,mine)}/12</b></span>${score(mine,their)+score(their,mine)>=18?'<b>💯 Hai bạn hiểu nhau quá!</b>':''}

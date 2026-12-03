@@ -100,6 +100,6 @@ Triển khai: **làm hết rồi xuất bản một lần** (bản 3.1.0). Tiế
 - [x] Đợt B – Sinh hoạt, tương tác, chỉ số, vật thể (câu 9–12) — `js/life.js`
 - [x] Đợt C – NPC, kỷ niệm, trò 3D trong nhà, cờ (câu 13–16) → `js/play.js`, `js/boards.js`
 - [x] Đợt D – Game nhanh, hành động, sáng tạo, tình yêu (câu 17–20) → `js/fun.js`, `js/act3d.js`
-- [ ] Đợt E – Cơ chế, phần thưởng, chế độ chơi, điều khiển (câu 21–24)
+- [x] Đợt E – Cơ chế, phần thưởng, chế độ chơi, điều khiển (câu 21–24) → `js/meta.js`
 - [ ] Đợt F – Âm thanh, ánh sáng, tốc độ tải (câu 25)
 - [ ] Kiểm thử tổng, xuất bản Artifact + GitHub
