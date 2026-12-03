@@ -1,0 +1,39 @@
+/* ================= 3.7: Chat & nhãn dán khi đang chơi game =================
+   Nút 💬 nổi khi đang chơi (tab Trò chơi, bàn cờ, mini game 3D, rạp phim): mở khung chat nhỏ, gửi chữ / nhãn dán / cảm xúc nhanh.
+   Nhãn dán người ấy gửi bật to giữa màn hình khi đang chơi; có huy hiệu số tin chưa đọc. Dùng chung lịch sử chat của hai bạn. */
+const GC={on:false,open:false,seen:0,n:0,popT:0};
+function gcActive(){const sc=!!document.getElementById('scrim');if(!sc&&!(typeof MG!=='undefined'&&MG.k))GC.on=false;
+  return GC.on||(typeof MG!=='undefined'&&!!MG.k)||S.tab==='games'||(typeof CIN!=='undefined'&&CIN.open)}
+function gcLabel(m){if(m.kind==='sticker'){const s=(STICKERS[+m.s]||[])[0];return s?`<span class="gc-sk">${s}</span><small>${esc((STICKERS[+m.s]||[])[1]||'')}</small>`:'Nhãn dán'}
+  return m.text?esc(m.text):({img:'📷 Ảnh',video:'🎬 Video',file:'📎 Tệp',voice:'🎙️ Tin thoại'}[m.kind]||'')}
+function gcSend(o){S.B.col('notes').add({from:S.me,t:Date.now(),...o}).then(()=>{try{questProg('chat')}catch(e){}}).catch(()=>toast('Chưa gửi được'));try{sfx('msg')}catch(e){}
+  if(o.kind==='sticker')gcPop(+o.s,true)}
+function gcPop(i,mine){const st=STICKERS[i];if(!st)return;const d=document.createElement('div');d.className='gc-pop'+(mine?' me':'');d.innerHTML=`<img src="${stickerUrl({s:i})}" alt="${esc(st[1])}">`;document.body.appendChild(d);setTimeout(()=>d.remove(),2400)}
+function gcEls(){let b=document.getElementById('gcBtn');if(!b){b=document.createElement('button');b.id='gcBtn';b.className='gc-btn';b.setAttribute('aria-label','Chat khi chơi');b.innerHTML='💬<i id="gcN" hidden></i>';b.onclick=()=>gcToggle();document.body.appendChild(b)}
+  let p=document.getElementById('gcPan');if(!p){p=document.createElement('div');p.id='gcPan';p.className='gc-pan';p.hidden=true;
+    p.innerHTML=`<div class="gc-hd"><b>💬 Chat với <span id="gcWho"></span></b><button class="iconbtn" id="gcX" aria-label="Thu gọn">✕</button></div><div class="gc-list" id="gcList"></div>
+      <div class="gc-qk">${['😂','😍','😱','👏','💗','😤','🥺','🔥'].map(e=>`<button data-gq="${e}">${e}</button>`).join('')}</div>
+      <div class="gc-stk" id="gcStk">${STICKERS.map(([e,t],i)=>`<button data-gs="${i}" title="${esc(t)}"><b>${e}</b><small>${esc(t)}</small></button>`).join('')}</div>
+      <form class="gc-in" id="gcForm"><button type="button" class="iconbtn" id="gcStkB" aria-label="Nhãn dán">🙂</button><input id="gcTxt" maxlength="300" placeholder="Nhắn khi đang chơi…" enterkeyhint="send" autocomplete="off"><button class="btn sm" type="submit">Gửi</button></form>`;
+    document.body.appendChild(p);
+    p.querySelector('#gcX').onclick=()=>gcToggle(false);
+    p.querySelector('#gcStkB').onclick=()=>p.classList.toggle('stk');
+    p.querySelector('#gcForm').onsubmit=e=>{e.preventDefault();const i=p.querySelector('#gcTxt'),t=i.value.trim();if(!t)return;i.value='';gcSend({text:t})};
+    p.querySelectorAll('[data-gq]').forEach(x=>x.onclick=()=>gcSend({text:x.dataset.gq}));
+    p.querySelectorAll('[data-gs]').forEach(x=>x.onclick=()=>{p.classList.remove('stk');gcSend({kind:'sticker',s:+x.dataset.gs})});
+    ['pointerdown','touchstart','click'].forEach(t=>p.addEventListener(t,e=>e.stopPropagation()))}
+  return {b,p}}
+function gcToggle(v){const {p}=gcEls();GC.open=v==null?!GC.open:v;p.hidden=!GC.open;if(GC.open){GC.n=-1;gcRender(true)}}
+function gcRender(force){const {p}=gcEls(),L=(S.notes||[]).filter(n=>!n.del&&(n.text||n.kind)),n=L.length;if(!force&&n===GC.n)return;GC.n=n;
+  p.querySelector('#gcWho').textContent=nm(partner());const box=p.querySelector('#gcList');
+  box.innerHTML=L.slice(-12).map(m=>`<div class="gc-m ${m.from===S.me?'me':''}"><span>${gcLabel(m)}</span></div>`).join('')||'<p class="mu sm">Chưa có tin nhắn nào.</p>';box.scrollTop=box.scrollHeight;
+  const last=L[n-1];if(last)GC.seen=Math.max(GC.seen,last.t||0)}
+setInterval(()=>{if(!S.state||!S.me||!S.B)return;const act=gcActive(),{b,p}=gcEls();b.hidden=!act;if(!act&&GC.open)gcToggle(false);
+  const L=(S.notes||[]);if(!GC.seen){GC.seen=L.length?L[L.length-1].t||Date.now():Date.now();return}
+  const fresh=L.filter(m=>m.from!==S.me&&(m.t||0)>GC.seen);
+  if(GC.open)gcRender(false);else{if(act)fresh.forEach(m=>{if(m.kind==='sticker'&&(m.t||0)>GC.popT){GC.popT=m.t;gcPop(+m.s,false)}});const nEl=b.querySelector('#gcN');nEl.hidden=!fresh.length;nEl.textContent=fresh.length>9?'9+':fresh.length}
+},700);
+/* đánh dấu "đang chơi" khi mở bàn cờ hoặc bất kỳ trò nào */
+(function(){if(typeof drawBoard==='function'){const _d=drawBoard;drawBoard=function(){GC.on=true;return _d.apply(this,arguments)}}
+  if(typeof GAMES31!=='undefined')GAMES31.forEach(g=>{const _o=g.open;g.open=function(){const r=_o.apply(this,arguments);setTimeout(()=>{if(document.getElementById('scrim'))GC.on=true},120);return r}});
+  if(typeof openBoardMenu==='function'){const _b=openBoardMenu;openBoardMenu=function(){const r=_b.apply(this,arguments);GC.on=true;return r}}})();

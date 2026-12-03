@@ -119,9 +119,9 @@ function rideWith(){if(!rideNear())return;const me=LV.me;if(me.act)standUp();me.
 function carHud(){const w=W.wrap;if(!w)return;let el=w.querySelector('#carHud');const me=LV.me;const st=me&&me.act==='car'?'drive':me&&me.act==='ride'?'ride':rideNear()?'near':'';
   if(!st){if(el)el.hidden=true;return}
   if(!el){el=document.createElement('div');el.id='carHud';el.className='car-hud';w.appendChild(el);el.addEventListener('click',e=>{const b=e.target.closest('[data-car]');if(!b)return;const k=b.dataset.car;
-    if(k==='horn')carHorn();if(k==='out')exitCar();if(k==='gar')openGarage();if(k==='ride')rideWith();if(k==='town'){gotoZone('town');LV.me.act='car';W.carV=0}})}
+    if(k==='horn')carHorn();if(k==='out')exitCar();if(k==='gar')openGarage();if(k==='swap')openCallCar();if(k==='ride')rideWith();if(k==='town'){gotoZone('town');LV.me.act='car';W.carV=0}})}
   el.hidden=false;const kmh=Math.round(Math.abs(W.carV||0)*7);
-  const html=st==='drive'?`<span class="spd"><b>${kmh}</b> km/h</span><button data-car="horn">📯</button><button data-car="gar">🎨</button><button data-car="out">⏏️ Xuống</button>`
+  const html=st==='drive'?`<span class="spd"><b>${kmh}</b> km/h</span><button data-car="horn">📯</button><button data-car="swap" aria-label="Đổi xe">🔁</button><button data-car="gar">🎨</button><button data-car="out">⏏️ Xuống</button>`
     :st==='ride'?`<span class="spd">💞 Đang đi nhờ xe ${esc(nm(partner()))}</span><button data-car="out">⏏️ Xuống</button>`
     :`<button data-car="ride" class="go">🚘 Đi nhờ xe ${esc(nm(partner()))}</button>`;
   if(el.dataset.h!==html){el.dataset.h=html;el.innerHTML=html}}
@@ -186,3 +186,22 @@ function openGarage(tab){
 /* menu ⋯ và tương tác với xe đỗ */
 (function(){const _h=hud;hud=function(k,e){_h(k,e);if(k!=='more')return;const g=document.querySelector('.sheet .ixg');if(!g)return;
   [['🎨','Gara & sơn xe',()=>openGarage()],['🚗',LV.me&&LV.me.act==='car'?'Xuống xe':'Lái ô tô',()=>LV.me&&LV.me.act==='car'?exitCar():enterCar()]].forEach(([em,n,fn])=>{const bt=document.createElement('button');bt.className='btn ghost';bt.innerHTML=`<b style="font-size:26px">${em}</b>${n}`;bt.onclick=()=>{closeSheet();setTimeout(fn,60)};g.prepend(bt)})}})();
+/* ---------- 3.7: gọi xe tới ngay chỗ đang đứng, chọn loại xe ---------- */
+function carSpot(){const me=LV.me;let x=me.x,z=me.z;if(!(me.fl>0||inHouseXZ(x,z)))return null;
+  const R=[HOUSE,ANNEX].filter(r=>x>r.x0-.01&&x<r.x1+.01&&z>r.z0-.01&&z<r.z1+.01);let best=null;
+  (R.length?R:[HOUSE]).forEach(r=>[[r.x0-2.2,z,Math.PI,6],[r.x1+2.2,z,0,6],[x,r.z0-2.2,-Math.PI/2,10],[x,r.z1+2.4,Math.PI/2,0]].forEach(([px,pz,ry,pen])=>{if(inHouseXZ(px,pz))return;const d=Math.hypot(px-x,pz-z)+pen;if(!best||d<best.d)best={x:px,z:pz,d,ry}}));
+  return best||{x:-2.2,z:22}}
+function summonCar(m){const me=LV.me;if(!me||!W.ready){toast('Mở Biệt thự 3D để gọi xe');return}if(m&&m!==carSkin(S.me).m)setSkin(S.me,{m});
+  const v=CAR_M[carSkin(S.me).m];if(me.act==='car'){W.meObj&&(W.meObj.userData.carKey='');bubble3D(me,`${v.e} Đổi sang ${v.n}!`,1800);sfx('coin');return}
+  if(me.act)standUp();const sp=carSpot();if(sp){me.fl=0;me.x=sp.x;me.z=sp.z;me.y=0;me.ry=sp.ry!=null?sp.ry:0}
+  enterCar();if(sp){W.yaw=me.ry+Math.PI;W.dist=11;W.pitch=.55;W.lastDrag=performance.now()-1500}bubble3D(me,`💨 ${v.e} Xe tới rồi!`,2000);if(sp)toast(`${v.e} ${v.n} đã đỗ ngay ngoài cửa — lên xe luôn`)}
+function openCallCar(){const own=garage().own,cur=carSkin(S.me).m,me=LV.me,inCar=me&&me.act==='car';
+  openSheet(inCar?'🔁 Đổi xe':'🚗 Gọi xe tới đây',`<p class="mu sm" style="margin:0">${inCar?'Chọn xe muốn đổi — đổi ngay tại chỗ.':'Xe chạy tới ngay chỗ bạn đứng (đang trong nhà thì đỗ ngay ngoài cửa gần nhất).'}</p>
+    <div class="car-grid">${Object.entries(CAR_M).map(([k,v])=>{const has=own.includes(k);return `<button class="car-card ${k===cur?'on':''}" data-cc="${k}"><b style="font-size:28px">${v.e}</b><b class="sm">${esc(v.n)}</b><span class="pill sm">${has?(k===cur?'✅ Xe của bạn':'Gọi xe này'):'🔒 '+fmtXu(v.p)+' 🪙'}</span></button>`}).join('')}</div>
+    <button class="btn ghost" id="ccGar" style="width:100%">🎨 Gara & sơn xe</button>`,()=>{
+    document.querySelectorAll('.sheet [data-cc]').forEach(b=>b.onclick=()=>{const k=b.dataset.cc;if(!garage().own.includes(k)){closeSheet();setTimeout(()=>openGarage(),60);toast('Mua mẫu này trong Gara trước nhé');return}closeSheet();setTimeout(()=>summonCar(k),60)});
+    $('#ccGar').onclick=()=>{closeSheet();setTimeout(()=>openGarage(),60)}})}
+/* nút 🚗 luôn có trên HUD 3D */
+(function(){const _h=hud;hud=function(k,e){if(k==='car')return openCallCar();_h(k,e)}})();
+W.ticks.push(()=>{const w=W.wrap;if(!w||w.querySelector('[data-h=car]'))return;const tr=w.querySelector('.hud-tr');if(!tr)return;const b=document.createElement('button');b.className='hb';b.dataset.h='car';b.setAttribute('aria-label','Gọi xe');b.textContent='🚗';
+  b.addEventListener('click',e=>{e.stopPropagation();haptic&&haptic(8);openCallCar()});tr.insertBefore(b,tr.querySelector('[data-h=more]'))});
