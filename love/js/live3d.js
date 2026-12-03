@@ -20,10 +20,12 @@ function liveInit(){
 function liveData(){const m=LV.me;return {v3:1,w:S.me,x:+m.x.toFixed(2),z:+m.z.toFixed(2),fl:m.fl,ry:+m.ry.toFixed(2),vx:+(m.vx||0).toFixed(2),vz:+(m.vz||0).toFixed(2),act:m.act||'',on:document.hidden?0:1,hb:Date.now(),say:m.say||'',sayId:m.sayId||'',emo:m.emo||'',emoId:m.emoId||'',ix:m.ix||null,emoA:m.emoA||'',typ:m.typ||0,sy:m.seatY!=null&&m.act?+m.seatY.toFixed(2):null,so:m.sitOn||'',sp:m.spot||0,sw:m.swing?1:0}}
 function livePublish3D(force,quiet){
   if(!LV.me||!S.B)return;const now=Date.now();
-  if(LV.roomApi&&(force||now-LV.pubT>100)){LV.pubT=now;LV.roomApi.presence({av:liveData()}).catch(()=>{})}
-  const gap=LV.roomApi?4000:P2P.state==='open'?6000:1500;
+  if(LV.roomApi&&(force||now-LV.pubT>66)){LV.pubT=now;LV.roomApi.presence({av:liveData()}).catch(()=>{})}
+  if(force&&!quiet)p2pPos(true);/* tương tác (ngồi, ôm, nói, biểu cảm) đi thẳng qua P2P, không đợi */
+  /* không có P2P: ghi Firebase ~4 lần/giây khi đang đi để máy kia thấy gần như tức thì */
+  const gap=LV.roomApi?4000:P2P.state==='open'?6000:250;
   if(force||now-LV.saveT>gap){const wasMoving=LV.lastMoving;if(!force&&!LV.me.moving&&!wasMoving)return;LV.lastMoving=LV.me.moving;LV.saveT=now;
-    clearTimeout(LV.saveTm);LV.saveTm=setTimeout(()=>S.B.doc('live/'+S.me).set(liveData()).catch(()=>{}),quiet?0:60)}
+    clearTimeout(LV.saveTm);LV.saveTm=setTimeout(()=>S.B.doc('live/'+S.me).set(liveData()).catch(()=>{}),quiet?0:16)}
 }
 function applyRemote3D(d,fresh){
   if(!d||d.w!==partner())return;const c=LV.pt,first=!LV.ptPrev;
@@ -34,7 +36,7 @@ function applyRemote3D(d,fresh){
     if(d.sayId&&d.sayId!==c.seen.say){bubble3D(c,d.say,5000);liveLog(partner(),d.say);sfx('msg')}
     if(d.emoId&&d.emoId!==c.seen.emo){bubble3D(c,d.emo,3500);if(d.emoA){c.emoAnim=d.emoA;c.emoUntil=W.t+3}}
     if(d.ix&&d.ix.id!==c.seen.ix&&d.ix.to===S.me)gotIx3D(d.ix);
-    if(!ptOn(LV.ptPrev)&&ptOn(d)){if(S.tab!=='house')toast(`${S.state.emoji[partner()]} ${charLabel(partner())} vừa vào nhà 🏡`);notify('Nhà Của Đôi Ta',`${nm(partner())} vừa vào nhà — vào chơi cùng nhé!`)}
+    if(!ptOn(LV.ptPrev)&&ptOn(d)){setTimeout(p2pTick,300);if(S.tab!=='house')toast(`${S.state.emoji[partner()]} ${charLabel(partner())} vừa vào nhà 🏡`);notify('Nhà Của Đôi Ta',`${nm(partner())} vừa vào nhà — vào chơi cùng nhé!`)}
   }
   c.seen={say:d.sayId,emo:d.emoId,ix:d.ix&&d.ix.id};LV.ptPrev=d;liveStatus3D();
 }
@@ -55,9 +57,9 @@ function bubble3D(c,txt,ms=3500){const o=c===LV.me?W.meObj:W.ptObj;c.bub=txt;c.b
 function stepPartner3D(dt){
   const c=LV.pt,o=W.ptObj;if(!c||!o||!LV.ptPrev)return;
   if(charKey(partner())!==LV.ofKeyPt){LV.ofKeyPt=charKey(partner());rebuildChar(o,partner());attachTag(o,partner());bubble3D(c,'✨',1500)}
-  const age=Math.min(1.6,(performance.now()-(c.recvT||0))/1000),tx=c.rx+c.vx*age,tz=c.rz+c.vz*age;
+  const fast=P2P.state==='open'||LV.roomApi,age=Math.min(fast?.35:.8,(performance.now()-(c.recvT||0))/1000),tx=c.rx+c.vx*age,tz=c.rz+c.vz*age;
   const dx=tx-c.x,dz=tz-c.z,d=Math.hypot(dx,dz),moving=d>.12&&!c.act;
-  const k=Math.min(1,dt*(d>3?4:6));c.x+=dx*k;c.z+=dz*k;
+  const k=Math.min(1,dt*(d>3?6:fast?16:10));c.x+=dx*k;c.z+=dz*k;
   if(moving){const tr=Math.atan2(dx,dz);let a=tr-c.ry;while(a>Math.PI)a-=2*Math.PI;while(a<-Math.PI)a+=2*Math.PI;c.ry+=a*Math.min(1,dt*10)}else if(c.ryT!=null&&c.act)c.ry=c.ryT;
   const gy=c.act&&c.sy!=null?c.sy:groundY(c.x,c.z,c.fl);c.y+=(gy-c.y)*Math.min(1,dt*12);
   const anim=c.act||(c.emoAnim&&W.t<c.emoUntil?c.emoAnim:moving?(d>1.2?'run':'walk'):(gy<-.3?'swim':'idle'));
@@ -68,7 +70,7 @@ function stepPartner3D(dt){
 }
 function liveStatus3D(){
   const el=$('#hudPt');if(!el||!S.state||!LV.pt)return;const on=ptOn(LV.ptPrev);const z=LV.ptPrev?ZONES.reduce((a,b)=>Math.hypot(b.x-LV.pt.x,b.z-LV.pt.z)<Math.hypot(a.x-LV.pt.x,a.z-LV.pt.z)?b:a):null;
-  el.innerHTML=`<span class="syncdot ${on?'on':''}"></span>${esc(S.state.emoji[partner()])} <b>${esc(charLabel(partner()))}</b> ${LV.ptPrev?(on?`· ${z.e} ${esc(z.n)}`:'· offline'):'· chưa vào nhà'}${LV.ptPrev?' <button class="btn sm" id="goPt3">Đến chỗ</button>':''}`;
+  el.innerHTML=`<span class="syncdot ${on?'on':''}"></span>${esc(S.state.emoji[partner()])} <b>${esc(charLabel(partner()))}</b> ${LV.ptPrev?(on?`· ${z.e} ${esc(z.n)} ${P2P.state==='open'?`<i class="lat" title="Kết nối trực tiếp">⚡${P2P.rtt?Math.round(P2P.rtt/2)+'ms':''}</i>`:'<i class="lat" title="Đồng bộ qua máy chủ">☁️</i>'}`:'· offline'):'· chưa vào nhà'}${LV.ptPrev?' <button class="btn sm" id="goPt3">Đến chỗ</button>':''}`;
   const g=$('#goPt3');if(g)g.onclick=e=>{e.stopPropagation();const me=LV.me;me.fl=LV.pt.fl;me.x=LV.pt.x+1;me.z=LV.pt.z+1;W.target=null;livePublish3D(true);sfx('open')};
 }
 function togetherTick(){if(!ptOn(LV.ptPrev)||document.hidden||!LV.me)return;const k='tg_'+todayKey(),n=ls.get(k,0)+1;ls.set(k,n);

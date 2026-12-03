@@ -438,3 +438,5 @@ body.visit .tabs,body.visit #btnChat,body.visit #btnRoadmap{display:none}
 .hb.actmore{position:absolute;top:-40px;right:0;width:36px;height:32px;border-radius:12px;font-size:18px;background:#fff}
 .hud-tr{grid-template-columns:repeat(1,44px)!important}
 .piano{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;height:180px}.piano button{background:#fff;border:2px solid #2b1a30;border-radius:0 0 10px 10px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px;color:#2b1a30;font-size:11px;font-weight:700}.piano button.on{background:#ffd6e0}
+
+.lat{font-style:normal;font-size:11px;opacity:.8;margin-left:2px}

@@ -1,6 +1,6 @@
 // Service worker: cài như app, mở được khi mất mạng, hiện thông báo, báo bản mới
-const C='ndt-3.0.2';
-const SHELL=["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./css/app.css?v=3.0.2", "./js/catalog.js?v=3.0.2", "./js/chat.js?v=3.0.2", "./js/chat2.js?v=3.0.2", "./js/core.js?v=3.0.2", "./js/economy.js?v=3.0.2", "./js/farm.js?v=3.0.2", "./js/games.js?v=3.0.2", "./js/games2.js?v=3.0.2", "./js/house3.js?v=3.0.2", "./js/live3d.js?v=3.0.2", "./js/love.js?v=3.0.2", "./js/main.js?v=3.0.2", "./js/memo.js?v=3.0.2", "./js/p2p.js?v=3.0.2", "./js/pets.js?v=3.0.2", "./js/prefs.js?v=3.0.2", "./js/puzzles.js?v=3.0.2", "./js/roadmap.js?v=3.0.2", "./js/secure.js?v=3.0.2", "./js/settings.js?v=3.0.2", "./js/sheet.js?v=3.0.2", "./js/sys.js?v=3.0.2", "./js/vault.js?v=3.0.2", "./js/w3d.js?v=3.0.2", "./js/ward.js?v=3.0.2", "./js/world.js?v=3.0.2", "./js/world2.js?v=3.0.2"];
+const C='ndt-3.0.3';
+const SHELL=["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./css/app.css?v=3.0.3", "./js/catalog.js?v=3.0.3", "./js/chat.js?v=3.0.3", "./js/chat2.js?v=3.0.3", "./js/core.js?v=3.0.3", "./js/economy.js?v=3.0.3", "./js/farm.js?v=3.0.3", "./js/games.js?v=3.0.3", "./js/games2.js?v=3.0.3", "./js/house3.js?v=3.0.3", "./js/live3d.js?v=3.0.3", "./js/love.js?v=3.0.3", "./js/main.js?v=3.0.3", "./js/memo.js?v=3.0.3", "./js/p2p.js?v=3.0.3", "./js/pets.js?v=3.0.3", "./js/prefs.js?v=3.0.3", "./js/puzzles.js?v=3.0.3", "./js/roadmap.js?v=3.0.3", "./js/secure.js?v=3.0.3", "./js/settings.js?v=3.0.3", "./js/sheet.js?v=3.0.3", "./js/sys.js?v=3.0.3", "./js/vault.js?v=3.0.3", "./js/w3d.js?v=3.0.3", "./js/ward.js?v=3.0.3", "./js/world.js?v=3.0.3", "./js/world2.js?v=3.0.3"];
 const CDN=/^https:\/\/(cdn\.jsdelivr\.net|www\.gstatic\.com\/firebasejs|cdnjs\.cloudflare\.com|fonts\.(googleapis|gstatic)\.com)\//;
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL)).catch(()=>{}))});
 self.addEventListener('message',e=>{if(e.data==='skip')self.skipWaiting()});
@@ -9,8 +9,14 @@ self.addEventListener('fetch',e=>{
   const r=e.request,u=new URL(r.url);if(r.method!=='GET')return;
   if(CDN.test(r.url)){e.respondWith(caches.match(r).then(h=>h||fetch(r).then(res=>{const cp=res.clone();caches.open(C).then(c=>c.put(r,cp));return res})));return}
   if(u.origin!==location.origin)return;
-  e.respondWith(fetch(r,{cache:'no-cache'}).then(res=>{if(res.ok){const cp=res.clone();caches.open(C).then(c=>c.put(r,cp))}return res})
-    .catch(()=>caches.match(r,{ignoreSearch:r.mode==='navigate'}).then(h=>h||caches.match('./index.html'))));
+  /* tệp có ?v= là bất biến theo phiên bản → lấy ngay từ bộ nhớ máy, không chờ mạng */
+  if(u.searchParams.has('v')){e.respondWith(caches.match(r).then(h=>h||fetch(r).then(res=>{if(res.ok){const cp=res.clone();caches.open(C).then(c=>c.put(r,cp))}return res})));return}
+  /* trang chính: lấy bản mới qua mạng, nhưng mạng chậm quá 2,5 giây thì mở ngay bản đã lưu */
+  const net=fetch(r,{cache:'no-cache'}).then(res=>{if(res.ok){const cp=res.clone();caches.open(C).then(c=>c.put(r,cp))}return res});
+  const cached=()=>caches.match(r,{ignoreSearch:r.mode==='navigate'}).then(h=>h||caches.match('./index.html'));
+  e.respondWith(new Promise(ok=>{let done=false;const fin=x=>{if(!done&&x){done=true;ok(x)}};
+    net.then(fin).catch(()=>cached().then(h=>fin(h||Response.error())));
+    setTimeout(()=>{if(!done&&!/version\.json/.test(u.pathname))cached().then(fin)},2500)}));
 });
 self.addEventListener('notificationclick',e=>{e.notification.close();
   e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(cs=>cs.length?cs[0].focus():self.clients.openWindow('./')))});

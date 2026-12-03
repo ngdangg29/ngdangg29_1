@@ -276,7 +276,7 @@ async function shareLink(url,text){
 function setState(patch,{silent}={}){
   deepMerge(S.state,patch);
   S.pendingPatch=deepMerge(S.pendingPatch||{},JSON.parse(JSON.stringify(patch)));
-  clearTimeout(S.flushT);S.flushT=setTimeout(flushState,400);
+  clearTimeout(S.flushT);S.flushT=setTimeout(flushState,150);
   renderTop();
   if(!silent)render();
 }

@@ -137,3 +137,5 @@ function makeAnimal(sp,{scale=1,acc=''}={}){
   return g;
 }
 function animAnimal(a,t,moving){const l=a.userData.legs||[];l.forEach((x,i)=>x.rotation.x=moving?Math.sin(t*12+(i%2)*Math.PI)*.6:0);const h=a.userData.head;if(h)h.rotation.y=moving?0:Math.sin(t*.8)*.3;a.userData.inner.position.y=moving?Math.abs(Math.sin(t*12))*.04:0}
+/* tải sẵn bộ đồ họa 3D lúc máy rảnh → bấm vào Biệt thự là vào ngay, không phải chờ */
+addEventListener('load',()=>setTimeout(()=>(window.requestIdleCallback||(f=>setTimeout(f,1)))(()=>loadThree().catch(()=>{})),1200));
