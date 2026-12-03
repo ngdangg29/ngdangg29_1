@@ -23,7 +23,7 @@ function gcEls(){let b=document.getElementById('gcBtn');if(!b){b=document.create
     p.querySelectorAll('[data-gs]').forEach(x=>x.onclick=()=>{p.classList.remove('stk');gcSend({kind:'sticker',s:+x.dataset.gs})});
     ['pointerdown','touchstart','click'].forEach(t=>p.addEventListener(t,e=>e.stopPropagation()))}
   return {b,p}}
-function gcToggle(v){const {p}=gcEls();GC.open=v==null?!GC.open:v;p.hidden=!GC.open;if(GC.open){GC.n=-1;gcRender(true)}}
+function gcToggle(v){const {p}=gcEls();GC.open=v==null?!GC.open:v;p.hidden=!GC.open;if(GC.open){GC.n=-1;gcRender(true);const n=document.getElementById('gcN');if(n)n.hidden=true}}
 function gcRender(force){const {p}=gcEls(),L=(S.notes||[]).filter(n=>!n.del&&(n.text||n.kind)),n=L.length;if(!force&&n===GC.n)return;GC.n=n;
   p.querySelector('#gcWho').textContent=nm(partner());const box=p.querySelector('#gcList');
   box.innerHTML=L.slice(-12).map(m=>`<div class="gc-m ${m.from===S.me?'me':''}"><span>${gcLabel(m)}</span></div>`).join('')||'<p class="mu sm">Chưa có tin nhắn nào.</p>';box.scrollTop=box.scrollHeight;
@@ -37,3 +37,24 @@ setInterval(()=>{if(!S.state||!S.me||!S.B)return;const act=gcActive(),{b,p}=gcEl
 (function(){if(typeof drawBoard==='function'){const _d=drawBoard;drawBoard=function(){GC.on=true;return _d.apply(this,arguments)}}
   if(typeof GAMES31!=='undefined')GAMES31.forEach(g=>{const _o=g.open;g.open=function(){const r=_o.apply(this,arguments);setTimeout(()=>{if(document.getElementById('scrim'))GC.on=true},120);return r}});
   if(typeof openBoardMenu==='function'){const _b=openBoardMenu;openBoardMenu=function(){const r=_b.apply(this,arguments);GC.on=true;return r}}})();
+/* ---------- 3.7.1: bong bóng chat nổi + tuỳ chọn tắt/mở, thu hồi tin ---------- */
+function gcBubOn(){return ls.get('gcBub',true)}
+function gcBubble(m){if(!gcBubOn()||GC.open)return;let box=document.getElementById('gcBubs');if(!box){box=document.createElement('div');box.id='gcBubs';box.className='gc-bubs';document.body.appendChild(box)}
+  const E=S.state.emoji||{},d=document.createElement('div');d.className='gc-bub';
+  d.innerHTML=`<span class="av">${E[m.from]||'💗'}</span><button class="tx" aria-label="Mở chat">${m.kind==='sticker'?`<img src="${stickerUrl({s:+m.s})}" alt="Nhãn dán">`:gcLabel(m)}</button><button class="x" aria-label="Xoá bong bóng">✕</button>`;
+  d.querySelector('.tx').onclick=()=>{gcClearBubs();gcToggle(true)};d.querySelector('.x').onclick=e=>{e.stopPropagation();d.classList.add('out');setTimeout(()=>d.remove(),250)};
+  ['pointerdown','touchstart','click'].forEach(t=>d.addEventListener(t,e=>e.stopPropagation()));
+  box.appendChild(d);while(box.children.length>3)box.firstChild.remove();setTimeout(()=>{if(d.isConnected){d.classList.add('out');setTimeout(()=>d.remove(),250)}},7000)}
+function gcClearBubs(){const b=document.getElementById('gcBubs');if(b)b.innerHTML=''}
+/* theo dõi tin mới của người ấy → bong bóng (khi đang chơi, khung chat đang đóng) */
+GC.bubT=0;setInterval(()=>{if(!S.state||!S.me||!S.notes)return;const L=S.notes;if(!GC.bubT){GC.bubT=L.length?L[L.length-1].t||Date.now():Date.now();return}
+  const fresh=L.filter(m=>m.from!==S.me&&!m.del&&(m.t||0)>GC.bubT&&(m.text||m.kind));if(!fresh.length)return;GC.bubT=Math.max(...fresh.map(m=>m.t));
+  if(gcActive()&&!GC.open)fresh.slice(-3).forEach(gcBubble)},800);
+/* tiêu đề khung chat: công tắc bong bóng · chạm tin của mình để thu hồi */
+(function(){const _r=gcRender;gcRender=function(force){const was=GC.n;_r(force);const {p}=gcEls();
+  if(!p.querySelector('#gcBubT')){const t=document.createElement('button');t.id='gcBubT';t.className='btn ghost sm';t.onclick=()=>{ls.set('gcBub',!gcBubOn());if(!gcBubOn())gcClearBubs();t.textContent=gcBubOn()?'🫧 Bong bóng: Bật':'🫧 Bong bóng: Tắt';toast(gcBubOn()?'Đã bật bong bóng chat khi chơi':'Đã tắt bong bóng chat — tin mới chỉ hiện số trên nút 💬')};
+    p.querySelector('#gcX').before(t)}
+  p.querySelector('#gcBubT').textContent=gcBubOn()?'🫧 Bong bóng: Bật':'🫧 Bong bóng: Tắt';
+  if(GC.n===was&&!force)return;const L=(S.notes||[]).filter(n=>!n.del&&(n.text||n.kind)).slice(-12),els=p.querySelectorAll('#gcList .gc-m');
+  els.forEach((el,i)=>{const m=L[i];if(!m||m.from!==S.me)return;el.title='Chạm để thu hồi';el.onclick=()=>{if(el.querySelector('.gc-del'))return;const b=document.createElement('button');b.className='gc-del';b.textContent='🗑️ Thu hồi';
+    b.onclick=async e=>{e.stopPropagation();try{await S.B.doc('notes/'+m.id).set({from:m.from,t:m.t,del:true});m.del=true;toast('Đã thu hồi tin');GC.n=-1;gcRender(true)}catch(err){toast('Chưa thu hồi được')}};el.appendChild(b);setTimeout(()=>b.remove(),4000)}})}})();
