@@ -471,3 +471,33 @@ body.visit .tabs,body.visit #btnChat,body.visit #btnRoadmap{display:none}
 .cookg small{font-size:11px}.cookg .ok{background:#d8f3dc;border-color:#3cc9b7}.cookg .bad{background:#ffe3e3;border-color:#e63946}
 .ckbody{display:flex;flex-direction:column;gap:12px}.ckbar{position:relative;height:26px;border-radius:13px;background:#ffe3e3;overflow:hidden}.ckbar .gz{position:absolute;left:38%;width:24%;top:0;bottom:0;background:#80ed99}
 .ckbar i{position:absolute;top:-2px;bottom:-2px;width:6px;margin-left:-3px;background:#2b1a30;border-radius:3px}
+/* ===== 3.1 đợt C: trò chơi, bàn cờ ===== */
+.g31{display:flex;flex-direction:column;gap:10px;margin:8px 0 14px}
+.g31row{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-top:6px}
+.g31row .si small{font-size:10.5px;line-height:1.2}
+.mg-hud{position:absolute;top:58px;left:50%;transform:translateX(-50%);background:rgba(30,15,35,.78);color:#fff;padding:6px 14px;border-radius:999px;font-size:14px;z-index:6;pointer-events:none;white-space:nowrap}
+.hs-cover{position:absolute;inset:0;background:rgba(20,8,25,.92);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:48px;z-index:7}
+.hs-cover b{font-size:64px}.hs-cover span{font-size:15px}
+.stk{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin-bottom:10px}
+.stk>div{padding:10px;border-radius:4px;color:#3a2a10;box-shadow:0 2px 6px rgba(0,0,0,.15);transform:rotate(-1.5deg)}
+.stk>div:nth-child(2n){transform:rotate(1.5deg)}.stk p{margin:0 0 6px;white-space:pre-wrap;word-break:break-word}
+.stk small{display:flex;justify-content:space-between;align-items:center;font-size:11px}.stk button{background:none;border:0;padding:0 2px;cursor:pointer}
+.bgwrap{display:flex;flex-direction:column;gap:10px;align-items:center}
+.bgb{display:grid;grid-template-columns:repeat(var(--w),1fr);grid-template-rows:repeat(var(--h),1fr);width:min(100%,420px);aspect-ratio:var(--w)/var(--h);border:3px solid #6b4423;border-radius:6px;overflow:hidden;background:#f3e3c8}
+.bgb button{border:0;padding:0;margin:0;background:transparent;display:flex;align-items:center;justify-content:center;position:relative;cursor:pointer;min-width:0;min-height:0}
+.bgb.chess button.dk{background:#b98552}
+.bgb.xq{background:#f0d49a}.bgb.xq button{border:1px solid rgba(107,68,35,.35)}.bgb.xq button.riv{border-bottom:3px double #6b4423}.bgb.xq button.pal{background:rgba(185,133,82,.18)}
+.bgb.caro{background:#fff8ee}.bgb.caro button{border:1px solid #e5d3bd}.bgb.caro button.last{background:#ffe8a8}
+.bgb button.sel{box-shadow:inset 0 0 0 3px #ff4f8b}
+.bgb button.tg::after{content:'';position:absolute;width:30%;height:30%;border-radius:50%;background:rgba(255,79,139,.55)}
+.pc{font-style:normal;font-size:min(8.5vw,38px);line-height:1;pointer-events:none}
+.bgb.xq .pc{font-size:min(5vw,22px);width:86%;height:86%;border-radius:50%;background:#fff3dc;border:2px solid currentColor;display:flex;align-items:center;justify-content:center}
+.bgb.caro .pc{font-size:min(4vw,18px);font-weight:700}
+.pc.w{color:#fff;text-shadow:0 0 2px #000,0 0 2px #000}.pc.b{color:#1d1d1d}.pc.r{color:#c0272d}.bgb.xq .pc.b{color:#1d1d1d}
+.pc.x{color:#d6336c}.pc.o{color:#1c7ed6}
+.oaq{display:flex;align-items:stretch;gap:4px;width:100%;max-width:440px}
+.oqrows{flex:1;display:flex;flex-direction:column;gap:4px}.oqrows>div{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.oq{border:2px solid #b98552;background:#f3e3c8;border-radius:10px;padding:6px 2px;display:flex;flex-direction:column;align-items:center;min-height:62px;cursor:pointer}
+.oq b{font-size:18px}.oq span{font-size:9px;letter-spacing:-1px;color:#6b4423;word-break:break-all;line-height:1}
+.oq.quan{width:56px;border-radius:50% 50% 50% 50%/30% 30% 30% 30%;background:#e8cfa5;justify-content:center;cursor:default}
+.oq.mine{border-color:#ff4f8b}.oq.sel{background:#ffd6e5}
