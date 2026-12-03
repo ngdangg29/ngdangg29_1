@@ -101,7 +101,7 @@ const PET_SP={cat:'cat',dog:'dog',bunny:'bunny',ham:'ham',fox:'fox',panda:'panda
 function petStage(lvl){return lvl>=10?3:lvl>=5?2:1}
 function stepPets3D(dt){
   if(!W.ready)return;W.pets=W.pets||new Map();const pets=(S.state.pets||[]).filter(p=>!(p.trip&&p.trip.until>Date.now()));const ids=new Set();
-  pets.forEach((p,i)=>{ids.add(p.id);const key=p.k+(p.acc||'')+petStage(p.lvl||1);let o=W.pets.get(p.id);
+  pets.forEach((p,i)=>{ids.add(p.id);const key=p.k+(p.acc||'')+petStage(p.lvl||1)+(p.name||'');let o=W.pets.get(p.id);
     if(!o||o.userData.key!==key){if(o)W.entG.remove(o);o=makeAnimal(PET_SP[p.k]||'cat',{scale:[.8,1,1.25,1.5][petStage(p.lvl||1)],acc:p.acc||''});o.userData.key=key;const tag=textSprite(`${p.name}${petStage(p.lvl||1)===3?' 👑':''}`,{h:.16});tag.position.y=1.05;o.add(tag);W.entG.add(o);W.pets.set(p.id,o);o.position.set(LV.me.x+1,0,LV.me.z+1)}
     const own=(p.by===partner()&&LV.ptPrev)?LV.pt:LV.me,idx=pets.filter(q=>(q.by===partner()&&LV.ptPrev?'pt':'me')===(own===LV.pt?'pt':'me')).indexOf(p);
     const behind=1.2+idx*.9,tx=own.x-Math.sin(own.ry)*behind+(idx%2?.6:-.6),tz=own.z-Math.cos(own.ry)*behind;
