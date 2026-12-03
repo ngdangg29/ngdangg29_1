@@ -458,3 +458,16 @@ body.visit .tabs,body.visit #btnChat,body.visit #btnRoadmap{display:none}
 .ph-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:6px}.ph-pick button{padding:0;border:0;border-radius:10px;overflow:hidden;aspect-ratio:1}.ph-pick img{width:100%;height:100%;object-fit:cover}
 .drums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.drums button{aspect-ratio:1;border-radius:50%;border:4px solid #2b1a30;background:radial-gradient(circle,#fff 55%,#ffd6e0);font-weight:700;color:#2b1a30}.drums button.on{transform:scale(.94);background:#ffc2d1}
 .glist{display:flex;flex-direction:column;gap:8px;max-height:40vh;overflow:auto}
+
+/* ===== 3.1 đợt B ===== */
+.needs-hud{position:absolute;left:10px;top:92px;z-index:4;display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.88);border:0;border-radius:14px;padding:5px 8px;box-shadow:0 2px 8px rgba(0,0,0,.12);font-size:12px}
+.needs-hud b{font-size:16px}.needs-hud span{display:flex;flex-direction:column;align-items:center;gap:1px}.needs-hud i{font-style:normal;font-size:12px;line-height:1}
+.needs-hud u{display:block;width:22px;height:4px;border-radius:3px;background:linear-gradient(90deg,var(--c) var(--v),#e9ecef var(--v))}
+.nrow{display:grid;grid-template-columns:110px 1fr 28px;align-items:center;gap:8px;font-size:13px;margin-top:6px}
+.skg{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:6px}.skg small{font-size:10px;line-height:1.2}
+.pbbox{position:relative;height:260px;border-radius:16px;background:linear-gradient(#e0f7ff,#bde0fe);overflow:hidden}.pbpet{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:90px}
+.pbbox .bub{position:absolute;font-size:34px;background:none;border:0;padding:0;animation:bubF 1.6s ease-in-out infinite alternate}@keyframes bubF{to{transform:translateY(-8px) scale(1.08)}}
+.cookg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.cookg button{font-size:30px;padding:10px 4px;border-radius:14px;border:2px solid var(--ln,#eee);background:#fff;display:flex;flex-direction:column;align-items:center}
+.cookg small{font-size:11px}.cookg .ok{background:#d8f3dc;border-color:#3cc9b7}.cookg .bad{background:#ffe3e3;border-color:#e63946}
+.ckbody{display:flex;flex-direction:column;gap:12px}.ckbar{position:relative;height:26px;border-radius:13px;background:#ffe3e3;overflow:hidden}.ckbar .gz{position:absolute;left:38%;width:24%;top:0;bottom:0;background:#80ed99}
+.ckbar i{position:absolute;top:-2px;bottom:-2px;width:6px;margin-left:-3px;background:#2b1a30;border-radius:3px}
