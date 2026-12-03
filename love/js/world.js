@@ -108,7 +108,7 @@ function buildZones(){
   ZONES.slice(1).forEach(z=>{signpost(z.x+(z.k==='town'?6:0),z.z-(z.k==='town'?12:0)+(z.k==='farm'?0:0),`${z.e} ${z.n}`)});
   // thị trấn
   const T=36;const f=BUILD.fountain('#e9e6f0');f.position.set(0,0,T);W.scene.add(f);W.circles.push({x:0,z:T,r:1.4,fl:0});
-  building(-10,T-6,5,4,3,'#ffd6a5','#e76f51','Chợ','🧺');building(10,T-6,5,4,3.4,'#cdb4db','#6d597a','Rạp phim','🎬');building(-10,T+7,5,4,3,'#bde0fe','#457b9d','Quán cà phê','☕');building(10,T+7,4,4,3,'#ffc8dd','#c9184a','Vòng quay','🎡');
+  buildTown(T);
   const arch=BUILD.arch('#f4c95d');arch.position.set(0,0,T+12);W.scene.add(arch);const at=textSprite('🏁 Đường đua',{h:.35});at.position.set(0,3,T+12);W.scene.add(at);
   const board=new THREE.Group();board.position.set(5,0,T-1);mesh(rbox(1.8,1.2,.1,.05),'#b98552',0,1.4,0,board);mesh(cyl(.06,.06,1.4,6),'#7a5236',-.7,.7,0,board);mesh(cyl(.06,.06,1.4,6),'#7a5236',.7,.7,0,board);const bt=textSprite('📋 Nhiệm vụ',{h:.3});bt.position.set(0,2.3,0);board.add(bt);W.scene.add(board);
   W.inter.push({id:'market',x:-10,z:T-3.6,fl:0,r:2.2,label:()=>'Vào chợ',icon:'🧺',act:()=>openMarket()},{id:'cinema',x:10,z:T-3.6,fl:0,r:2.2,label:()=>'Rạp phim hẹn hò',icon:'🎬',act:()=>openDateRoom('cinema')},
