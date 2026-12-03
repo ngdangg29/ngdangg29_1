@@ -124,7 +124,7 @@ function armHud(){const w=W.wrap;if(!w)return;let b=w.querySelector('#atkBtn');c
 addEventListener('keydown',e=>{if(e.code==='KeyX'&&S.tab==='house'&&!e.target.closest('input,textarea'))attack()});
 /* đồng bộ: người ấy thấy mình cầm vũ khí và vung tay; đòn của người ấy cũng gây sát thương lên quái trên máy mình */
 (function(){const _ld=liveData;liveData=function(){const d=_ld();try{d.wp=armsOf(S.me).eq;if(d.wp==='stick'&&!mobNear(14))d.wp='';if(CB.ak)d.ak=CB.ak}catch(e){}return d}})();
-(function(){const _ar=applyRemote3D;applyRemote3D=function(d,f){_ar(d,f);if(!d||d.w!==partner()||!LV.pt)return;LV.pt.wp=d.wp||'';
+(function(){const _ar=applyRemote3D;applyRemote3D=function(d,f){_ar(d,f);if(!d||d.w!==partner()||!LV.pt||LV.ptPrev!==d)return;LV.pt.wp=d.wp||'';
   if(d.ak&&d.ak.n!==CB.ptAk){const first=!CB.ptAk;CB.ptAk=d.ak.n;if(!first){CB.ptSwing=.26;if(typeof mobsNear==='function')mobsNear(d.ak.x,d.ak.z,d.ak.a?2.6:1.4).forEach(m=>mobDamage(m,d.ak.d*.8,{remote:1}))}}}})();
 /* lò rèn trong thị trấn */
 (function(){const _b=buildZones;buildZones=function(){_b();const x=-9.5,z=T3-13.5,g=new THREE.Group();g.position.set(x,0,z);W.scene.add(g);

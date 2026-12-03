@@ -18,7 +18,7 @@ function viewGames(m){
     <button class="gcard" data-g="quiz"><b>💬</b><h3>Câu hỏi yêu thương</h3><span class="mu sm">Bốc thẻ câu hỏi để hai bạn hiểu nhau hơn. +5 🪙/ngày</span></button>
     <button class="gcard" data-g="wheel"><b>🎡</b><h3>Vòng quay hẹn hò</h3><span class="mu sm">Không biết đi đâu? Quay để chọn buổi hẹn.</span></button>
     <button class="gcard" data-g="ludo"><b>🐎</b><h3>Cờ cá ngựa đôi${S.ludo&&!S.ludo.win&&S.ludo.turn===S.me?' <span class="pill">Đến lượt bạn</span>':''}</h3><span class="mu sm">Gieo xúc xắc, đá quân, về đích trước. Thắng +40 🪙</span></button>
-    <button class="gcard" data-g="draw"><b>🎨</b><h3>Vẽ & đoán hình${S.draw&&!S.draw.win&&S.draw.drawer!==S.me?' <span class="pill">Đoán ngay</span>':''}</h3><span class="mu sm">Một người vẽ, người kia đoán theo thời gian thực. +30 🪙</span></button>
+    <button class="gcard" data-g="draw"><b>🎨</b><h3>Vẽ & đoán hình${typeof drPill==='function'?drPill():''}</h3><span class="mu sm">Một người vẽ, người kia đoán theo thời gian thực. +30 🪙</span></button>
     <button class="gcard" data-g="trivia"><b>🧩</b><h3>Đố vui theo chủ đề</h3><span class="mu sm">Việt Nam, ẩm thực, phim nhạc, tình yêu… so điểm với nhau.</span></button>
     <button class="gcard" data-g="race"><b>🏁</b><h3>Đua vượt vòng 3D</h3><span class="mu sm">Chạy, nhảy qua các vòng trong thị trấn, so thời gian.</span></button>
     <button class="gcard" data-g="chal"><b>🎯</b><h3>Thử thách cặp đôi</h3><span class="mu sm">Mỗi ngày một thử thách, cả hai làm +80 🪙</span></button>
