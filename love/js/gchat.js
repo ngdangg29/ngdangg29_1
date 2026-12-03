@@ -58,3 +58,17 @@ GC.bubT=0;setInterval(()=>{if(!S.state||!S.me||!S.notes)return;const L=S.notes;i
   if(GC.n===was&&!force)return;const L=(S.notes||[]).filter(n=>!n.del&&(n.text||n.kind)).slice(-12),els=p.querySelectorAll('#gcList .gc-m');
   els.forEach((el,i)=>{const m=L[i];if(!m||m.from!==S.me)return;el.title='Chạm để thu hồi';el.onclick=()=>{if(el.querySelector('.gc-del'))return;const b=document.createElement('button');b.className='gc-del';b.textContent='🗑️ Thu hồi';
     b.onclick=async e=>{e.stopPropagation();try{await S.B.doc('notes/'+m.id).set({from:m.from,t:m.t,del:true});m.del=true;toast('Đã thu hồi tin');GC.n=-1;gcRender(true)}catch(err){toast('Chưa thu hồi được')}};el.appendChild(b);setTimeout(()=>b.remove(),4000)}})}})();
+/* ---------- 3.8: kéo nút 💬 (và bong bóng) tới chỗ tuỳ thích, tự bám mép ---------- */
+function gcPlace(){const b=document.getElementById('gcBtn');if(!b)return;const p=ls.get('gcPos',null),W0=innerWidth,H0=innerHeight;
+  if(p){const x=clamp(p.x*W0,6,W0-56),y=clamp(p.y*H0,60,H0-120);b.style.left=x+'px';b.style.top=y+'px';b.style.right='auto';b.style.bottom='auto'}
+  const r=b.getBoundingClientRect(),bx=document.getElementById('gcBubs');if(bx){const left=r.left+r.width/2<W0/2;bx.style.bottom='auto';bx.style.top=Math.max(8,r.top-6)+'px';
+    if(left){bx.style.left=(r.right+8)+'px';bx.style.right='auto';bx.style.alignItems='flex-start';bx.classList.add('l')}else{bx.style.right=(W0-r.left+8)+'px';bx.style.left='auto';bx.style.alignItems='flex-end';bx.classList.remove('l')}}}
+(function(){const {b}=gcEls();let st=null,moved=false;b.style.touchAction='none';
+  b.addEventListener('pointerdown',e=>{st={x:e.clientX,y:e.clientY,r:b.getBoundingClientRect()};moved=false;try{b.setPointerCapture(e.pointerId)}catch(x){}});
+  b.addEventListener('pointermove',e=>{if(!st)return;const dx=e.clientX-st.x,dy=e.clientY-st.y;if(!moved&&Math.hypot(dx,dy)<8)return;moved=true;b.classList.add('drag');
+    ls.set('gcPos',{x:(st.r.left+dx)/innerWidth,y:(st.r.top+dy)/innerHeight});gcPlace()});
+  const up=()=>{if(!st)return;st=null;b.classList.remove('drag');if(moved){const r=b.getBoundingClientRect(),left=r.left+r.width/2<innerWidth/2;ls.set('gcPos',{x:(left?8:innerWidth-58)/innerWidth,y:r.top/innerHeight});b.classList.add('snap');gcPlace();setTimeout(()=>b.classList.remove('snap'),260);GC.dragT=Date.now()}};
+  b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);
+  b.onclick=()=>{if(Date.now()-(GC.dragT||0)<350)return;gcToggle()};
+  addEventListener('resize',gcPlace);gcPlace()})();
+(function(){const _b=gcBubble;gcBubble=function(m){_b(m);gcPlace()}})();

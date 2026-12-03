@@ -609,3 +609,26 @@ input,select,textarea{font-size:16px!important}
 @keyframes gcIn{from{opacity:0;transform:translateX(30px) scale(.9)}to{opacity:1;transform:none}}
 .gc-m{position:relative;flex-wrap:wrap}.gc-del{border:0;background:#e0446c;color:#fff;border-radius:10px;font-size:12px;padding:3px 8px;margin:2px 0 0 6px}
 .gc-hd{gap:6px}.gc-hd b{flex:1}
+/* 3.8 lái xe kiểu game đua */
+.w3d.driving .hud-br,.w3d.driving:not(.joyctl) .joy-zone{display:none!important}
+.drv{position:absolute;left:0;right:0;bottom:0;height:200px;z-index:5;pointer-events:none;display:flex;justify-content:space-between;align-items:flex-end;padding:0 12px calc(14px + env(safe-area-inset-bottom))}
+.drv>*{pointer-events:auto}.drv button{font:inherit;-webkit-user-select:none;user-select:none;touch-action:none;-webkit-touch-callout:none}
+.drv-l{display:flex;align-items:flex-end}
+.drv-wheel{width:138px;height:138px;border-radius:50%;touch-action:none;display:grid;place-items:center}
+.drv-wheel .rim{width:128px;height:128px;border-radius:50%;border:12px solid rgba(43,26,48,.82);background:radial-gradient(circle,rgba(255,255,255,.25) 0 26%,transparent 27%);box-shadow:0 6px 18px rgba(0,0,0,.3),inset 0 0 0 2px rgba(255,255,255,.25);position:relative;display:grid;place-items:center;transition:transform .05s linear}
+.drv-wheel .rim i{position:absolute;top:-12px;left:50%;width:12px;height:12px;margin-left:-6px;background:#ff5f86;border-radius:3px}
+.drv-wheel .rim b{font-size:30px;opacity:.85}
+.drv-btns{display:none;gap:10px}.drv-btns button{width:76px;height:76px;border-radius:22px;border:0;background:rgba(43,26,48,.72);color:#fff;font-size:30px;box-shadow:0 6px 14px rgba(0,0,0,.25)}
+.drv[data-ctl=btn] .drv-wheel{display:none}.drv[data-ctl=btn] .drv-btns{display:flex}.drv[data-ctl=joy] .drv-l{display:none}
+.drv-r{display:flex;align-items:flex-end;gap:8px}
+.drv-r button{border:0;color:#fff;font-weight:900;border-radius:16px;box-shadow:0 6px 14px rgba(0,0,0,.28);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.drv-r small{font-size:9px;font-weight:600;opacity:.85}
+.drv-hb{width:54px;height:54px;background:rgba(43,26,48,.75);font-size:20px}
+.drv-br{width:70px;height:96px;background:linear-gradient(#7a6d80,#4a3f50);font-size:14px}
+.drv-gas{width:74px;height:136px;background:linear-gradient(#3cc98a,#1f9d6a);font-size:18px;border-radius:18px 18px 26px 26px!important}
+.drv-r button.on,.drv-btns button.on{transform:scale(.93) translateY(3px);filter:brightness(1.15)}
+.drv-br.on{background:linear-gradient(#ff6b6b,#c9184a)}
+.w3d.driving .car-hud{top:auto;bottom:calc(env(safe-area-inset-bottom) + 166px)}
+.car-hud .spd{display:flex;align-items:baseline;gap:3px}.car-hud .spd small{font-size:11px;opacity:.8}.car-hud .spd em{font-style:normal;font-weight:900;background:#fff;color:#2b1a30;border-radius:6px;padding:0 5px;margin-left:4px;font-size:12px}
+.gc-btn.drag{transform:scale(1.12);box-shadow:0 10px 26px rgba(224,68,108,.6)}.gc-btn.snap{transition:left .25s,top .25s}
+.gc-bubs.l .gc-bub{border-radius:18px 18px 18px 4px}
