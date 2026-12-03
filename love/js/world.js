@@ -209,7 +209,7 @@ function stepPlayer(dt){
   const swim=gy<-.3&&W.onGround;me.anim=!W.onGround?'jump':swim?'swim':moving?(Math.hypot(vx,vz)>4?'run':'walk'):(me.act||me.emoAnim&&W.t<me.emoUntil&&me.emoAnim||'idle');
   if(moving&&W.t-(W.stepT||0)>(me.anim==='run'?.22:.34)){W.stepT=W.t;if(!swim)sfx('step');else if(Math.random()<.3)sfx('splash')}
   o.position.set(me.x,me.y,me.z);o.rotation.y=me.ry;animChar(o,me.anim,W.t);if(seated&&me.swing&&me.act==='sit')o.position.z+=Math.sin(W.t*2)*.12;if(!seated)me.swing=false;
-  W.px=me.x;W.pz=me.z;livePublish3D(moving);p2pPos();
+  W.px=me.x;W.pz=me.z;livePublish3D(false);p2pPos();
 }
 function jump(){if(!W.onGround||!LV.me)return;if(LV.me.act){standUp();return}W.onGround=false;W.vy=7.5;sfx('jump');haptic(10);LV.me.act=''}
 /* ---------- camera ---------- */

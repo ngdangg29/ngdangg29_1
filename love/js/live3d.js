@@ -9,7 +9,7 @@ function liveInit(){
   if(LV.started||!S.me||!S.state)return;LV.started=true;LV.me=mk3(S.me);LV.pt=mk3(partner());
   let got=false;
   S.B.doc('live/'+S.me).listen(s=>{if(got)return;got=true;if(s.exists&&s.data.v3){const d=s.data;Object.assign(LV.me,{x:d.x,z:d.z,fl:d.fl||0,ry:d.ry||0});LV.me.seen={say:d.sayId,emo:d.emoId,ix:d.ix&&d.ix.id}}livePublish3D(true)});
-  S.B.doc('live/'+partner()).listen(s=>{if(!s.exists)return;if((!LV.roomApi||!LV.ptOnline)&&P2P.state!=='open')applyRemote3D(s.data,!s.fromCache)});
+  S.B.doc('live/'+partner()).listen(s=>{if(!s.exists)return;LV.fsLast=s.data;if(!LV.roomApi||!LV.ptOnline)applyRemote3D(s.data,!s.fromCache)});
   p2pInit();
   setInterval(()=>{if(!document.hidden)livePublish3D(true,true);liveStatus3D();togetherTick()},30000);
   document.addEventListener('visibilitychange',()=>{livePublish3D(true)});
@@ -19,16 +19,19 @@ function liveInit(){
 }
 function liveData(){const m=LV.me;return {v3:1,w:S.me,x:+m.x.toFixed(2),z:+m.z.toFixed(2),fl:m.fl,ry:+m.ry.toFixed(2),vx:+(m.vx||0).toFixed(2),vz:+(m.vz||0).toFixed(2),act:m.act||'',on:document.hidden?0:1,hb:Date.now(),say:m.say||'',sayId:m.sayId||'',emo:m.emo||'',emoId:m.emoId||'',ix:m.ix||null,emoA:m.emoA||'',typ:m.typ||0,sy:m.seatY!=null&&m.act?+m.seatY.toFixed(2):null,so:m.sitOn||'',sp:m.spot||0,sw:m.swing?1:0}}
 function livePublish3D(force,quiet){
-  if(!LV.me||!S.B)return;const now=Date.now();
-  if(LV.roomApi&&(force||now-LV.pubT>66)){LV.pubT=now;LV.roomApi.presence({av:liveData()}).catch(()=>{})}
-  if(force&&!quiet)p2pPos(true);/* tương tác (ngồi, ôm, nói, biểu cảm) đi thẳng qua P2P, không đợi */
-  /* không có P2P: ghi Firebase ~4 lần/giây khi đang đi để máy kia thấy gần như tức thì */
-  const gap=LV.roomApi?4000:P2P.state==='open'?6000:250;
-  if(force||now-LV.saveT>gap){const wasMoving=LV.lastMoving;if(!force&&!LV.me.moving&&!wasMoving)return;LV.lastMoving=LV.me.moving;LV.saveT=now;
-    clearTimeout(LV.saveTm);LV.saveTm=setTimeout(()=>S.B.doc('live/'+S.me).set(liveData()).catch(()=>{}),quiet?0:16)}
+  if(!LV.me||!S.B)return;const now=Date.now(),mv=!!LV.me.moving,edge=mv!==!!LV.mvPrev;LV.mvPrev=mv;
+  if(LV.roomApi&&(force||edge||now-LV.pubT>(mv?66:500))){LV.pubT=now;LV.roomApi.presence({av:liveData()}).catch(()=>{})}
+  /* bắt đầu/dừng đi và mọi tương tác: gửi ngay qua P2P */
+  if((force||edge)&&!quiet)p2pPos(true);
+  /* Firebase: luôn ghi khi đang đi (4 lần/giây; 1 lần/giây làm dự phòng khi đã có P2P) và ghi ngay vị trí lúc dừng */
+  const gap=LV.roomApi?4000:P2P.state==='open'?1000:250;
+  if(force||edge||(mv&&now-LV.saveT>gap)){LV.saveT=now;clearTimeout(LV.saveTm);LV.saveTm=setTimeout(()=>S.B.doc('live/'+S.me).set(liveData()).catch(()=>{}),quiet?0:16)}
 }
 function applyRemote3D(d,fresh){
-  if(!d||d.w!==partner())return;const c=LV.pt,first=!LV.ptPrev;
+  if(!d||d.w!==partner())return;
+  /* nhận từ cả P2P lẫn Firebase: chỉ dùng bản mới nhất (theo giờ gửi), bỏ bản cũ đến muộn */
+  if(d.hb&&LV.ptHb&&d.hb<LV.ptHb)return;if(d.hb)LV.ptHb=d.hb;
+  const c=LV.pt,first=!LV.ptPrev;
   if(!d.v3){d={...d,x:-1.5,z:9,fl:0,ry:0}}
   c.rx=d.x;c.rz=d.z;c.vx=d.vx||0;c.vz=d.vz||0;c.recvT=performance.now();c.fl=d.fl||0;c.act=d.act||'';c.sy=d.sy;c.sitOn=d.so||null;c.spot=d.sp||0;c.swing=!!d.sw;c.on=d.on;c.hb=d.hb;c.ryT=d.ry;
   if(first||Math.hypot(c.x-d.x,c.z-d.z)>12||(c.act&&c.sy!=null)){c.x=d.x;c.z=d.z;c.y=groundY(d.x,d.z,c.fl)}
