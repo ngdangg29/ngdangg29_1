@@ -63,30 +63,25 @@ Ngày chốt: 02/12/2026. Triển khai: **làm hết rồi xuất bản một l�
 - **Kho báu**: món đồ huyền thoại (không bán ở cửa hàng) + 500🪙 + 5💎 + lời nhắn bí mật người kia cất trong rương.
 - **Độ trễ thấp**: kết nối trực tiếp P2P (WebRTC) giữa hai máy cho vị trí nhân vật và nước đi câu đố; tự quay về Firebase khi mạng chặn P2P.
 
-## Bộ 100 phương án lần 2 – Nhà ở, tương tác, trò chơi (ĐANG DUYỆT)
+## Bộ 100 phương án lần 2 – Nhà ở, tương tác, trò chơi (ĐÃ DUYỆT XONG 03/12/2026)
 
-Trạng thái: đã duyệt **lượt 1/7**, tạm dừng theo yêu cầu, hỏi tiếp lượt 2 khi người dùng quay lại. Duyệt xong toàn bộ 7 lượt thì mới làm và xuất bản một lần.
+Triển khai: **làm hết rồi xuất bản một lần** (bản 3.1.0). Tiến độ làm ghi ở mục "Tiến độ triển khai" bên dưới.
 
-### Đã chọn – Lượt 1/7: Không gian nhà ở
-| Câu | Chủ đề | Đã chọn |
-|---|---|---|
-| 1 | Mở rộng kiến trúc | Tầng 3 + sân thượng · Gác mái bí mật · Garage & xe đạp đôi · Nhà kính trong vườn |
-| 2 | Phòng chức năng mới | Phòng chiếu phim · Phòng tập gym · Phòng game arcade · Phòng thú cưng |
-| 3 | Phòng dấu ấn hai người | Thư viện kỷ niệm · Phòng âm nhạc · Phòng tắm onsen · Phòng em bé (tương lai) |
-| 4 | Tuỳ biến kiến trúc | Tự kéo tường, chia phòng · Giấy dán tường từng phòng · Rèm & cửa sổ lớn (không chọn: Đổi kiểu nhà) |
-
-### Còn phải hỏi (lượt 2–7)
-| Lượt | Câu | Chủ đề | 4 phương án |
+| Lượt | Câu | Chủ đề | Đã chọn |
 |---|---|---|---|
+| 1 | 1 | Mở rộng kiến trúc | Tầng 3 + sân thượng · Gác mái bí mật · Garage & xe đạp đôi · Nhà kính trong vườn |
+| 1 | 2 | Phòng chức năng mới | Phòng chiếu phim · Phòng tập gym · Phòng game arcade · Phòng thú cưng |
+| 1 | 3 | Phòng dấu ấn hai người | Thư viện kỷ niệm · Phòng âm nhạc · Phòng tắm onsen · Phòng em bé (tương lai) |
+| 1 | 4 | Tuỳ biến kiến trúc | Tự kéo tường, chia phòng · Giấy dán tường từng phòng · Rèm & cửa sổ lớn |
 | 2 | 5 | Trang trí | Ảnh thật treo tường · Đèn LED/dây đèn · Cây lớn dần theo thời gian · Thảm/giấy dán tường tự thiết kế |
 | 2 | 6 | Nội thất thông minh | Rèm tự động · Robot hút bụi · Loa thông minh · Đèn cảm biến chuyển động |
 | 2 | 7 | Đặt đồ nâng cao | Xếp đồ chồng lên bàn · Đồ treo tường mọi chỗ · Xoay tự do 15° · Hoàn tác (undo) |
 | 2 | 8 | Không khí | Tuyết/lá rơi theo mùa · Âm thanh nền từng phòng · Nắng qua cửa sổ · Mưa, sấm trên kính |
 | 3 | 9 | Sinh hoạt | Nấu ăn từng bước · Lau bụi nhận xu · Giặt phơi đồ · Tắm cho thú cưng |
 | 3 | 10 | Tương tác đôi | Nắm tay đi dạo · Cõng/bế · Ôm ngủ · Khiêu vũ chậm |
-| 3 | 11 | Chỉ số nhân vật | Nhu cầu kiểu Sims · Tâm trạng đổi hoạt ảnh · Kỹ năng lên cấp · Không dùng chỉ số |
+| 3 | 11 | Chỉ số nhân vật | Nhu cầu kiểu Sims · Tâm trạng đổi hoạt ảnh · Kỹ năng lên cấp · **Công tắc tắt toàn bộ chỉ số** (người dùng chọn cả "Không dùng chỉ số" → hiểu là tuỳ chọn tắt) |
 | 3 | 12 | Vật thể sống động | Ngăn kéo/cửa mở có hoạt ảnh · Nước chảy · Lửa lò sưởi · TV chiếu ảnh album |
-| 4 | 13 | Khách/NPC | Hàng xóm tặng quà · Người giao hàng · Mời bạn bè online · Nhận nuôi mèo hoang |
+| 4 | 13 | Khách/NPC | Hàng xóm tặng quà · Người giao hàng · Nhận nuôi mèo hoang *(không chọn: mời bạn bè online)* |
 | 4 | 14 | Kỷ niệm trong nhà | Tủ trưng bày kỷ vật · Lịch treo tường · Tường giấy nhớ · Hộp thời gian chôn trong vườn |
 | 4 | 15 | Trò chơi trong nhà | Trốn tìm 3D · Tìm đồ ẩn hằng ngày · Đuổi bắt trong vườn · Đua xe đạp đôi |
 | 4 | 16 | Trí tuệ | Cờ tướng · Cờ vua · Ô ăn quan · Cờ caro biến thể |
@@ -97,6 +92,14 @@ Trạng thái: đã duyệt **lượt 1/7**, tạm dừng theo yêu cầu, hỏi
 | 6 | 21 | Cơ chế | Mùa giải hằng tháng · Thành tựu từng game · Chương cốt truyện · Sự kiện ngày lễ |
 | 6 | 22 | Phần thưởng | Nội thất độc quyền · Danh hiệu trên đầu · Thẻ sưu tầm (không tiền thật) · Ảnh chiến thắng tự động |
 | 6 | 23 | Chế độ chơi | Thời gian thực cùng lúc · Hợp sức đấu máy · Thách đấu không đồng thời · Chế độ xem |
-| 6 | 24 | Điều khiển/hiển thị | Góc nhìn thứ nhất trong nhà · Bản đồ nhỏ · Chế độ chụp ảnh có bộ lọc/khung · Tay cầm/bàn phím |
+| 6 | 24 | Điều khiển/hiển thị | Góc nhìn thứ nhất trong nhà · Bản đồ nhỏ · Chụp ảnh có bộ lọc/khung · Tay cầm/bàn phím |
 | 7 | 25 | Hiệu năng/âm thanh | Âm thanh 3D theo vị trí · Nhạc theo khu vực · Ánh sáng đêm đẹp hơn · Tải nhanh hơn |
-| 7 | – | Triển khai | Làm hết rồi xuất bản 1 lần / chia đợt |
+
+## Tiến độ triển khai bản 3.1.0
+- [ ] Đợt A – Nhà ở & trang trí (câu 1–8)
+- [ ] Đợt B – Sinh hoạt, tương tác, chỉ số, vật thể (câu 9–12)
+- [ ] Đợt C – NPC, kỷ niệm, trò 3D trong nhà, cờ (câu 13–16)
+- [ ] Đợt D – Game nhanh, hành động, sáng tạo, tình yêu (câu 17–20)
+- [ ] Đợt E – Cơ chế, phần thưởng, chế độ chơi, điều khiển (câu 21–24)
+- [ ] Đợt F – Âm thanh, ánh sáng, tốc độ tải (câu 25)
+- [ ] Kiểm thử tổng, xuất bản Artifact + GitHub
