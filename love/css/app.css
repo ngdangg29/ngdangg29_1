@@ -537,3 +537,6 @@ body.visit .tabs,body.visit #btnChat,body.visit #btnRoadmap{display:none}
 .ttls{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .invbar{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:9999;background:#fff;border:2px solid #ff4f8b;border-radius:16px;padding:8px 10px;display:flex;align-items:center;gap:8px;box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:94vw;font-size:14px}
 .chipsx{flex-wrap:wrap;gap:4px}.chipsx .btn{flex:0 0 auto;padding:6px 10px;font-size:13px}
+/* ===== 3.1 đợt F ===== */
+.zm-tag{position:absolute;left:50%;bottom:120px;transform:translateX(-50%);background:rgba(30,15,35,.7);color:#fff;border-radius:999px;padding:4px 12px;font-size:12.5px;opacity:0;pointer-events:none;z-index:5}
+.zm-tag.on{animation:zmA 3.2s ease}@keyframes zmA{0%{opacity:0;transform:translate(-50%,8px)}12%,75%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
