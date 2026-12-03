@@ -37,7 +37,7 @@ function planter(x,z,w,d,cols){const g=new THREE.Group();g.position.set(x,0,z);m
 function tree(x,z,s=1){const g=new THREE.Group();g.position.set(x,0,z);mesh(cyl(.15*s,.22*s,1.6*s,7),'#7a5236',0,.8*s,0,g);[[0,2.1,0,1.1],[.5,1.8,.2,.75],[-.45,1.9,-.2,.8],[0,2.7,0,.75]].forEach(([a,b,c,r])=>mesh(sph(r*s,10,7),'#4caf50',a*s,b*s,c*s,g));W.scene.add(g);W.circles.push({x,z,r:.4*s,fl:0})}
 function table(g,x,z,c){mesh(cyl(.45,.45,.06,16),c||'#fff6ec',x,.75,z,g);mesh(cyl(.05,.05,.72,8),'#3d3540',x,.38,z,g);mesh(cyl(.25,.25,.04,12),'#3d3540',x,.02,z,g);[-1,1].forEach(s=>{const ch=new THREE.Group();ch.position.set(x+s*.75,0,z);g.add(ch);mesh(rbox(.42,.06,.42,.02),'#b98552',0,.45,0,ch);mesh(rbox(.42,.45,.06,.02),'#b98552',s*.0,.7,0,ch).position.x=s*.19;ch.children[1].rotation.y=Math.PI/2;[-.17,.17].forEach(a=>[-.17,.17].forEach(b=>mesh(cyl(.025,.025,.45,5),'#3d3540',a,.22,b,ch)))})}
 /* gộp các khối tĩnh cùng vật liệu thành 1 lần vẽ → nhẹ máy */
-function mergeStatic(roots){const L=[],walk=o=>{if(o.userData.dyn)return;if(o.isMesh&&!o.isInstancedMesh&&o.geometry&&o.geometry.attributes.position&&!Array.isArray(o.material)&&o.visible)L.push(o);o.children.forEach(walk)};
+function mergeStatic(roots,parent){const L=[],walk=o=>{if(o.userData.dyn)return;if(o.isMesh&&!o.isInstancedMesh&&o.geometry&&o.geometry.attributes.position&&!Array.isArray(o.material)&&o.visible)L.push(o);o.children.forEach(walk)};
   roots.forEach(r=>{r.updateMatrixWorld(true);walk(r)});const G=new Map();L.forEach(o=>{const k=o.material.uuid+(o.castShadow?'s':'');if(!G.has(k))G.set(k,[]);G.get(k).push(o)});let n=0;
   G.forEach(arr=>{if(arr.length<2)return;let nv=0,ni=0;arr.forEach(o=>{const g=o.geometry;nv+=g.attributes.position.count;ni+=g.index?g.index.count:g.attributes.position.count});
     const P=new Float32Array(nv*3),N=new Float32Array(nv*3),U=new Float32Array(nv*2),I=new Uint32Array(ni),v=new THREE.Vector3(),nm=new THREE.Matrix3();let ov=0,oi=0;
@@ -45,7 +45,7 @@ function mergeStatic(roots){const L=[],walk=o=>{if(o.userData.dyn)return;if(o.is
       for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld);P.set([v.x,v.y,v.z],(ov+i)*3);if(q){v.fromBufferAttribute(q,i).applyMatrix3(nm).normalize();N.set([v.x,v.y,v.z],(ov+i)*3)}if(u)U.set([u.getX(i),u.getY(i)],(ov+i)*2)}
       if(g.index)for(let i=0;i<g.index.count;i++)I[oi+i]=g.index.getX(i)+ov;else for(let i=0;i<p.count;i++)I[oi+i]=i+ov;ov+=p.count;oi+=g.index?g.index.count:p.count;o.parent.remove(o)});
     const bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.BufferAttribute(P,3));bg.setAttribute('normal',new THREE.BufferAttribute(N,3));bg.setAttribute('uv',new THREE.BufferAttribute(U,2));bg.setIndex(new THREE.BufferAttribute(I,1));bg.computeBoundingSphere();
-    const m=new THREE.Mesh(bg,arr[0].material);m.castShadow=arr[0].castShadow;m.receiveShadow=true;m.matrixAutoUpdate=false;W.scene.add(m);n+=arr.length});W.townMerged=n}
+    const m=new THREE.Mesh(bg,arr[0].material);m.castShadow=arr[0].castShadow;m.receiveShadow=true;m.matrixAutoUpdate=false;(parent||W.scene).add(m);n+=arr.length});if(!parent)W.townMerged=n}
 function buildTown(T){const n0=W.scene.children.length;
   /* nền quảng trường + đường */
   plane(52,36,new THREE.MeshToonMaterial({map:stoneTex([13,9]),gradientMap:gradMap()}),0,.012,T+2);
