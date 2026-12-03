@@ -4,7 +4,7 @@ import re,os,json
 src=open('app.html',encoding='utf-8').read()
 ver=re.search(r"APP_VERSION='([^']+)'",open('js/sys.js',encoding='utf-8').read()).group(1)
 head=('<!doctype html><html lang="vi"><head><meta charset="utf-8">'
- '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
+ '<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">'
  '<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">'
  '<meta name="apple-mobile-web-app-title" content="Đôi Ta"><meta name="theme-color" content="#e0446c">'
  '<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>'

@@ -553,3 +553,7 @@ html.onehand .hb.big,.hb.big{grid-column:1/3;width:auto!important;min-width:0;he
 html.onehand .hb.big{height:62px;border-radius:31px}
 .needs-hud{transition:top .2s}.mmap{transition:top .2s;width:84px;height:84px}.mmap.big{width:160px;height:160px}
 .hud-tr .hb{width:42px;height:42px;font-size:19px}html.onehand .hud-tr .hb{width:48px;height:48px}.hud-tr{grid-template-columns:repeat(1,auto)!important}
+/* chống thu phóng nhầm trên iPhone: chạm đúp, chụm 2 ngón, tự phóng khi gõ chữ */
+html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+input,select,textarea{font-size:16px!important}
+.w3d,.w3d *{touch-action:none}

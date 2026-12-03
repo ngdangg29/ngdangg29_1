@@ -29,7 +29,7 @@ function layoutHud(){const w=W.wrap;if(!w)return;const top=w.querySelector('.hud
 /* ---------- gắn vào vòng lặp ---------- */
 let ui32T=0;W.ticks=W.ticks||[];W.ticks.push(dt=>{if(!W.ready)return;syncEdges();ui32T+=dt;if(ui32T>.3){ui32T=0;edgeWalls();layoutHud()}});
 /* menu ⋯ : căn camera, bật/tắt tường thấp, độ sáng */
-(function(){const _h=hud;hud=function(k,e){if(k==='cam'&&e&&e.detail===2){camReset();return}_h(k,e);if(k!=='more')return;const g=document.querySelector('.sheet .ixg');if(!g)return;
+(function(){const _h=hud;hud=function(k,e){if(k==='cam'){const n=Date.now();if(n-(W.camTap||0)<450){W.camTap=0;camReset();return}W.camTap=n}_h(k,e);if(k!=='more')return;const g=document.querySelector('.sheet .ixg');if(!g)return;
   [['🎯','Căn lại camera',camReset],['🧱',cutOn()?'Hiện tường cao trong nhà':'Hạ thấp tường trong nhà',()=>{ls.set('cutWalls',!cutOn());toast(cutOn()?'Đã hạ thấp tường — nhìn trọn phòng':'Đã hiện tường cao')}],
    ['☀️','Độ sáng màn hình 3D',()=>openSheet('☀️ Độ sáng 3D',`<input type="range" id="expo" min="0.8" max="1.5" step="0.02" value="${ls.get('expo',1.12)}"><span class="mu sm">Kéo để chỉnh độ sáng/tương phản cảnh 3D.</span>`,()=>{$('#expo').oninput=ev=>{ls.set('expo',+ev.target.value);if(W.renderer)W.renderer.toneMappingExposure=+ev.target.value}})]]
   .forEach(([em,n,fn])=>{const bt=document.createElement('button');bt.className='btn ghost';bt.innerHTML=`<b style="font-size:26px">${em}</b>${n}`;bt.onclick=()=>{closeSheet();setTimeout(fn,60)};g.prepend(bt)})}})();
@@ -38,3 +38,9 @@ let ui32T=0;W.ticks=W.ticks||[];W.ticks.push(dt=>{if(!W.ready)return;syncEdges()
 /* ánh sáng có hướng rõ hơn → đồ vật có khối, bớt “bạc màu” */
 (function(){const _d=dayLight;dayLight=function(){_d();if(!W.sun||vaultLight())return;W.sun.intensity*=1.4;W.hemi.intensity*=.72;if(!W.hemiSet){W.hemiSet=1;W.hemi.color.set('#e6f1ff');W.hemi.groundColor.set('#8c7a62')}}})();
 (function(){const _s=stepBeams;stepBeams=function(){_s();(W.beams||[]).forEach(b=>{if(b.visible){b.userData.mats[0].opacity*=.45;b.userData.mats[1].opacity*=.45}})}})();
+/* chặn trang bị phóng to/thu nhỏ (iPhone): cử chỉ chụm, chạm đúp; ép viewport tỉ lệ 1 */
+(function(){try{let m=document.querySelector('meta[name=viewport]');if(!m){m=document.createElement('meta');m.name='viewport';document.head.appendChild(m)}m.content='width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover'}catch(e){}
+  ['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+  document.addEventListener('touchmove',e=>{if(e.touches.length>1||(e.scale&&e.scale!==1))e.preventDefault()},{passive:false});
+  let lastT=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lastT<320&&!e.target.closest('input,textarea,select,[contenteditable]')){e.preventDefault();const b=e.target.closest('button,[data-h]');if(b)b.click()}lastT=n},{passive:false});
+  document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false})})();
