@@ -501,3 +501,25 @@ body.visit .tabs,body.visit #btnChat,body.visit #btnRoadmap{display:none}
 .oq b{font-size:18px}.oq span{font-size:9px;letter-spacing:-1px;color:#6b4423;word-break:break-all;line-height:1}
 .oq.quan{width:56px;border-radius:50% 50% 50% 50%/30% 30% 30% 30%;background:#e8cfa5;justify-content:center;cursor:default}
 .oq.mine{border-color:#ff4f8b}.oq.sel{background:#ffd6e5}
+/* ===== 3.1 đợt D ===== */
+.mg-btn{position:absolute;right:16px;bottom:250px;width:78px;height:78px;border-radius:50%;border:0;background:linear-gradient(#4fc3f7,#0288d1);color:#fff;font-size:30px;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(2,136,209,.45);z-index:6}
+.mg-btn small{font-size:12px;font-weight:700}
+.wcch{display:flex;flex-wrap:wrap;gap:6px}.wc{background:var(--card2);border-radius:999px;padding:4px 10px;font-size:14px}.wc.me{background:#ffd6e5}.wctail{color:#d6336c}
+.mlwrap{display:flex;flex-direction:column;gap:8px}.mlad{display:flex;flex-wrap:wrap;gap:3px;font-size:10.5px}.mlad span{padding:2px 6px;border-radius:8px;background:var(--card2)}.mlad .safe{border:1px solid #f4a259}.mlad .on{background:#ff4f8b;color:#fff}
+.mlq{background:linear-gradient(135deg,#2b1a5a,#4a2a7a);color:#fff;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:4px}.mlq b{font-size:17px}
+.mlo{display:grid;grid-template-columns:1fr 1fr;gap:6px}.mlo .btn{text-align:left;justify-content:flex-start}.mlo .ok{background:#43a047!important;color:#fff!important}.mlo .bad{background:#e53935!important;color:#fff!important}
+.bcd{display:flex;justify-content:center;gap:10px;font-size:46px}.bcd span{background:#fff;border-radius:14px;padding:4px 10px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.bcg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.bcc{border:2px solid #c0272d;background:#fff8e1;border-radius:14px;padding:8px;display:flex;flex-direction:column;align-items:center;position:relative;cursor:pointer}.bcc b{font-size:34px}.bcc.on{background:#ffe0b2}.bcc i{position:absolute;top:4px;right:6px;font-style:normal;font-size:11px;background:#c0272d;color:#fff;border-radius:8px;padding:0 5px}
+.tetw{display:flex;gap:10px;justify-content:center}#tet{height:min(56vh,400px);border-radius:8px;image-rendering:pixelated}.tets{display:flex;flex-direction:column;align-items:center;gap:2px}.tets b{font-size:22px}.tetb .btn{flex:1;font-size:20px}
+.runcv{width:100%;max-width:360px;align-self:center;border-radius:14px;touch-action:none}
+.cdw,.scv{width:100%;max-width:340px;align-self:center;border-radius:14px;border:2px solid var(--ln);touch-action:none;background:#fff}
+.cdc button{width:30px;height:30px;border-radius:50%;border:2px solid var(--ln);padding:0;flex:0 0 auto}.cdc button.on{outline:3px solid #ff4f8b}
+.ckt{flex-wrap:wrap}.ckt .btn{flex:0 0 auto;padding:6px 8px;font-size:20px}.ckt .on,.scp .on,.emog .on{outline:2px solid #ff4f8b}
+.scp{flex-wrap:wrap;gap:4px}.scp .btn{flex:0 0 auto;padding:4px 6px;display:flex;flex-direction:column;align-items:center;font-size:18px}.scp small{font-size:9.5px}
+.beat{display:flex;flex-direction:column;gap:3px;overflow-x:auto}.btr{display:flex;gap:2px;align-items:center}.btr span{width:26px;font-size:18px;flex:0 0 auto}
+.btr button{flex:1;min-width:15px;height:26px;border:0;border-radius:4px;background:var(--card2);padding:0}.btr button.q{background:#ecd9e1}.btr button.on{background:#ff4f8b}.btr button.cur{outline:2px solid #4fc3f7}
+.emoh{font-size:38px;text-align:center;letter-spacing:6px}.emog{display:grid;grid-template-columns:1fr 1fr;gap:6px}.emop{display:flex;flex-wrap:wrap;gap:4px}.emop button{font-size:22px;border:0;background:var(--card2);border-radius:8px;padding:4px}
+.wwt{display:flex;justify-content:space-between;align-items:center}.wwt b{font-size:28px;color:#d6336c}.wwq{font-size:18px;text-align:center}.wwo{display:grid;grid-template-columns:1fr 1fr;gap:10px}.wwo .btn{padding:22px 8px;font-size:17px}
+.wwr{display:grid;grid-template-columns:1fr 1fr;gap:4px;font-size:12px;margin-top:6px}
+.ltp{background:#fffaf0;border:1px solid #f0dfc0;border-radius:12px;padding:12px;font-family:Georgia,serif;color:#4a3520}.ltp p{margin:6px 0}.ltp p.me{color:#a0315a}
+.sty{background:linear-gradient(135deg,#fff0f5,#f3e5ff);border-radius:14px;padding:14px;font-size:16px;line-height:1.6}.sty p{margin:0}
