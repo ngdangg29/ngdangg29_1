@@ -968,3 +968,19 @@ body.noui46 header.top,body.noui46 nav.tabs{display:none!important}
 .tg49L .chip button{background:none;border:0;font:inherit;color:inherit;padding:5px 8px;cursor:pointer}
 .tg49L .chip button[data-td]{padding:5px 6px;opacity:.6}
 .tg49ai textarea{width:100%;resize:vertical}
+/* ===== 4.10 Chiến đấu & xe cộ ===== */
+.sk410{position:absolute;right:228px;bottom:30px;width:58px;height:58px;border-radius:50%;border:3px solid #fff;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;background:linear-gradient(135deg,#7b5cff,#4cc9f0);box-shadow:0 4px 14px rgba(0,0,0,.3);overflow:hidden;padding:0;cursor:pointer;touch-action:none}
+.sk410 b{font-size:22px;line-height:1;position:relative;z-index:1}.sk410 span{font-size:10px;font-weight:800;position:relative;z-index:1}
+.sk410 i{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.45);pointer-events:none}.sk410.cd{filter:saturate(.5)}.sk410[hidden]{display:none}.sk410:active{transform:scale(.92)}
+html.onehand .sk410{right:254px}
+.war410h{background:rgba(70,20,40,.86)}
+.hb410{display:inline-block;width:64px;height:8px;border-radius:5px;background:rgba(255,255,255,.22);overflow:hidden;vertical-align:middle}.hb410>i{display:block;height:100%;background:linear-gradient(90deg,#ff4d6d,#ffb703);transition:width .2s}.hb410.pt>i{background:linear-gradient(90deg,#4cc9f0,#7b5cff)}
+.ch410{display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 0}.ch410 .bx{font-size:64px;animation:ch410 .5s ease-in-out 3}.ch410 .rs{font-size:16px;font-weight:800;text-align:center}
+@keyframes ch410{0%,100%{transform:rotate(0)}25%{transform:rotate(-12deg) scale(1.08)}75%{transform:rotate(12deg) scale(1.08)}}
+.hub410{display:flex;flex-direction:column;gap:10px}.hub410 .ixg .btn.on{outline:2px solid var(--rose,#e0446c)}
+.rk410{width:100%;border-collapse:collapse;font-size:13px}.rk410 td,.rk410 th{padding:5px 6px;border-bottom:1px solid rgba(0,0,0,.08);text-align:left}.rk410 td:last-child,.rk410 th:last-child{text-align:right;font-variant-numeric:tabular-nums}.rk410 .w{color:#2a9d8f;font-weight:800}
+.rd410h{background:rgba(20,40,70,.86)}
+#dr410{bottom:auto;top:calc(352px + env(safe-area-inset-top));background:linear-gradient(90deg,#7b5cff,#e0446c);font-size:16px;padding:6px 14px;pointer-events:none}#dr410 .x{background:#fff;color:#2b1a30;border-radius:8px;padding:0 6px;font-weight:900}
+#rc410{bottom:auto;top:calc(300px + env(safe-area-inset-top));font-variant-numeric:tabular-nums}#rc410 .x{color:#ff8fa8;font-weight:800}#rc410 .big{font-size:42px;padding:0 18px}
+#heli410 button.on{background:#ffb703;color:#2b1a30}
+#dj410{left:12px;transform:none;bottom:calc(244px + env(safe-area-inset-bottom));padding:4px;gap:4px;background:rgba(43,26,48,.78)}#dj410 button{min-height:36px;font-size:13px;padding:0 10px}
