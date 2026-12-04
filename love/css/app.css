@@ -929,3 +929,31 @@ body.noui46 header.top,body.noui46 nav.tabs{display:none!important}
 .pom48 b{font-size:18px;font-variant-numeric:tabular-nums}.pom48 button{min-width:36px;min-height:36px;border:0;border-radius:10px;background:rgba(255,255,255,.18);color:#fff;cursor:pointer}
 .cfg48{display:flex;flex-direction:column;gap:8px}
 @media (prefers-reduced-motion:reduce){.uw48,.sub48 .t{animation:none}}
+
+/* 4.9: nút 📍 Đến không bị cắt khi tên khu dài */
+.hud-pt.one{display:flex;flex-wrap:nowrap;align-items:center;gap:4px;white-space:nowrap;overflow:visible;max-width:100%}
+.hud-pt .pti{min-width:0;flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hud-pt #goPt3{flex:0 0 auto;margin-left:2px}
+/* 4.9: chơi cùng nhau */
+.cg49h{bottom:calc(254px + env(safe-area-inset-bottom));background:rgba(120,30,80,.86)}
+.cg49h .nx{overflow:hidden;text-overflow:ellipsis;max-width:62vw}
+.cg49h button{background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:99px;width:28px;height:28px;font-size:13px;cursor:pointer}
+.cg49h .cd{font-size:22px;color:#ffd166}
+.cg49h .ar{display:inline-block;transition:transform .15s;font-size:18px}
+.cg49i{position:fixed;left:50%;top:calc(64px + env(safe-area-inset-top));transform:translateX(-50%);z-index:60;display:flex;gap:10px;align-items:center;background:#fff;color:#2b1a30;border-radius:18px;padding:10px 12px;box-shadow:0 10px 32px rgba(120,30,80,.35);width:min(440px,calc(100% - 20px));animation:cg49in .35s ease-out}
+.cg49i .e{font-size:32px}.cg49i .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;font-size:14px}.cg49i small{color:#7a6a80;font-size:11.5px;line-height:1.3}
+.cg49i .r{display:flex;flex-direction:column;gap:5px}.cg49i .btn{padding:6px 12px;font-size:13px;min-height:0}
+@keyframes cg49in{from{transform:translate(-50%,-30px);opacity:0}}
+.nh49{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:55;width:min(360px,calc(100% - 16px));height:min(56vh,420px);display:flex;flex-direction:column;background:rgba(20,16,36,.72);border-radius:20px;padding:8px;backdrop-filter:blur(4px);user-select:none;-webkit-user-select:none;touch-action:none}
+.nh49 .ln{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;position:relative;overflow:hidden}
+.nh49 .c{position:relative;background:rgba(255,255,255,.06);border-radius:12px;overflow:hidden}
+.nh49 .tg{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);font-style:normal;font-size:28px;opacity:.35;filter:grayscale(1)}
+.nh49 .nt{position:absolute;left:50%;top:0;margin-left:-19px;font-style:normal;font-size:30px;line-height:38px;width:38px;text-align:center;will-change:transform}
+.nh49 .nt.hit{opacity:0;transition:opacity .2s;filter:drop-shadow(0 0 10px #ffd166)}
+.nh49 .bt{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}
+.nh49 .bt button{height:58px;border:0;border-radius:14px;font-size:26px;background:rgba(255,255,255,.16);cursor:pointer;touch-action:manipulation}
+.nh49 .bt button.on{background:#ff5f86;transform:scale(.95)}
+.nh49 .fb{position:absolute;left:0;right:0;top:34%;text-align:center;font-weight:800;font-size:22px;color:#fff;text-shadow:0 2px 8px #000;pointer-events:none;opacity:0}
+.nh49 .fb.pop{animation:nh49p .5s ease-out}.nh49 .fb.p{color:#ffd166}.nh49 .fb.g{color:#7ee8a8}.nh49 .fb.m{color:#ff9aa2}
+@keyframes nh49p{0%{opacity:1;transform:scale(1.3)}100%{opacity:0;transform:scale(1) translateY(-14px)}}
+.cg49h.top{bottom:auto;top:calc(176px + env(safe-area-inset-top));z-index:56}

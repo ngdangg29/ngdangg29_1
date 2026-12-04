@@ -73,7 +73,7 @@ function stepPartner3D(dt){
 }
 function liveStatus3D(){
   const el=$('#hudPt');if(!el||!S.state||!LV.pt)return;const on=ptOn(LV.ptPrev);const z=LV.ptPrev?ZONES.reduce((a,b)=>Math.hypot(b.x-LV.pt.x,b.z-LV.pt.z)<Math.hypot(a.x-LV.pt.x,a.z-LV.pt.z)?b:a):null;
-  el.innerHTML=`<span class="syncdot ${on?'on':''}"></span>${esc(S.state.emoji[partner()])} <b>${esc(charLabel(partner()))}</b> ${LV.ptPrev?(on?`· ${z.e} ${esc(z.n)} ${P2P.state==='open'?`<i class="lat" title="Kết nối trực tiếp">⚡${P2P.rtt?Math.round(P2P.rtt/2)+'ms':''}</i>`:'<i class="lat" title="Đồng bộ qua máy chủ">☁️</i>'}`:'· offline'):'· chưa vào nhà'}${LV.ptPrev?' <button class="btn sm" id="goPt3">Đến chỗ</button>':''}`;
+  el.innerHTML=`<span class="pti"><span class="syncdot ${on?'on':''}"></span>${esc(S.state.emoji[partner()])} <b>${esc(charLabel(partner()))}</b> ${LV.ptPrev?(on?`· ${z.e} ${esc(z.n)} ${P2P.state==='open'?`<i class="lat" title="Kết nối trực tiếp">⚡${P2P.rtt?Math.round(P2P.rtt/2)+'ms':''}</i>`:'<i class="lat" title="Đồng bộ qua máy chủ">☁️</i>'}`:'· offline'):'· chưa vào nhà'}</span>${LV.ptPrev?'<button class="btn sm" id="goPt3">Đến chỗ</button>':''}`;
   const g=$('#goPt3');if(g)g.onclick=e=>{e.stopPropagation();const me=LV.me;me.fl=LV.pt.fl;me.x=LV.pt.x+1;me.z=LV.pt.z+1;W.target=null;livePublish3D(true);sfx('open')};
 }
 function togetherTick(){if(!ptOn(LV.ptPrev)||document.hidden||!LV.me)return;const k='tg_'+todayKey(),n=ls.get(k,0)+1;ls.set(k,n);
