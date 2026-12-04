@@ -992,3 +992,6 @@ html.onehand .sk410{right:254px}
 .mm411 .mmb button{width:34px;height:34px;border:0;border-radius:11px;background:rgba(255,255,255,.92);box-shadow:0 2px 8px rgba(0,0,0,.18);font-size:15px;cursor:pointer;padding:0}
 .mm411 .mmb button.on{background:#e0446c;color:#fff}.mm411 .mmb button:disabled{opacity:.4}
 .bm411 canvas{border-radius:18px}.bm411-k{margin-top:-2px}
+/* ===== 4.12 Chỉnh sửa hộ ===== */
+.px412{position:fixed;left:50%;top:calc(6px + env(safe-area-inset-top));transform:translateX(-50%);z-index:9999;display:flex;align-items:center;gap:8px;max-width:calc(100% - 16px);background:linear-gradient(90deg,#7b2cbf,#e0446c);color:#fff;border-radius:999px;padding:5px 5px 5px 14px;font-size:13px;box-shadow:0 4px 16px rgba(0,0,0,.3);white-space:nowrap}
+.px412 span{overflow:hidden;text-overflow:ellipsis}.px412 button{border:0;border-radius:999px;background:#fff;color:#7b2cbf;font-weight:800;font-size:13px;padding:7px 12px;min-height:34px;cursor:pointer}
