@@ -1112,3 +1112,12 @@ body.cf-rot .toast{left:64px;top:50%;bottom:auto;transform:translate(-50%,-50%) 
 .f6-pl{margin-bottom:6px}
 .f6-pl a.chip{text-decoration:none;color:inherit}
 .f6-g{flex-wrap:wrap;overflow:visible}
+/* ===== 4.17: ẩn khung phát nhạc ===== */
+.mu-mini.hid{opacity:0!important;pointer-events:none!important;z-index:-1!important}
+.mu-pill{position:fixed;right:62px;top:calc(env(safe-area-inset-top,0px) + 64px);z-index:900;display:flex;align-items:center;gap:2px;background:rgba(27,16,32,.88);border-radius:99px;padding:3px;box-shadow:0 4px 14px rgba(0,0,0,.3);touch-action:none;user-select:none}
+.mu-pill button{border:0;background:none;color:#fff;font-size:17px;width:36px;height:36px;border-radius:99px;line-height:1;cursor:pointer}
+.mu-pill button:active{background:rgba(255,255,255,.15)}
+.mu-pill.on [data-mp=show]{animation:muSpin 2.4s ease-in-out infinite}
+@keyframes muSpin{0%,100%{transform:rotate(-12deg) scale(1)}50%{transform:rotate(12deg) scale(1.12)}}
+#btnMusic.mu-live{animation:muLive 1.6s ease-in-out infinite}
+@keyframes muLive{0%,100%{box-shadow:0 0 0 0 rgba(255,95,134,.0)}50%{box-shadow:0 0 0 4px rgba(255,95,134,.55)}}
