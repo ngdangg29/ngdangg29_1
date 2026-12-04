@@ -984,3 +984,11 @@ html.onehand .sk410{right:254px}
 #rc410{bottom:auto;top:calc(300px + env(safe-area-inset-top));font-variant-numeric:tabular-nums}#rc410 .x{color:#ff8fa8;font-weight:800}#rc410 .big{font-size:42px;padding:0 18px}
 #heli410 button.on{background:#ffb703;color:#2b1a30}
 #dj410{left:12px;transform:none;bottom:calc(244px + env(safe-area-inset-bottom));padding:4px;gap:4px;background:rgba(43,26,48,.78)}#dj410 button{min-height:36px;font-size:13px;padding:0 10px}
+/* ===== 4.11 Bản đồ mini ===== */
+.mmap.mm411{width:auto;height:auto;border-radius:0;box-shadow:none;cursor:default;display:flex;flex-direction:column;align-items:center;gap:5px;pointer-events:none}
+.mmap.mm411[hidden]{display:none}
+.mm411 canvas{display:block;border-radius:50%;box-shadow:0 4px 14px rgba(0,0,0,.28);cursor:pointer;pointer-events:auto;touch-action:manipulation;transition:width .18s,height .18s}
+.mm411 .mmb{display:none;gap:4px;pointer-events:auto}.mm411.big .mmb{display:flex}
+.mm411 .mmb button{width:34px;height:34px;border:0;border-radius:11px;background:rgba(255,255,255,.92);box-shadow:0 2px 8px rgba(0,0,0,.18);font-size:15px;cursor:pointer;padding:0}
+.mm411 .mmb button.on{background:#e0446c;color:#fff}.mm411 .mmb button:disabled{opacity:.4}
+.bm411 canvas{border-radius:18px}.bm411-k{margin-top:-2px}
