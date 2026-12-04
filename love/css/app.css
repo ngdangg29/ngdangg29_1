@@ -1072,3 +1072,35 @@ body.cf-rot .toast{left:64px;top:50%;bottom:auto;transform:translate(-50%,-50%) 
 .mw-hd{display:flex;align-items:center;gap:6px;padding:6px 8px;color:#fff;font-size:13px}.mw-hd button{border:0;background:rgba(255,255,255,.15);color:#fff;border-radius:8px;width:28px;height:26px}.mw-dg{cursor:grab;touch-action:none;padding:0 4px;opacity:.7}
 #btnMusic.on{animation:mu414 1.2s ease-in-out infinite}@keyframes mu414{50%{transform:scale(1.12)}}
 @media (max-width:400px){header.top{gap:6px}header.top .iconbtn{width:34px;height:34px;font-size:16px}header.top .coin{padding-left:6px;padding-right:6px}}
+/* ===== 4.15: thiết bị & âm thanh, video/nhạc trong game ===== */
+.av-meter{height:10px;border-radius:6px;background:rgba(0,0,0,.08);overflow:hidden;flex:1}
+.av-meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#5ccf8a,#f5c542,#ef5a6f);transition:width .08s}
+.av415 input[type=range]{flex:1}
+.av415 select{flex:1;min-width:0}
+.pip415{position:fixed;left:10px;top:min(330px,42vh);z-index:60;background:#120b16;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.45);overflow:hidden;color:#fff;width:min(300px,78vw)}
+.pip415.s{width:min(210px,60vw)}.pip415.l{width:min(460px,94vw)}
+.pip415 .pip-hd{display:flex;align-items:center;gap:6px;padding:5px 8px;font-size:12px;cursor:grab;touch-action:none;user-select:none}
+.pip415 .pip-hd b{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:600}
+.pip415 .pip-dg{opacity:.6}
+.pip415 .cin-v,.pip415 .vid{margin:0;border-radius:0}
+.pip415 .pip-bt{display:flex;justify-content:space-around;padding:3px 2px}
+.pip415 .pip-bt button{background:none;border:0;color:#fff;font-size:17px;padding:5px 7px;min-width:34px;min-height:34px;cursor:pointer}
+.pip415 .cin-empty{padding:14px}
+.cin5h{position:absolute;left:50%;top:52px;transform:translateX(-50%);z-index:6;background:rgba(18,11,22,.78);color:#fff;border:0;border-radius:99px;padding:6px 13px;font-size:12.5px;white-space:nowrap;max-width:86%;overflow:hidden;text-overflow:ellipsis;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer}
+.cin5m{position:absolute;left:50%;top:88px;transform:translateX(-50%);z-index:7;display:flex;flex-direction:column;gap:4px;background:#fff;border-radius:12px;padding:6px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.cin5m button{background:none;border:0;padding:9px 14px;font-size:14px;text-align:left;border-radius:8px;cursor:pointer}
+.cin5m button:hover{background:rgba(0,0,0,.06)}
+.dan5{position:absolute;left:100%;white-space:nowrap;color:#fff;font-weight:600;font-size:15px;text-shadow:0 1px 3px #000,0 0 2px #000;animation:dan5 7s linear forwards;pointer-events:none}
+.dan5.me{color:#ffd6e4}
+@keyframes dan5{to{transform:translateX(calc(-100vw - 100%))}}
+.c5-row{margin-top:6px}
+.c5-cm{gap:6px;margin-top:6px}.c5-cm input{flex:1}
+.lc415{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.lc415 button{border:0;border-radius:99px;padding:5px 10px;font-size:12.5px;background:rgba(0,0,0,.07);cursor:pointer}
+.v5.on{color:#e0245e}
+.st5{background:none;border:0;font-size:22px;color:#ccc;padding:0 1px;cursor:pointer}.st5.on{color:#f5b400}
+.sheet.cin-dark{background:#120b16;color:#eee}
+.sheet.cin-dark .mu,.sheet.cin-dark .lbl{color:#b9a9c2}
+.sheet.cin-dark .card,.sheet.cin-dark .chip,.sheet.cin-dark .pr-row,.sheet.cin-dark input{background:#241a2b;color:#eee;border-color:#3a2d44}
+.sheet.cin-dark .cin-v{box-shadow:0 0 34px rgba(255,120,190,.35)}
+.r5 .lbl,.m5 .lbl,.c5m .lbl{margin-top:8px}
