@@ -396,7 +396,7 @@ function fov46(dt){const me=LV.me,cam=W.camera;if(!cam||me.act==='car'||me.act==
   if(me.act==='dragon'&&typeof DG!=='undefined'&&c46('spd'))f+=Math.min(16,Math.hypot(DG.vx||0,DG.vz||0)*1.1);C46.fov=(C46.fov||55)+(f-(C46.fov||55))*Math.min(1,dt*3);if(Math.abs(cam.fov-C46.fov)>.05){cam.fov=C46.fov;cam.updateProjectionMatrix()}}
 (function(){const _s=stepCamera;stepCamera=function(dt){if(C46.fly&&W.camera){fly46(dt);return}if(W.camera&&LV.me&&!W.pano&&cin46(dt))return;_s(dt);const me=LV.me;if(!me||!W.camera)return;
   try{if(W.cam==='fp'&&!W.edit&&!W.watchPt&&!W.pano)fps46(dt);else{C46.fpP=null;C46.fpDir=null}
-    if(!W.pano&&!W.edit&&!W.watchPt&&W.cam!=='fp'&&me.act!=='car'&&me.act!=='ride')occ46(dt);else fadeClear46();fov46(dt)}catch(e){if(!C46.cerr){C46.cerr=1;console.warn('cam46',e)}}}})();
+    if(!W.pano&&!W.edit&&!W.watchPt&&W.cam!=='fp'&&me.act!=='car'&&me.act!=='ride'&&!/^(ride48|boat48|boat48P|bus48|bb48)$/.test(me.act||''))occ46(dt);else fadeClear46();fov46(dt)}catch(e){if(!C46.cerr){C46.cerr=1;console.warn('cam46',e)}}}})();
 /* nhớ mức zoom từng khu */
 function zKey46(){const me=LV.me;if(!me)return '';const now=performance.now();if(now-C46.zkT<500)return C46.zk;C46.zkT=now;let k='out';if(W.inHouse)k='h'+(me.fl||0);else if(typeof ZONES!=='undefined'){let b=null,bd=1e9;ZONES.forEach(z=>{const d=Math.hypot(z.x-me.x,z.z-me.z);if(d<bd){bd=d;b=z}});if(b&&bd<(b.r||12)+6)k=b.k}return C46.zk=k}
 function zSave46(){if(!c46('zoom')||!LV.me)return;const k=zKey46();C46.zoom[k]=+W.dist.toFixed(2);clearTimeout(C46.zT);C46.zT=setTimeout(()=>ls.set('zoom46',C46.zoom),600)}

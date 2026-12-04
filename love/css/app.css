@@ -914,3 +914,18 @@ body.noui46 header.top,body.noui46 nav.tabs{display:none!important}
 .pin47l{display:flex;gap:6px;flex-wrap:wrap}
 .cfg47 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cfg47 .field{margin:0}.cfg47 .field select,.cfg47 .field input[type=range]{width:100%}
 @media (max-width:380px){.cfg47 .grid2{grid-template-columns:1fr}}
+/* ===== 4.8 Thành phố ===== */
+.bar48{height:10px;border-radius:99px;background:#f1e4ea;overflow:hidden}.bar48 i{display:block;height:100%;background:linear-gradient(90deg,#ff8fab,#e0446c);border-radius:99px;transition:width .4s}
+.gz48{display:grid;grid-template-columns:1fr 1fr;gap:6px}.gz48>div{display:flex;justify-content:space-between;gap:6px;background:#fff6f9;border:1px solid #f6d5e0;border-radius:10px;padding:6px 10px;font-size:13.5px}
+.hw48{position:absolute;left:50%;bottom:calc(214px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:8px;background:rgba(20,24,38,.82);color:#fff;border-radius:16px;padding:6px 8px 6px 14px;font-size:13px;box-shadow:0 4px 16px rgba(0,0,0,.3);z-index:6;pointer-events:auto;max-width:calc(100% - 20px);white-space:nowrap}
+.hw48 .sp b{font-size:22px;font-variant-numeric:tabular-nums}.hw48 .nx{opacity:.9;overflow:hidden;text-overflow:ellipsis}
+.hw48 button{min-width:44px;min-height:40px;border:0;border-radius:12px;background:rgba(255,255,255,.16);color:#fff;font-size:15px;font-weight:700;cursor:pointer}.hw48 button:disabled{opacity:.35}
+.uw48{position:absolute;inset:0;pointer-events:none;z-index:2;background:radial-gradient(ellipse at 50% 20%,rgba(120,210,255,.16),rgba(8,60,110,.38));mix-blend-mode:multiply;animation:uw48 6s ease-in-out infinite alternate}
+@keyframes uw48{from{opacity:.85}to{opacity:1}}
+.sub48{position:fixed;inset:0;z-index:61;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#141826;color:#fff;opacity:0;transition:opacity .4s;pointer-events:none}.sub48.on{opacity:1}
+.sub48 .t{display:flex;gap:6px;animation:sub48 .9s linear infinite}.sub48 .t i{width:26px;height:8px;border-radius:4px;background:#ffd166;box-shadow:0 0 10px #ffd166}
+@keyframes sub48{from{transform:translateX(-40px)}to{transform:translateX(40px)}}
+.pom48{position:fixed;top:calc(64px + env(safe-area-inset-top));right:12px;z-index:30;display:flex;align-items:center;gap:8px;background:rgba(43,26,48,.86);color:#fff;border-radius:14px;padding:6px 6px 6px 12px;font-size:12.5px;box-shadow:0 3px 12px rgba(0,0,0,.25)}
+.pom48 b{font-size:18px;font-variant-numeric:tabular-nums}.pom48 button{min-width:36px;min-height:36px;border:0;border-radius:10px;background:rgba(255,255,255,.18);color:#fff;cursor:pointer}
+.cfg48{display:flex;flex-direction:column;gap:8px}
+@media (prefers-reduced-motion:reduce){.uw48,.sub48 .t{animation:none}}

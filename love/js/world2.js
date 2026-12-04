@@ -160,8 +160,8 @@ function shot3D(){if(!W.ready)return;W.renderer.render(W.scene,W.camera);let url
     $('#shDl').onclick=()=>saveFile(dataUrlToBlob(url),'nha-doi-ta-'+todayKey()+'.jpg')});
 }
 /* ---------- bản đồ dịch chuyển ---------- */
-function openMap(){openSheet('Bản đồ 🗺️',`<div class="mapgrid">${ZONES.map(z=>{const lk=(z.k==='pond'&&!hasLand('pond'))||(z.k==='beach'&&!hasLand('beach'))||(z.k==='forest'&&!hasLand('forest'));return `<button class="si" data-tp="${z.k}"><div class="e">${z.e}</div><div class="nm">${z.n}</div>${lk?'<span class="mu sm">🔒 chưa mua</span>':''}</button>`}).join('')}</div><p class="mu sm" style="margin:0">Chạm để dịch chuyển tới khu đó.</p>`,b=>{
-  b.querySelectorAll('[data-tp]').forEach(x=>x.onclick=()=>{const z=ZONES.find(q=>q.k===x.dataset.tp);const me=LV.me;me.fl=0;me.x=z.x+(z.k==='house'?-2.25:0);me.z=z.z+(z.k==='house'?8:z.k==='town'?-10:3);me.y=0;W.target=null;closeSheet();livePublish3D(true);sfx('open')})})}
+function openMap(){openSheet('Bản đồ 🗺️',`<div class="mapgrid">${ZONES.map(z=>{const lk=(z.k==='pond'&&!hasLand('pond'))||(z.k==='beach'&&!hasLand('beach'))||(z.k==='forest'&&!hasLand('forest'))||(typeof zoneLock48==='function'&&zoneLock48(z.k));return `<button class="si" data-tp="${z.k}"><div class="e">${z.e}</div><div class="nm">${z.n}</div>${lk?'<span class="mu sm">🔒 chưa mua</span>':''}</button>`}).join('')}</div><p class="mu sm" style="margin:0">Chạm để dịch chuyển tới khu đó.</p>`,b=>{
+  b.querySelectorAll('[data-tp]').forEach(x=>x.onclick=()=>{const z=ZONES.find(q=>q.k===x.dataset.tp);if(typeof zoneLock48==='function'&&zoneLock48(z.k)){closeSheet();setTimeout(()=>openBuild48(z.k==='island'?'isl':'west'),80);return}const me=LV.me;me.fl=0;me.x=z.x+(z.k==='house'?-2.25:0);me.z=z.z+(z.k==='house'?8:z.k==='town'?-10:3);me.y=0;W.target=null;closeSheet();livePublish3D(true);sfx('open')})})}
 function updLandSigns(){(W.landSigns||[]).forEach(s=>s.visible=!hasLand(s.userData.land))}
 /* ---------- hướng dẫn 3D lần đầu ---------- */
 function openTut3D(){const steps=[['🕹️','Di chuyển','Đặt ngón tay ở <b>nửa trái màn hình</b> rồi kéo để đi 360°. Kéo xa hết cỡ là chạy. Hoặc <b>chạm lên sàn</b> để đi tới đó.'],

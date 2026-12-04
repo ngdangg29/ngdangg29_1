@@ -262,7 +262,7 @@ function gasWash(){const me=LV.me;if(!me)return;if(me.act!=='car'){toast('🚗 L
   for(let i=0;i<4;i++)setTimeout(()=>{puff(me.x,.9,me.z,'🫧',6,.5);tone(900+i*60,.06,'sine',.03)},i*320);setTimeout(()=>{puff(me.x,1.3,me.z,'✨',6,.42);toast('⛽ Đầy bình · 🫧 Xe sạch bóng!');onceDay('carwash',()=>addCoins(10))},1400)}
 function cityGo(x,z,label){const f=document.createElement('div');f.className='cty-fade';document.body.appendChild(f);requestAnimationFrame(()=>f.classList.add('on'));tone(660,.1,'sine',.04);tone(990,.14,'sine',.04,.12);
   setTimeout(()=>{const me=LV.me;if(me){if(me.act&&me.act!=='car'&&typeof standUp==='function')standUp();me.fl=0;me.x=x;me.z=z;me.y=0;W.target=null;livePublish3D(true)}toast(`🚝 Đã đến ${label}`);f.classList.remove('on');setTimeout(()=>f.remove(),450)},450)}
-function openMetro(from){const lock=k=>(k==='pond'&&!hasLand('pond'))||(k==='beach'&&!hasLand('beach'))||(k==='forest'&&!hasLand('forest'));
+function openMetro(from){const lock=k=>(k==='pond'&&!hasLand('pond'))||(k==='beach'&&!hasLand('beach'))||(k==='forest'&&!hasLand('forest'))||(typeof zoneLock48==='function'&&zoneLock48(k));
   const D=[...STN.filter(s=>s[0]!==from).map(([k,n,x,z])=>({n,x:x+(x>0?1.6:-1.6),z})),...ZONES.filter(z=>!['city','vault'].includes(z.k)&&!lock(z.k)).map(z=>({n:`${z.e} ${z.n}`,x:z.x+(z.k==='house'?-2.25:0),z:z.z+(z.k==='house'?8:z.k==='town'?-10:3)}))];
   openSheet('🚝 Tàu điện & xe buýt nhanh',`<p class="mu sm" style="margin:0">Miễn phí · chọn điểm đến</p><div class="ixg">${D.map((d,i)=>`<button class="btn ghost" data-mt="${i}">${d.n}</button>`).join('')}</div>`,b=>b.querySelectorAll('[data-mt]').forEach(x=>x.onclick=()=>{const d=D[+x.dataset.mt];closeSheet();cityGo(d.x,d.z,d.n)}))}
 

@@ -306,6 +306,7 @@ function bigMap47(b){if(!b||b.querySelector('.bm47'))return;const me=LV.me,box=d
   const draw=()=>{const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.fillStyle='#a5d88f';x.fillRect(0,0,Wd,H);
     const rect=(r,f,s)=>{const [a,c]=P(r.x0,r.z0);x.fillStyle=f;x.fillRect(a,c,(r.x1-r.x0)*V.s,(r.z1-r.z0)*V.s);if(s){x.strokeStyle=s;x.lineWidth=1.5;x.strokeRect(a,c,(r.x1-r.x0)*V.s,(r.z1-r.z0)*V.s)}};
     {const [a,c]=P(-80,-80);x.strokeStyle='rgba(255,255,255,.18)';x.lineWidth=1;for(let g=-80;g<=140;g+=20){const [p1]=P(g,0),[,q1]=P(0,g);x.beginPath();x.moveTo(p1,0);x.lineTo(p1,H);x.stroke();x.beginPath();x.moveTo(0,q1);x.lineTo(Wd,q1);x.stroke()}}
+    if(typeof bmDraw48==='function')try{bmDraw48(x,P,V.s)}catch(e){}
     ZONES.forEach(z=>{const [a,c]=P(z.x,z.z);x.fillStyle=z.k==='beach'?'rgba(244,213,141,.75)':z.k==='pond'?'rgba(79,195,247,.55)':z.k==='forest'?'rgba(46,125,50,.35)':'rgba(255,255,255,.28)';x.beginPath();x.arc(a,c,z.r*V.s,0,7);x.fill()});
     if(typeof CITY!=='undefined')rect(CITY,'rgba(176,184,196,.85)','rgba(90,100,115,.6)');if(typeof VLT!=='undefined')rect({x0:-VLT.x,x1:VLT.x,z0:VZ(VLT.n)-VLT.room/2,z1:VLT.z0},'rgba(93,74,82,.75)','#3b2f36');
     rect(POOL,'#4fc3f7');rect(HOUSE,'#f3e3c8','#8d6e63');if(typeof ANNEX!=='undefined')rect(ANNEX,'#f3e3c8','#8d6e63');
