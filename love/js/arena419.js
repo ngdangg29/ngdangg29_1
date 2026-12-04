@@ -1,4 +1,4 @@
-/* ================= 4.19: 🕹️ Sảnh trò chơi online — 15 trò, hàng trăm biến thể, chơi trực tiếp máy-tới-máy =================
+/* ================= 4.19–4.21: 🕹️ Sảnh trò chơi online — mỗi trò một luật chơi riêng, chơi trực tiếp máy-tới-máy =================
    Truyền tin: kênh trực tiếp P2P (WebRTC, thường 10–80 ms) — mạng chặn thì tự chuyển qua máy chủ Firebase (chậm hơn).
    Máy người mời giữ “luật” (tính điểm, va chạm), máy kia gửi thao tác → không lệch kết quả giữa hai máy.
    Trò theo lượt chơi được cả khi chỉ có 1 máy (2 người chuyền tay). */
@@ -38,9 +38,9 @@ function arApply(a,who){const n=AR.g.act(AR.s,a,who);if(!n)return;const was=AR.s
 function arSync(fast){if(AR.local)return;const s=AR.g.mask?AR.g.mask(AR.s,partner()):AR.s;arTx({t:'s',id:AR.id,s:{...s,now:Date.now()}},fast)}
 function arDone(){const w=AR.s.win;setTimeout(()=>{if(!AR.on)return;if(w==='draw')toast('🤝 Hoà!');else{const mine=AR.local||w===S.me;toast(mine&&!AR.local?'🏆 Bạn thắng ván này! +15 xu':`🏆 ${arNm(w)} thắng ván này!`);if(mine&&!AR.local){try{addCoins(15);lbAdd('ar_'+AR.g.k,S.me)}catch(e){}}}try{sfx('fanfare')}catch(e){}},50)}
 function arNew(){if(!AR.on)return;if(!AR.host&&!AR.local){arTx({t:'new',id:AR.id});toast('🔄 Đã xin ván mới');return}const sc=(AR.s&&AR.s.sc)||{},pl=AR.s&&AR.s.pl||[S.me,partner()];AR.seed=(AR.seed*16807+7)%2147483647;
-  AR.s=AR.g.init(AR.p,seeded(AR.seed),pl[1],pl[0]);AR.s.sc=sc;AR.pop={};arSync();AR.dirty=true;arPaint()}
+  AR.s=AR.g.init(AR.p,seeded(AR.seed),pl[1],pl[0]);AR.s.sc=sc;if(AR.s.win&&AR.s.win!=='draw')sc[AR.s.win]=(sc[AR.s.win]||0)+1;AR.pop={};arSync();AR.dirty=true;arPaint()}
 function arStart(k,p,host,id,seed,local){const g=arDef(k);if(!g)return;arClose(false,true);Object.assign(AR,{on:true,g,p,host:host||local,id,seed,local:!!local,inp:null,pin:null,pop:{},off:0,dirty:true});
-  const a=local?'A':(host?S.me:partner()),b=local?'B':(host?partner():S.me);AR.s=g.init(p,seeded(seed),a,b);AR.s.sc={};arUI();if(!host&&!local)arTx({t:'hi',id});else arSync();
+  const a=local?'A':(host?S.me:partner()),b=local?'B':(host?partner():S.me);AR.s=g.init(p,seeded(seed),a,b);AR.s.sc={};if(AR.s.win&&AR.s.win!=='draw')AR.s.sc[AR.s.win]=1;arUI();if(!host&&!local)arTx({t:'hi',id});else arSync();
   clearInterval(AR.loop);let last=performance.now();AR.loop=setInterval(()=>{const t=performance.now(),dt=Math.min(.1,(t-last)/1000);last=t;if(!AR.on)return;
     if(AR.host&&g.tick&&AR.s&&!AR.s.win){const inp={[AR.s.pl[0]]:AR.s.pl[0]===S.me||AR.local?AR.inp:AR.pin,[AR.s.pl[1]]:AR.s.pl[1]===S.me?AR.inp:AR.pin};const ch=g.tick(AR.s,dt,inp,Date.now());
       if(ch){AR.dirty=true;if(AR.s.win)arDone();arSync(ch==='fast');AR.lastTx=t}else if(g.cv&&t-AR.lastTx>50){arSync(true);AR.lastTx=t}}
@@ -68,7 +68,8 @@ function arGrid(el,w,h,cell,html,cls){const sz=Math.max(16,Math.floor(Math.min(e
 const PC9=[['xo','❌ ⭕',['❌','⭕']],['love','💖 💙',['💖','💙']],['pet','🐱 🐶',['🐱','🐶']],['fl','🌸 🍀',['🌸','🍀']],['sky','☀️ 🌙',['☀️','🌙']],['fr','🍓 🫐',['🍓','🫐']],['roy','👑 💎',['👑','💎']],['ele','🔥 ❄️',['🔥','❄️']],['cake','🍰 🍩',['🍰','🍩']],['boo','👻 🎃',['👻','🎃']]];
 const pc9=(p,s,w)=>(PC9.find(t=>t[0]===p.th)||PC9[0])[2][s.pl.indexOf(w)];
 function arLine(b,w,h,i,k){const x=i%w,y=(i/w)|0,v=b[i];if(!v)return null;for(const [dx,dy] of [[1,0],[0,1],[1,1],[1,-1]]){const L=[i];for(const sg of [1,-1]){let cx=x+dx*sg,cy=y+dy*sg;while(cx>=0&&cy>=0&&cx<w&&cy<h&&b[cy*w+cx]===v){L.push(cy*w+cx);cx+=dx*sg;cy+=dy*sg}}if(L.length>=k)return L}return null}
-const ARCAT=[['board','♟️ Cờ & bàn'],['mind','🧠 Trí nhớ & suy luận'],['speed','⚡ Tốc độ & phản xạ'],['action','🎮 Hành động']];
+const ARCAT=[['board','♟️ Cờ & bàn'],['mind','🧠 Trí nhớ & suy luận'],['card','🎲 Bài, xúc xắc & đố'],['speed','⚡ Tốc độ & phản xạ'],['action','🎮 Hành động']];
+const AR_RT=['tap','react','bal','math','type'];function arIsRT(g){return !!(g.cv||g.rt||AR_RT.includes(g.k))}
 
 /* 1. Cờ caro */
 arReg({k:'caro',n:'Cờ caro',e:'⭕',cat:'board',desc:'Lần lượt đặt quân; ai xếp đủ số quân liền hàng (ngang, dọc, chéo) trước thì thắng.',
@@ -257,7 +258,7 @@ arReg({k:'type',n:'Đua gõ chữ',e:'⌨️',cat:'speed',desc:'Cùng một câu
 
 /* ================= lời mời & sảnh ================= */
 function ar9(){return (S.state&&S.state.ar419)||{}}
-function arInvite(k,p){const g=arDef(k);if(S.mode!=='firebase'){if(g.cv){toast('Trò này cần chơi online — hai máy cùng kết nối nhà chung');return}closeSheet();arStart(k,p,true,uid(),Math.floor(Math.random()*1e9),true);return}
+function arInvite(k,p){const g=arDef(k);if(S.mode!=='firebase'){if(g.cv||g.online){toast('Trò này cần chơi online — hai máy cùng kết nối nhà chung');return}closeSheet();arStart(k,p,true,uid(),Math.floor(Math.random()*1e9),true);return}
   const inv={id:uid(),k,p,by:S.me,t:Date.now(),st:'wait',seed:Math.floor(Math.random()*2e9)};setState({ar419:{inv}},{silent:true});arWarm();closeSheet();
   setTimeout(()=>openSheet('🕹️ Đang mời…',`<div class="cin-empty">${g.e}<b>${esc(g.n)}</b><span class="mu sm">${esc(arLbl(g,p))}</span><span class="mu sm">Đang chờ ${esc(nm(partner()))} nhận lời…</span></div><button class="btn ghost" id="arCan">Huỷ lời mời</button>`,b=>{b.querySelector('#arCan').onclick=()=>{setState({ar419:{inv:{...inv,st:'cancel'}}},{silent:true});closeSheet()}}),80);
   try{sendNote(`🕹️ ${nm(S.me)} mời bạn chơi ${g.e} ${g.n} (${arLbl(g,p)}) — vào app để nhận lời nhé!`)}catch(e){}}
@@ -270,22 +271,22 @@ let arSeenInv='';setInterval(()=>{if(!S.state||!S.me)return;const i=ar9().inv;if
   if(i.by===S.me&&i.st==='no'&&ls.get('ar9no','')!==i.id){ls.set('ar9no',i.id);closeSheet();toast(`${nm(partner())} để lúc khác chơi nhé 💗`)}},1000);
 const ARV={q:'',cat:''};
 function openArena(){const tot=arTotal(),L=ARG.filter(g=>(!ARV.cat||g.cat===ARV.cat)&&(!ARV.q||norm44(g.n+' '+g.desc).includes(norm44(ARV.q))));
-  openSheet('🕹️ Sảnh trò chơi online',`<div class="mu sm">${ARG.length} trò · ${tot.toLocaleString('vi-VN')} biến thể · Kết nối: <b>${arViaTxt()}</b></div>
+  openSheet('🕹️ Sảnh trò chơi online',`<div class="mu sm">${ARG.length} trò chơi khác nhau · Kết nối: <b>${arViaTxt()}</b></div>
    <input id="arQ" placeholder="Tìm trò chơi…" value="${esc(ARV.q)}"><div class="g-chips"><button class="chip ${!ARV.cat?'on':''}" data-ac="">Tất cả</button>${ARCAT.map(([k,l])=>`<button class="chip ${ARV.cat===k?'on':''}" data-ac="${k}">${l}</button>`).join('')}</div>
-   <div class="ar-hub">${L.map(g=>`<button class="ar-gc" data-ag="${g.k}"><span class="e">${g.e}</span><b>${esc(g.n)}</b><small>${arCombos(g).length} biến thể${g.cv||['tap','react','bal','math','type'].includes(g.k)?' · ⚡ thời gian thực':' · theo lượt'}</small></button>`).join('')||'<div class="mu sm">Không thấy trò nào.</div>'}</div>
-   ${S.mode!=='firebase'?'<div class="card flat sm">📱 Chưa kết nối nhà chung: trò theo lượt chơi được trên 1 máy (2 người chuyền tay); trò thời gian thực cần 2 máy online.</div>':''}`,b=>{
+   <div class="ar-hub">${L.map(g=>`<button class="ar-gc" data-ag="${g.k}"><span class="e">${g.e}</span><b>${esc(g.n)}</b><small>${arIsRT(g)?'⚡ thời gian thực':'theo lượt'}${g.cv||g.online?' · 2 máy':''}</small></button>`).join('')||'<div class="mu sm">Không thấy trò nào.</div>'}</div>
+   ${S.mode!=='firebase'?'<div class="card flat sm">📱 Chưa kết nối nhà chung: trò theo lượt chơi được trên 1 máy (2 người chuyền tay); trò ghi “2 máy” cần hai máy online.</div>':''}`,b=>{
     const q=b.querySelector('#arQ');q.oninput=()=>{ARV.q=q.value;clearTimeout(ARV.t);ARV.t=setTimeout(()=>{openArena();setTimeout(()=>{const i=document.getElementById('arQ');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},20)},300)};
     b.querySelectorAll('[data-ac]').forEach(x=>x.onclick=()=>{ARV.cat=x.dataset.ac;openArena()});b.querySelectorAll('[data-ag]').forEach(x=>x.onclick=()=>arCfg(x.dataset.ag))})}
 function arCfg(k,p){const g=arDef(k),C=arCombos(g);p=p||ls.get('ar9p_'+k,null)||C[0];if(!C.some(c=>JSON.stringify(c)===JSON.stringify(p)))p=C[0];const valid=q=>C.some(c=>JSON.stringify(c)===JSON.stringify(q));
   openSheet(`${g.e} ${g.n}`,`<div class="card flat sm">📖 ${esc(g.desc)}</div>${g.dims.map(d=>`<div class="lbl">${esc(d.l)}</div><div class="g-chips d8w">${d.o.map(o=>{const q={...p,[d.k]:o[0]};return `<button class="chip ${p[d.k]===o[0]?'on':''}" data-dk="${d.k}" data-dv='${JSON.stringify(o[0])}' ${valid(q)?'':'disabled'}>${esc(o[1])}</button>`}).join('')}</div>`).join('')}
-   <div class="mu sm">Biến thể ${C.findIndex(c=>JSON.stringify(c)===JSON.stringify(p))+1}/${C.length}: ${esc(arLbl(g,p))}</div>
-   <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn" id="arGo" style="flex:1">${S.mode==='firebase'?'💌 Mời '+esc(nm(partner()))+' chơi':'▶️ Chơi trên máy này (2 người)'}</button><button class="btn ghost" id="arRnd">🎲</button></div>
-   ${S.mode==='firebase'&&!g.cv&&!['tap','react','bal','math','type'].includes(k)?'<button class="btn ghost" id="arLoc">📱 Chơi chung trên máy này</button>':''}<button class="btn ghost sm" id="arBack">← Sảnh trò chơi</button>`,b=>{
+   ${g.dims.length?`<div class="mu sm">Đang chọn: ${esc(arLbl(g,p))}</div>`:''}
+   <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn" id="arGo" style="flex:1">${S.mode==='firebase'?'💌 Mời '+esc(nm(partner()))+' chơi':'▶️ Chơi trên máy này (2 người)'}</button>${C.length>1?'<button class="btn ghost" id="arRnd">🎲</button>':''}</div>
+   ${S.mode==='firebase'&&!arIsRT(g)&&!g.online?'<button class="btn ghost" id="arLoc">📱 Chơi chung trên máy này</button>':''}<button class="btn ghost sm" id="arBack">← Sảnh trò chơi</button>`,b=>{
     b.querySelectorAll('[data-dk]').forEach(x=>x.onclick=()=>{const q={...p,[x.dataset.dk]:JSON.parse(x.dataset.dv)};arCfg(k,valid(q)?q:C.find(c=>c[x.dataset.dk]===q[x.dataset.dk])||p)});
-    b.querySelector('#arRnd').onclick=()=>arCfg(k,C[Math.floor(Math.random()*C.length)]);b.querySelector('#arBack').onclick=()=>openArena();
+    const rn=b.querySelector('#arRnd');if(rn)rn.onclick=()=>arCfg(k,C[Math.floor(Math.random()*C.length)]);b.querySelector('#arBack').onclick=()=>openArena();
     b.querySelector('#arGo').onclick=()=>{ls.set('ar9p_'+k,p);arInvite(k,p)};const lc=b.querySelector('#arLoc');if(lc)lc.onclick=()=>{ls.set('ar9p_'+k,p);closeSheet();arStart(k,p,true,uid(),Math.floor(Math.random()*1e9),true)}})}
 /* lối vào */
 (function(){const _v=viewGames;viewGames=function(m){_v.apply(this,arguments);const h=m.querySelector('h2');if(!h||m.querySelector('#ar9card'))return;const d=document.createElement('button');d.id='ar9card';d.className='ar9card';
-  d.innerHTML=`<span class="e">🕹️</span><span class="sp"><b>Sảnh trò chơi online</b><small>${ARG.length} trò · ${arTotal().toLocaleString('vi-VN')} biến thể · chơi trực tiếp với ${esc(nm(partner()))}</small></span><span>›</span>`;d.onclick=openArena;h.after(d)}})();
+  d.innerHTML=`<span class="e">🕹️</span><span class="sp"><b>Sảnh trò chơi online</b><small>${ARG.length} trò chơi khác nhau · chơi trực tiếp với ${esc(nm(partner()))}</small></span><span>›</span>`;d.onclick=openArena;h.after(d)}})();
 (function(){const _h=hud;hud=function(k,e){const r=_h.apply(this,arguments);if(k==='more'){const g=document.querySelector('.sheet .ixg');if(g&&!g._ar9){g._ar9=1;const b=document.createElement('button');b.className='btn ghost';b.innerHTML='<b style="font-size:26px">🕹️</b>Sảnh trò chơi online';b.onclick=()=>{closeSheet();setTimeout(openArena,60)};g.prepend(b)}}return r}})();
 (function(){if(typeof searchIndex!=='function')return;const _s=searchIndex;searchIndex=function(){const L=_s();L.push({e:'🕹️',n:'Sảnh trò chơi online',k:norm44('tro choi online choi cung game sanh caro co lat bong ban ran tinh nham go chu oan tu ti phan xa'),f:()=>openArena()});ARG.forEach(g=>L.push({e:g.e,n:g.n+' (online)',k:norm44(g.n+' '+g.desc),f:()=>arCfg(g.k)}));return L}})();

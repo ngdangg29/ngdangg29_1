@@ -1,5 +1,5 @@
 /* ================= HỆ THỐNG: phiên bản, báo lỗi, âm thanh, rung, mùa lễ, ngôn ngữ ================= */
-const APP_VERSION='4.20.0';
+const APP_VERSION='4.21.0';
 
 /* ---- Báo lỗi tự động ---- */
 const ERRS=[];
