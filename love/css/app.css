@@ -1104,3 +1104,10 @@ body.cf-rot .toast{left:64px;top:50%;bottom:auto;transform:translate(-50%,-50%) 
 .sheet.cin-dark .card,.sheet.cin-dark .chip,.sheet.cin-dark .pr-row,.sheet.cin-dark input{background:#241a2b;color:#eee;border-color:#3a2d44}
 .sheet.cin-dark .cin-v{box-shadow:0 0 34px rgba(255,120,190,.35)}
 .r5 .lbl,.m5 .lbl,.c5m .lbl{margin-top:8px}
+/* ===== 4.16: tra phim ===== */
+.f6 .lbl{margin-top:10px}
+.f6-wk{display:flex;gap:10px;align-items:flex-start}
+.f6-wk img{width:74px;border-radius:8px;flex:none;object-fit:cover}
+.f6-wk .f6-x{margin:3px 0 4px;line-height:1.4}
+.f6-pl{margin-bottom:6px}
+.f6-pl a.chip{text-decoration:none;color:inherit}
