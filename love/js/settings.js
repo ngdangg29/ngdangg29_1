@@ -53,7 +53,7 @@ function openSettings(){
     <div class="field"><label for="sSd">Ngày bắt đầu</label><input type="date" id="sSd" value="${esc(st.startDate)}" max="${todayKey()}"></div>
     <label class="row sm"><input type="checkbox" id="sCf" ${st.countFirstDay?'checked':''} style="width:auto"> Tính ngày bắt đầu là ngày thứ 1</label>
     <label class="row sm"><input type="checkbox" id="sBig" ${ls.get('big',false)?'checked':''} style="width:auto"> Chữ to, dễ đọc hơn</label>
-    <div class="field"><label for="sTheme">Giao diện</label><select id="sTheme"><option value="">Theo hệ thống</option><option value="light">Sáng</option><option value="dark">Tối</option></select></div>
+    <div class="field"><label for="sTheme">Giao diện</label><select id="sTheme"><option value="">Theo hệ thống</option><option value="light">Sáng</option><option value="dark">Tối</option><option value="auto">🌗 Tự đổi theo giờ (tối 19h–6h)</option></select></div>
     <button class="btn" type="submit">Lưu thay đổi</button>
   </form>
   <div class="card flat" style="display:flex;flex-direction:column;gap:8px">
