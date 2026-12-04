@@ -193,7 +193,7 @@ function post46(ch,anim,t,r,inn){
   const w=dt>0?nA46(ch.rotation.y-u.ry)/dt:0;u.ry=ch.rotation.y;const leanT=c46('lean')&&moving?clamp(-w*(anim==='run'?.075:.05),-.3,.3):0;u.lean+=(leanT-u.lean)*Math.min(1,dt*8);inn.rotation.z=u.lean;
   if(anim==='run'&&c46('lean'))r.body.rotation.x+=.16;
   /* 3. bước bậc thang: nhấc chân cao hơn */
-  if(st&&typeof onStairs==='function'&&onStairs(st.x,st.z)&&(st.fl||0)===0){if(moving){r.legs[0].rotation.x=r.legs[0].rotation.x*1.35-.28;r.legs[1].rotation.x=r.legs[1].rotation.x*1.35-.28}else if(anim==='idle'){r.legs[0].rotation.x=-.45;r.legs[1].rotation.x=.08}}
+  if(st&&typeof onStairs==='function'&&onStairs(st.x,st.z)&&(st.fl||0)===0){if(moving){r.legs[0].rotation.x=r.legs[0].rotation.x*1.35-.28;r.legs[1].rotation.x=r.legs[1].rotation.x*1.35-.28;r.body.rotation.x+=.13;if(r.arms)r.arms.forEach(a=>{a.rotation.x=a.rotation.x*1.45-.12})}else if(anim==='idle'){r.legs[0].rotation.x=-.45;r.legs[1].rotation.x=.08}}
   /* 4. thở */
   if(life&&!moving&&anim!=='swim'){const b=Math.sin(t*2.4+u.ph);r.body.scale.set(1+b*.008,1+b*.02,1+b*.012)}
   /* 5. ngáp khuya / vươn vai sáng */

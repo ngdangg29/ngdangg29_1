@@ -81,7 +81,7 @@ async function batCheck(){if(!navigator.getBattery||!ls.get('batSave',true))retu
 setInterval(batCheck,60e3);setTimeout(batCheck,5000);
 function perfSync(){const on=ls.get('perf',false);let el=document.getElementById('perf44');if(!on){if(el)el.remove();return}if(!el){el=document.createElement('div');el.id='perf44';el.className='perf44';document.body.appendChild(el)}}
 setInterval(()=>{const el=document.getElementById('perf44');if(!el)return;const fps=(UX.frames||0)*2;UX.frames=0;const i=W.renderer&&W.renderer.info,mem=performance.memory?Math.round(performance.memory.usedJSHeapSize/1048576)+' MB':'—';
-  el.textContent=`FPS ${fps}${UX.batLow?' 🔋':''}${perfIdle()?' 🧊':''} · vẽ ${i?i.render.calls:0} · ▲${i?Math.round(i.render.triangles/1000):0}k · hình ${i?i.memory.geometries:0} · ảnh ${i?i.memory.textures:0} · ${mem}`},500);
+  el.textContent=`FPS ${fps}${UX.batLow?' 🔋':''}${perfIdle()?' 🧊':''} · vẽ ${i?i.render.calls:0} · ▲${i?Math.round(i.render.triangles/1000):0}k · hình ${i?i.memory.geometries:0} · ảnh ${i?i.memory.textures:0} · ${mem}${typeof resScale47==='function'?' · '+Math.round(resScale47()*100)+'% phân giải':''}`},500);
 addEventListener('load',perfSync);
 
 /* ---------- âm lượng riêng & bước chân ---------- */
