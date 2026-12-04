@@ -183,7 +183,9 @@ function stepTrain(dt){const T=CITY.train;if(!T)return;if(T.st==='stop'){T.t-=dt
 /* ---------- xe cộ & đèn giao thông ---------- */
 const LANES=[{a:'z',c:-2.8,d:1,s:57,e:136},{a:'z',c:-6,d:1,s:57,e:136},{a:'z',c:2.8,d:-1,s:136,e:57},{a:'z',c:6,d:-1,s:136,e:57},
   {a:'x',c:82,d:1,s:-61,e:61},{a:'x',c:78,d:-1,s:61,e:-61},{a:'x',c:110,d:1,s:-61,e:61},{a:'x',c:106,d:-1,s:61,e:-61}];
-function buildTraffic(){const per=quality()==='low'?[2,1,2,1,1,1,1,1]:[3,2,3,2,2,2,2,2];const N=per.reduce((a,b)=>a+b,0);
+/* 4.24: mật độ xe & người đi đường (1 = ít — mặc định, 2 = đông như cũ) */
+function traf424(){return ls.get('traf',1)}
+function buildTraffic(){const per=traf424()>1?(quality()==='low'?[2,1,2,1,1,1,1,1]:[3,2,3,2,2,2,2,2]):(quality()==='low'?[1,0,1,0,0,0,1,0]:[1,1,1,0,1,0,1,0]);const N=per.reduce((a,b)=>a+b,0);
   const body=new THREE.InstancedMesh(rbox(1.8,.62,4.1,.14,1),new THREE.MeshPhongMaterial({color:'#ffffff',shininess:70}),N),cab=new THREE.InstancedMesh(rbox(1.56,.55,2.1,.16,1),new THREE.MeshPhongMaterial({color:'#24303f',shininess:90}),N),
     wh=new THREE.InstancedMesh(cyl(.33,.33,.26,10),M('#1d1d22'),N*4),hl=new THREE.InstancedMesh(rbox(.34,.13,.06,.02,1),CITY.headMat,N*2);
   [body,cab,wh,hl].forEach(m=>{m.frustumCulled=false;m.userData.dyn=1;W.scene.add(m)});const COLS=['#e63946','#f1faee','#457b9d','#ffb703','#2a9d8f','#8d99ae','#ff8fab','#1d3557','#fb8500','#6a4c93','#06d6a0','#ffffff'];
