@@ -14,7 +14,7 @@ const VIPF={dev:{n:'Nhà phát triển',e:'🛠️',bg:['#0b090a','#2b2d42'],bd:
  galaxy:{n:'Dải ngân hà',e:'🌌',bg:['#10002b','#3c096c'],bd:['#e0aaff','#7b2cbf'],fg:'#ffffff',sub:'#e0aaff',stars:1},rainbow:{n:'Cầu vồng',e:'🌈',bg:['#1b1b1e','#2b2d42'],bd:['rb'],fg:'#ffffff',sub:'#ffd6a5'},
  ice:{n:'Băng giá',e:'❄️',bg:['#e0fbfc','#98c1d9'],bd:['#ffffff','#3d5a80'],fg:'#1d3557',sub:'#3d5a80'},love:{n:'Tình yêu',e:'💖',bg:['#ff4d6d','#c9184a'],bd:['#ffccd5','#ffffff'],fg:'#ffffff',sub:'#ffe5ec'},
  jade:{n:'Ngọc bích',e:'🍀',bg:['#081c15','#2d6a4f'],bd:['#b7e4c7','#52b788'],fg:'#ffffff',sub:'#b7e4c7'}};
-function vipOf(w){const v=((S.state||{}).vip||{})[w]||{},dev=!!w&&devW()===w,ok=dev||!!v.ok,f=VIPF[v.f]&&(!VIPF[v.f].devOnly||dev)?v.f:(dev?'dev':'gold');
+function vipOf(w){const v=((S.state||{}).vip||{})[w]||{},dev=!!w&&devW()===w,ok=dev||!!v.ok,f=VIPF[v.f]&&(!VIPF[v.f].devOnly||dev)&&(!VIPF[v.f].vip||dev||v.ok)?v.f:(dev?'dev':'gold');
   return {ok,on:ok&&v.on!==false,f,title:v.title!=null?v.title:(dev?'Nhà phát triển':''),lv:dev?10:Math.max(1,Math.min(10,v.lv||1)),dev}}
 function rrect(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
 function vipCanvas(w,fk,ttl){const v=vipOf(w),F=VIPF[fk||v.f],s=2,name=charLabel(w),badge=`${F.e} ${v.dev?'DEV':'VIP '+v.lv}`,title=ttl!=null?ttl:v.title,c=document.createElement('canvas'),x=c.getContext('2d');
@@ -74,7 +74,7 @@ function dvRender(){const b=$('#dvBody');if(!b)return;const dw=devW(),me=S.me,pt
   else{const v=vipOf(me);if(!v.ok)h+=`<div class="cin-empty">🏷️<b>Khung tên VIP</b><span class="mu sm">Nhà phát triển ${esc(nm(dw))} có thể tặng bạn khung VIP trong Góc nhà phát triển.</span></div>`;
     else{h+=`<label class="row sm"><input type="checkbox" id="vpOn" ${v.on?'checked':''} style="width:auto"> Hiện khung VIP trên đầu nhân vật</label>
       <div class="field"><label for="vpT">Danh hiệu (để trống nếu không cần)</label><input id="vpT" maxlength="22" value="${esc(v.title)}" placeholder="Ví dụ: Chủ biệt thự, Người yêu số 1"></div>
-      <div class="vp-grid">${Object.entries(VIPF).filter(([k,F])=>!F.devOnly||v.dev).map(([k,F])=>`<button class="vp-it ${v.f===k?'on':''}" data-vf="${k}"><img alt="" data-vp="${k}"><span>${F.e} ${F.n}</span></button>`).join('')}</div>`}}
+      <div class="vp-grid">${Object.entries(VIPF).filter(([k,F])=>!k.startsWith('my_')&&(!F.devOnly||v.dev)).map(([k,F])=>`<button class="vp-it ${v.f===k?'on':''}" data-vf="${k}"><img alt="" data-vp="${k}"><span>${F.e} ${F.n}</span></button>`).join('')}</div>`}}
   b.innerHTML=h;
   b.querySelectorAll('[data-dv]').forEach(x=>x.onclick=()=>{DV.tab=x.dataset.dv;DV.sw=false;dvRender()});b.querySelectorAll('[data-df]').forEach(x=>x.onclick=()=>{DV.f=x.dataset.df;dvRender()});
   const f=$('#dvF');if(f)f.onsubmit=e=>{e.preventDefault();const t=$('#dvTxt').value.trim();if(!t)return;const r={id:uid(),t:Date.now(),by:me,txt:t,type:(b.querySelector('[name=dvT]:checked')||{}).value||'feat',pri:(b.querySelector('[name=dvP]:checked')||{}).value||'mid',st:'wait',v:APP_VERSION};

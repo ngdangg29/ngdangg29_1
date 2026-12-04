@@ -39,7 +39,7 @@ function cleanCs49(c){if(!c||typeof c!=='object')return null;const h=(v,d)=>type
 function tgTitles49(c){return (c&&Array.isArray(c.titles)?c.titles:[]).filter(Boolean)}
 function tgCurTitle49(c){const L=tgTitles49(c);if(!L.length)return '';if(c.rot&&L.length>1)return L[Math.floor(Date.now()/TG49.rotMs)%L.length];return L[Math.min(L.length-1,Math.max(0,c.ti||0))]}
 (function(){const _v=vipOf;vipOf=function(w){const r=_v(w),c=tg49(w);if(!c)return {...r,gift:r.ok};let f=r.f;
-  if(c.f==='my'&&c.cs){VIPF['my_'+w]=cleanCs49(c.cs);f='my_'+w}else if(c.f&&VIPF[c.f]&&(!VIPF[c.f].devOnly||r.dev))f=c.f;
+  if(c.f==='my'&&c.cs){VIPF['my_'+w]=cleanCs49(c.cs);f='my_'+w}else if(c.f&&VIPF[c.f]&&(!VIPF[c.f].devOnly||r.dev)&&(!VIPF[c.f].vip||r.dev||r.ok))f=c.f;
   const L=tgTitles49(c);return {...r,gift:r.ok,ok:true,on:c.on!==false,f,title:L.length?tgCurTitle49(c):(c.titles?'':r.title),badge:c.badge||''}}})();
 vipCanvas=function(w,fk,ttl,ov){const v=vipOf(w),F=(ov&&ov.F)||VIPF[fk||v.f]||VIPF.gold,s=2,name=charLabel(w),bdg=ov&&ov.badge!=null?ov.badge:v.badge,badge=bdg||`${F.e} ${v.dev?'DEV':v.gift?'VIP '+v.lv:'♡'}`,title=ttl!=null?ttl:v.title,c=document.createElement('canvas'),x=c.getContext('2d');
   const fN=`700 ${30*s}px "Be Vietnam Pro",sans-serif`,fB=`800 ${19*s}px "Be Vietnam Pro",sans-serif`,fT=`600 ${17*s}px "Be Vietnam Pro",sans-serif`;
@@ -101,7 +101,7 @@ function openTag49(){const me=S.me,c=tg49(me)||{},v=vipOf(me),L=tgTitles49(c),cu
       <form class="row" id="tgAddF" style="gap:6px"><input id="tgAdd" maxlength="26" placeholder="Thêm danh hiệu mới…" style="flex:1"><button class="btn sm" type="submit">➕</button></form>
       <label class="row sm"><input type="checkbox" id="tgRot" ${c.rot?'checked':''} style="width:auto"> 🔄 Xoay vòng các danh hiệu mỗi 6 giây</label>
       <div class="field"><label for="tgBd">Huy hiệu bên trái tên (để trống = mặc định)</label><input id="tgBd" maxlength="16" value="${esc(c.badge||'')}" placeholder="Ví dụ: 👑 Nữ hoàng"></div></div>
-    <div class="fg-card col"><b>🎨 Kiểu khung</b><div class="vp-grid">${[...SV.map(s=>['sv:'+s.id,s.cs]),...Object.entries(VIPF).filter(([k,F])=>!k.startsWith('my_')&&(!F.devOnly||v.dev))].map(([k,F])=>{const on=k.startsWith('sv:')?(c.f==='my'&&JSON.stringify(c.cs)===JSON.stringify(F)):c.f!=='my'&&v.f===k;
+    <div class="fg-card col"><b>🎨 Kiểu khung</b><div class="vp-grid">${[...SV.map(s=>['sv:'+s.id,s.cs]),...Object.entries(VIPF).filter(([k,F])=>!k.startsWith('my_')&&(!F.devOnly||v.dev)&&(!F.vip||v.dev||v.gift))].map(([k,F])=>{const on=k.startsWith('sv:')?(c.f==='my'&&JSON.stringify(c.cs)===JSON.stringify(F)):c.f!=='my'&&v.f===k;
       return `<button class="vp-it ${on?'on':''}" data-tf="${esc(k)}"><img alt="" data-tp="${esc(k)}"><span>${esc(F.e+' '+F.n)}${k.startsWith('sv:')?' · của tôi':''}</span></button>`}).join('')}</div>${SV.length?'<button class="btn ghost sm" id="tgClr">🗑️ Xoá các mẫu của tôi</button>':''}</div>`,b=>{
     const q=s=>b.querySelector(s),pv=(o)=>{try{q('#tgPv').src=vipCanvas(me,null,o&&o.title!=null?o.title:undefined,o).toDataURL()}catch(e){}};pv();const SVm=Object.fromEntries(SV.map(s=>['sv:'+s.id,s.cs]));
     b.querySelectorAll('img[data-tp]').forEach(im=>{const k=im.dataset.tp;try{im.src=vipCanvas(me,k.startsWith('sv:')?null:k,'',k.startsWith('sv:')?{F:SVm[k]}:null).toDataURL()}catch(e){}});

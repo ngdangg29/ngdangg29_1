@@ -1121,3 +1121,14 @@ body.cf-rot .toast{left:64px;top:50%;bottom:auto;transform:translate(-50%,-50%) 
 @keyframes muSpin{0%,100%{transform:rotate(-12deg) scale(1)}50%{transform:rotate(12deg) scale(1.12)}}
 #btnMusic.mu-live{animation:muLive 1.6s ease-in-out infinite}
 @keyframes muLive{0%,100%{box-shadow:0 0 0 0 rgba(255,95,134,.0)}50%{box-shadow:0 0 0 4px rgba(255,95,134,.55)}}
+/* ===== 4.18: VIP & khung tự thiết kế ===== */
+.d8g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.d8c{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;text-align:center}
+.d8c input[type=color]{width:100%;height:36px;border:1px solid var(--ln);border-radius:10px;padding:2px;background:var(--card)}
+.d8w{flex-wrap:wrap;overflow:visible}
+.v8lv{display:flex;flex-direction:column;gap:4px}
+.v8r{display:flex;align-items:center;gap:8px;font-size:13px}.v8r.off{opacity:.45}
+.v8c{width:30px;height:30px;padding:0;border-radius:99px;border:2px solid rgba(0,0,0,.12)}.v8c.on{outline:3px solid var(--rose);outline-offset:1px}
+.shout418{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 58px);z-index:1000;overflow:hidden;white-space:nowrap;border-top:2px solid;border-bottom:2px solid;padding:7px 0;font-size:15px;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+.shout418 span{display:inline-block;padding-left:100%;animation:shout418 11s linear forwards}
+@keyframes shout418{to{transform:translateX(-100%)}}
