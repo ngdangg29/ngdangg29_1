@@ -102,18 +102,18 @@ function muCfgHtml(){const r=ls.get('muRate',1),sl=MD.sleep&&MD.sleep>Date.now()
   <div class="lbl">🌙 Hẹn giờ tắt nhạc ${sl?`<span class="pill sm">còn ${sl} phút</span>`:''}</div><div class="g-chips">${[[0,'Tắt hẹn giờ'],[15,'15 phút'],[30,'30 phút'],[60,'1 giờ'],[90,'1,5 giờ']].map(([v,l])=>`<button class="chip ${(!v&&!sl)?'on':''}" data-mcs="${v}">${l}</button>`).join('')}</div>
   <div class="lbl">🤝 Tự động</div>
   ${tg('mcCin','🎬 Tạm dừng nhạc khi đang chiếu phim trong rạp (phát lại khi thoát rạp)',ls.get('muDuckCin',true))}
-  ${tg('mcCall','📞 Tạm dừng nhạc khi đang gọi thoại/video',ls.get('muDuckCall',true))}
+  <div class="mu sm" style="margin:4px 0 2px">📞 Khi đang gọi thoại/video:</div><div class="g-chips">${[['duck','🔉 Vẫn phát, nhỏ lại'],['keep','🔊 Giữ nguyên'],['pause','⏸️ Tạm dừng']].map(([v,l])=>`<button class="chip ${muCallMode()===v?'on':''}" data-mcc="${v}">${l}</button>`).join('')}</div>
   ${tg('mcAuto','🎮 Tự phát playlist ⭐ mặc định làm nhạc nền khi vào nhà 3D',ls.get('muAuto',false))}
   ${tg('mcTop','🎵 Hiện nút nhạc trên thanh trên cùng',ls.get('muTopBtn',true))}
   <div class="lbl">🔎 Tìm kiếm</div><div class="mu sm">Đang tìm qua: <b>${esc(MD.via||(key?'khoá API YouTube':(ls.get('pipedOk','')||PIPED[0]).replace(/^https?:\/\//,'')))}</b>. Máy chủ miễn phí, không cần đăng nhập; máy nào lỗi app tự đổi máy khác.</div>
   <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn ghost sm" id="mcRe">🔄 Đổi máy chủ tìm kiếm</button><button class="btn ghost sm" id="mcCc">🧹 Xoá bộ nhớ tìm kiếm</button></div>
   <details class="sm mu-help"><summary>🔑 Khoá API YouTube ${key?'(đã gắn)':'(tuỳ chọn, ổn định hơn)'}</summary><ol><li>Vào <b>console.cloud.google.com</b> → tạo dự án (miễn phí).</li><li>“API và dịch vụ” → “Thư viện” → bật <b>YouTube Data API v3</b>.</li><li>“Thông tin xác thực” → <b>Khoá API</b> → sao chép, dán vào ô dưới. Khoá chỉ lưu trên máy này; khoảng 100 lần tìm mỗi ngày.</li></ol>
     <div class="row" style="gap:6px"><input id="mcKey" placeholder="AIza…" value="${esc(key)}" autocomplete="off" style="flex:1"><button class="btn sm" id="mcKeyS">Lưu</button></div></details></div>`}
-function muCfgBind(b){const v=$('#mcVol');v.oninput=e=>{ls.set('muVol',+e.target.value);try{YT0.p.setVolume(+e.target.value)}catch(x){}};
+function muCfgBind(b){const v=$('#mcVol');v.oninput=e=>{ls.set('muVol',+e.target.value);try{YT0.p.setVolume(typeof mu5Vol==='function'?mu5Vol():+e.target.value)}catch(x){}};
   b.querySelectorAll('[data-mcr]').forEach(x=>x.onclick=()=>{const r=+x.dataset.mcr;ls.set('muRate',r);try{YT0.p.setPlaybackRate(r)}catch(e){}muRender()});
   b.querySelectorAll('[data-mcs]').forEach(x=>x.onclick=()=>{muSleep(+x.dataset.mcs);muRender()});
   const ch=(id,k,f)=>{const e=$('#'+id);if(e)e.onchange=()=>{ls.set(k,e.checked);f&&f(e.checked)}};
-  ch('mcCin','muDuckCin');ch('mcCall','muDuckCall');ch('mcAuto','muAuto',on=>{if(on&&!muDefRef())toast('Thêm một playlist ở tab 📜 Playlist trước nhé')});ch('mcTop','muTopBtn',()=>muTopBtn());
+  ch('mcCin','muDuckCin');b.querySelectorAll('[data-mcc]').forEach(x=>x.onclick=()=>{ls.set('muCallMode',x.dataset.mcc);muRender()});ch('mcAuto','muAuto',on=>{if(on&&!muDefRef())toast('Thêm một playlist ở tab 📜 Playlist trước nhé')});ch('mcTop','muTopBtn',()=>muTopBtn());
   $('#mcRe').onclick=()=>{const cur=ls.get('pipedOk','');const L=PIPED.filter(x=>x!==cur);ls.set('pipedOk',L[Math.floor(Math.random()*L.length)]);MD.cache={};MD.via='';toast('🔄 Sẽ dùng máy chủ khác ở lần tìm sau');muRender()};
   $('#mcCc').onclick=()=>{MD.cache={};toast('🧹 Đã xoá kết quả tìm đã nhớ')};
   $('#mcKeyS').onclick=()=>{ls.set('ytKey',$('#mcKey').value.trim());MD.cache={};toast($('#mcKey').value.trim()?'🔑 Đã lưu khoá trên máy này':'Đã gỡ khoá');muRender()}}
@@ -122,8 +122,7 @@ function muSleep(min){clearTimeout(MD.sleepT);MD.sleep=0;if(!min){toast('🌙 Đ
 /* áp tốc độ đã chọn khi bài mới bắt đầu */
 (function(){const _s=ytState;ytState=function(e){const r=_s.apply(this,arguments);try{if(e.data===1){const rt=ls.get('muRate',1);if(rt!==1&&YT0.p.getPlaybackRate()!==rt)YT0.p.setPlaybackRate(rt)}}catch(x){}muTopBtn();return r}})();
 /* tự dừng nhạc khi gọi (phần rạp phim tự xử lý trong cinema414) */
-setInterval(()=>{try{const call=typeof CL!=='undefined'&&CL.st!=='off';if(call&&ls.get('muDuckCall',true)&&YT0.p&&YT0.ready&&YT0.st===1){YT0.p.pauseVideo();MD.callP=true;toast('🎵 Tạm dừng nhạc khi đang gọi')}
-  else if(!call&&MD.callP){MD.callP=false;YT0.p&&YT0.p.playVideo()}}catch(e){}},1500);
+/* 4.22: chế độ nhạc khi gọi xử lý trong chat422.js (mặc định vẫn phát, giảm nhỏ) */
 /* 🎵 nút nhạc trên thanh trên cùng */
 function muTopBtn(){const top=document.querySelector('header.top');if(!top)return;let b=document.getElementById('btnMusic');const show=ls.get('muTopBtn',true);
   if(!show){if(b)b.remove();return}if(!b){b=document.createElement('button');b.className='iconbtn';b.id='btnMusic';b.setAttribute('aria-label','Nhạc nền');b.textContent='🎵';b.onclick=()=>{if(!S.state||!S.me)return;YT0.tab=YT0.p&&YT0.ready?'now':(YT0.tab==='now'?'search':YT0.tab);openYT()};

@@ -1247,3 +1247,31 @@ body.cf-rot .toast{left:64px;top:50%;bottom:auto;transform:translate(-50%,-50%) 
 .g48{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:min(84vw,330px);padding:6px;border-radius:12px;background:#bbada0;touch-action:none}.g48 i{aspect-ratio:1;border-radius:8px;background:#cdc1b4;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:24px;color:#776e65}
 .g48 .t2{background:#eee4da}.g48 .t4{background:#ede0c8}.g48 .t8{background:#f2b179;color:#fff}.g48 .t16{background:#f59563;color:#fff}.g48 .t32{background:#f67c5f;color:#fff}.g48 .t64{background:#f65e3b;color:#fff}
 .g48 .t128,.g48 .t256{background:#edcf72;color:#fff;font-size:20px}.g48 .t512,.g48 .t1024,.g48 .t2048,.g48 .t4096{background:#edc22e;color:#fff;font-size:18px}.g48.mini{width:80px;gap:2px;padding:2px}.g48.mini i{font-size:7px;border-radius:2px}
+/* ===== 4.22: khung chat thế giới ===== */
+.wc-feed{position:fixed;z-index:800;display:flex;flex-direction:column;gap:4px;align-items:flex-start;cursor:pointer}
+.wc-l{background:rgba(25,12,32,.72);color:#fff;font-size:14.5px;line-height:1.35;padding:5px 11px;border-radius:14px;max-width:100%;word-break:break-word;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);animation:wcIn .25s ease}
+.wc-l>span{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.wc-l b{font-weight:700}.wc-l.me b{color:#ff9fb6}.wc-l.pt b{color:#c3b2ff}
+.wc-tap{font-size:11px;color:#fff;opacity:.85;text-shadow:0 1px 3px rgba(0,0,0,.6);padding-left:6px}
+@keyframes wcIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.wc-pan{--wcfs:16px;position:fixed;z-index:900;display:flex;flex-direction:column;background:rgba(255,255,255,.97);color:#2b1a30;border-radius:18px;box-shadow:0 12px 36px rgba(0,0,0,.32);overflow:hidden}
+.wc-hd{display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid rgba(0,0,0,.08);background:linear-gradient(90deg,#ffe3ec,#ece6ff)}
+.wc-hd b{font-size:15px;white-space:nowrap}.wc-hd .sp{flex:1}
+.wc-st{font-size:11.5px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.wc-hd button{border:0;background:#fff;border-radius:10px;min-width:34px;height:32px;font-size:14px;font-weight:700;color:#2b1a30;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.wc-list{flex:1;overflow-y:auto;padding:10px 10px 4px;display:flex;flex-direction:column;gap:8px;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+.wc-m{max-width:82%;display:flex;flex-direction:column}.wc-m.me{align-self:flex-end;align-items:flex-end}.wc-m.pt{align-self:flex-start}
+.wc-n{font-size:11.5px;opacity:.65;margin:0 6px 2px}
+.wc-b{font-size:var(--wcfs);line-height:1.42;padding:8px 13px;border-radius:18px;word-break:break-word;white-space:pre-wrap}
+.wc-m.me .wc-b{background:#e0446c;color:#fff;border-bottom-right-radius:6px}.wc-m.pt .wc-b{background:#f0ecff;color:#2b1a30;border-bottom-left-radius:6px}
+.wc-stk{width:84px;height:84px;object-fit:contain;display:block}.wc-img{max-width:160px;max-height:160px;border-radius:12px;display:block}
+.wc-day{align-self:center;font-size:11px;opacity:.6;background:rgba(0,0,0,.05);padding:2px 10px;border-radius:99px}
+.wc-empty{margin:auto;opacity:.6;font-size:14px;text-align:center}
+.wc-qk{display:flex;gap:6px;overflow-x:auto;padding:6px 10px;border-top:1px solid rgba(0,0,0,.06);scrollbar-width:none;touch-action:pan-x}
+.wc-qk::-webkit-scrollbar{display:none}
+.wc-qk button{flex:0 0 auto;border:0;background:#f6f1fa;border-radius:99px;height:34px;padding:0 9px;font-size:18px}
+.wc-qk button.ph{font-size:13.5px;font-weight:600;color:#2b1a30}
+.wc-in{display:flex;gap:8px;align-items:flex-end;padding:6px 10px 10px}
+.wc-in textarea{flex:1;resize:none;font:inherit;font-size:max(16px,var(--wcfs));line-height:1.35;padding:9px 13px;border-radius:20px;border:2px solid #f1c6d4;background:#fff;color:#2b1a30;outline:0;min-height:42px;max-height:120px}
+.wc-in textarea:focus{border-color:#e0446c}
+.wc-send{flex:0 0 auto;width:44px;height:44px;border-radius:50%;border:0;background:#e0446c;color:#fff;font-size:19px;box-shadow:0 3px 10px rgba(224,68,108,.4)}
+.hb .wc-dot{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;border-radius:9px;background:#e0446c;color:#fff;font-size:11px;font-style:normal;font-weight:700;line-height:18px;padding:0 4px;box-shadow:0 0 0 2px #fff}
