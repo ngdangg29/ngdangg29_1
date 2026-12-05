@@ -1436,3 +1436,31 @@ body.dv5on .toast{bottom:calc(312px + env(safe-area-inset-bottom,0px))}
 .cr5-chip span{overflow:hidden;white-space:nowrap;flex:1;min-width:0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
 .cr5-chip i{display:inline-block;font-style:normal;padding-left:100%;animation:cr5m 10s linear infinite}
 .cr5-s{flex-wrap:nowrap!important;align-items:center}.cr5-s input{flex:1;min-width:0}.cr5-s .btn{flex:none;width:48px;min-height:44px}
+/* ===== 4.26: mật độ thế giới ===== */
+.dn6{background:var(--card,#fff);border-radius:14px;padding:10px 12px;box-shadow:0 1px 6px rgba(0,0,0,.06)}
+.dn6-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.dn6-h b{font-size:15px}
+.dn6-r{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:8px}
+.dn6-r button{border:0;border-radius:10px;padding:8px 2px;font:inherit;font-size:12px;font-weight:700;background:rgba(224,68,108,.08);color:inherit}
+.dn6-r button.on{background:var(--rose,#e0446c);color:#fff}
+/* ===== 4.26: tương tác online ===== */
+#ar419 .ol6-st{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:2px 0 4px}#ar419 .ol6-st[hidden]{display:none}
+#ar419 .ol6-st span{background:rgba(224,68,108,.1);color:var(--ink,#2b1a30);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700}
+#ar419 .ol6-pn{position:absolute;left:8px;right:8px;top:54px;z-index:30;background:var(--card,#fff);border-radius:18px;padding:12px;box-shadow:0 10px 30px rgba(0,0,0,.25);display:flex;flex-direction:column;gap:8px;max-height:calc(100% - 70px);overflow:auto}
+#ar419 .ol6-er{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}#ar419 .ol6-er button{border:0;background:rgba(224,68,108,.08);border-radius:12px;font-size:24px;padding:6px 0}
+#ar419 .ol6-er button:active{transform:scale(.85)}
+#ar419 .ol6-g{display:flex;gap:6px;flex-wrap:wrap}#ar419 .ol6-g .btn{flex:1;min-width:96px}
+#ar419 .ol6-f{gap:6px;flex-wrap:nowrap}#ar419 .ol6-f input{flex:1;min-width:0}
+#ar419 .ol6-h{font-size:13px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#ar419 .ol6-fx{position:absolute;inset:0;pointer-events:none;z-index:40;overflow:hidden}
+#ar419 .ol6-fx span{position:absolute;bottom:12%;animation:ol6up 2.2s ease-out forwards;filter:drop-shadow(0 3px 6px rgba(0,0,0,.25))}
+@keyframes ol6up{0%{transform:translateY(0) scale(.4);opacity:0}15%{opacity:1;transform:translateY(-30px) scale(1.15)}100%{transform:translateY(-55vh) scale(.9) rotate(12deg);opacity:0}}
+#ar419 .ol6-who{position:absolute;bottom:34%;z-index:2;padding:4px 12px;border-radius:999px;font-size:13px;color:#fff;animation:ol6fd 1.8s ease forwards}#ar419 .ol6-who.me{left:10%;background:#e0446c}#ar419 .ol6-who.pt{right:10%;background:#4361ee}
+@keyframes ol6fd{0%{opacity:0;transform:scale(.6)}15%{opacity:1;transform:scale(1)}80%{opacity:1}100%{opacity:0}}
+#ar419 .ol6-tt{position:absolute;left:50%;top:60px;transform:translateX(-50%);z-index:45;background:rgba(43,26,48,.92);color:#fff;padding:8px 14px;border-radius:12px;font-size:13px;font-weight:600;max-width:90%;text-align:center;transition:opacity .3s}#ar419 .ol6-tt.out{opacity:0}
+#ar419 .ol6-ask{position:absolute;left:12px;right:12px;bottom:70px;z-index:46;background:#fff;border-radius:16px;padding:12px;box-shadow:0 10px 30px rgba(0,0,0,.3);display:flex;flex-direction:column;gap:8px;border:2px solid #e0446c;animation:ol6fd .3s ease}
+#ar419 .ol6-ask .row{gap:8px}#ar419 .ol6-ask .btn{flex:1}
+#ar419 .ol6-res{position:absolute;inset:0;z-index:48;background:rgba(43,26,48,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px}
+#ar419 .ol6-ri{background:#fff;border-radius:18px;padding:16px;text-align:center;max-width:320px;width:100%;display:flex;flex-direction:column;gap:6px;animation:ol6fd .4s ease}
+#ar419 .ol6-re{font-size:44px}
+.ol6-tot{display:flex;justify-content:center;align-items:center;gap:18px}.ol6-tot div{display:flex;flex-direction:column;align-items:center}.ol6-tot b{font-size:34px}.ol6-tot .vs{font-weight:900;color:#e0446c}
+.ol6-hb{height:5px;border-radius:3px;background:#4361ee33;overflow:hidden;margin-top:4px}.ol6-hb i{display:block;height:100%;background:#e0446c}

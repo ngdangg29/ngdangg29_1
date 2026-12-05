@@ -14,7 +14,7 @@ const PN48=[],PE48=[];
 function pedNb48(n){const L=[];PE48.forEach(e=>{if(e.a===n)L.push([e.b,e.k]);else if(e.b===n)L.push([e.a,e.k])});return L}
 function crossOK48(k){const t=(W.t||0)%22;if(k==='cz')return tlState('z')==='r'&&t>=11.2&&t<14.2;if(k==='cx')return tlState('x')==='r'&&t<3.4;return true}
 const PEDC48=['#e63946','#457b9d','#2a9d8f','#ffb703','#8d99ae','#6a4c93','#f4a261','#ff8fab','#06d6a0','#1d3557','#fb8500','#ffffff'];
-function buildPeds48(){const N=traf424()>1?(quality()==='low'?14:quality()==='high'?34:24):(quality()==='low'?5:quality()==='high'?10:7),g=grp48('life');const body=inst48(cap(.2,.5),M('#ffffff'),N,g),head=inst48(sph(.16,10,8),'#f2c9a5',N,g),hair=inst48(sph(.17,8,6),'#3d2b1f',N,g),leg=inst48(rbox(.12,.6,.14,.03,1),'#2b2d42',N*2,g);
+function buildPeds48(){const N=den426N('ppl'),g=grp48('life');const body=inst48(cap(.2,.5),M('#ffffff'),N,g),head=inst48(sph(.16,10,8),'#f2c9a5',N,g),hair=inst48(sph(.17,8,6),'#3d2b1f',N,g),leg=inst48(rbox(.12,.6,.14,.03,1),'#2b2d42',N*2,g);
   [body,head,hair,leg].forEach(m=>{m.castShadow=quality()!=='low';m.userData.dyn=1;m.userData.cs=[0,1,96,86]});const r=seeded(48);
   for(let i=0;i<N;i++){const e=PE48[Math.floor(r()*PE48.length)],f=r(),A=PN48[e.a],B=PN48[e.b];body.setColorAt(i,new THREE.Color(PEDC48[Math.floor(r()*PEDC48.length)]));hair.setColorAt(i,new THREE.Color(['#3d2b1f','#1b1b1b','#7a4b2a','#c9a36b'][Math.floor(r()*4)]));
     LF48.peds.push({a:e.a,b:e.b,k:e.k,f,x:A[0]+(B[0]-A[0])*f,z:A[1]+(B[1]-A[1])*f,v:1.05+r()*.5,ph:r()*6,off:(r()-.5)*.9,wait:0,ry:0,bag:r()<.3})}
@@ -32,7 +32,7 @@ function stepPeds48(dt){const P=LF48.pm;if(!P)return;const me=LV.me,pt=ptOn48(),
 
 /* ---------- 🛵 xe máy ---------- */
 const BL48=[{a:'z',c:-7.3,d:1,s:57,e:136},{a:'z',c:7.3,d:-1,s:136,e:57},{a:'x',c:83.3,d:1,s:-60,e:60},{a:'x',c:76.7,d:-1,s:60,e:-60},{a:'x',c:111.3,d:1,s:-60,e:60},{a:'x',c:104.7,d:-1,s:60,e:-60}];
-function buildBikes48(){const per=traf424()>1?(quality()==='low'?[1,1,1,0,0,1]:[2,2,1,1,1,1]):(quality()==='low'?[1,0,0,0,0,0]:[1,0,1,0,0,0]),N=per.reduce((a,b)=>a+b,0),g=W48.G.life;
+function buildBikes48(){const per=den426P('bike'),N=per.reduce((a,b)=>a+b,0),g=W48.G.life;
   const body=inst48(rbox(.36,.5,1.55,.12,1),M('#ffffff'),N,g),wh=inst48(cyl(.28,.28,.12,10),'#1d1d22',N*2,g),rider=inst48(cap(.2,.42),M('#ffffff'),N,g),hel=inst48(sph(.19,10,8),M('#ffffff'),N,g);[body,wh,rider,hel].forEach(m=>{m.userData.dyn=1;m.userData.cs=[0,1,96,86]});
   const C=['#e63946','#ffb703','#06d6a0','#4cc9f0','#ffffff','#2b2d42','#ff8fab','#c77dff'];let i=0;per.forEach((n,li)=>{const L=BL48[li],len=Math.abs(L.e-L.s);for(let k=0;k<n;k++){LF48.bikes.push({L,p:L.s+L.d*len*(k+.5)/n,v:5,vmax:7+Math.random()*2.5,i});body.setColorAt(i,new THREE.Color(C[(i*3)%C.length]));rider.setColorAt(i,new THREE.Color(PEDC48[(i*5)%PEDC48.length]));hel.setColorAt(i,new THREE.Color(C[(i*5+2)%C.length]));i++}});
   [body,rider,hel].forEach(m=>m.instanceColor.needsUpdate=true);LF48.bm={body,wh,rider,hel}}
@@ -89,7 +89,7 @@ function stepBus48(dt){const B=LF48.bus;if(!B)return;const pt=ptOn48(),me=LV.me;
 /* ---------- 🐦 bồ câu quảng trường ---------- */
 const PLZ48={x:0,z:146,r0:3.2,r1:8.2};
 function plzSpot48(r=Math.random){for(let k=0;k<20;k++){const a=r()*PI48*2,d=PLZ48.r0+r()*(PLZ48.r1-PLZ48.r0),x=PLZ48.x+Math.cos(a)*d,z=PLZ48.z+Math.sin(a)*d;if([[5,146],[-5,146],[0,151]].every(([fx,fz])=>Math.hypot(x-fx,z-fz)>1.5))return [x,z]}return [PLZ48.x+4,PLZ48.z-5]}
-function buildBirds48(){const N=quality()==='low'?10:16,g=W48.G.life,body=inst48(sph(.13,8,6),'#a5adb6',N,g),head=inst48(sph(.075,8,6),'#5c6b73',N,g),wing=inst48(new THREE.PlaneGeometry(.34,.18),new THREE.MeshToonMaterial({color:'#8d99ae',side:THREE.DoubleSide,gradientMap:gradMap()}),N*2,g);
+function buildBirds48(){const N=den426N('bird'),g=W48.G.life,body=inst48(sph(.13,8,6),'#a5adb6',N,g),head=inst48(sph(.075,8,6),'#5c6b73',N,g),wing=inst48(new THREE.PlaneGeometry(.34,.18),new THREE.MeshToonMaterial({color:'#8d99ae',side:THREE.DoubleSide,gradientMap:gradMap()}),N*2,g);
   [body,head,wing].forEach(m=>{m.castShadow=false;m.userData.dyn=1;m.userData.cs=[0,6,146,32]});const r=seeded(7);LF48.birds={body,head,wing,L:[]};for(let i=0;i<N;i++){const [x,z]=plzSpot48(r);LF48.birds.L.push({x,y:0,z,tx:x,tz:z,st:'g',t:r()*3,ry:r()*6,ph:r()*6,fa:0})}}
 function stepBirds48(dt){const F=LF48.birds;if(!F)return;const me=LV.me,t=W.t,feed=LF48.feed&&LF48.feed.t>0;if(feed)LF48.feed.t-=dt;const spd=LF48.spd;
   F.L.forEach((b,i)=>{if(b.st==='g'){b.t-=dt;if(me&&(me.fl||0)===0){const d=Math.hypot(me.x-b.x,me.z-b.z);if((d<3.6&&spd>3.2)||d<.9){F.L.forEach(o=>{if(o.st==='g'&&Math.hypot(o.x-me.x,o.z-me.z)<7){o.st='f';o.t=7+Math.random()*7;o.fa=Math.random()*6;o.rr=9+Math.random()*5;o.hy=7+Math.random()*6}});if(!LF48.flapT||t-LF48.flapT>2){LF48.flapT=t;for(let k=0;k<6;k++)tone(900+Math.random()*700,.05,'triangle',.012,k*.04)}}}

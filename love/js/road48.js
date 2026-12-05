@@ -50,7 +50,7 @@ function buildRoad48(){hwPath48();const g=grp48('hw'),P=HW48.P,H=HW48,step=4;con
 function boothPos48(G){const t=(G.off[1]+G.on[0])/2;return G.side%2===0?{x:t,z:G.c}:{x:G.c,z:t}}
 
 /* ---------- xe chạy trên cao tốc ---------- */
-function buildHwCars48(g){const n=traf424()>1?(quality()==='low'?8:15):(quality()==='low'?3:5),body=inst48(rbox(1.8,.62,4.1,.14,1),new THREE.MeshPhongMaterial({color:'#ffffff',shininess:70}),n,g),cab=inst48(rbox(1.56,.55,2.1,.16,1),new THREE.MeshPhongMaterial({color:'#24303f',shininess:90}),n,g);
+function buildHwCars48(g){const n=den426N('hw'),body=inst48(rbox(1.8,.62,4.1,.14,1),new THREE.MeshPhongMaterial({color:'#ffffff',shininess:70}),n,g),cab=inst48(rbox(1.56,.55,2.1,.16,1),new THREE.MeshPhongMaterial({color:'#24303f',shininess:90}),n,g);
   const C=['#e63946','#f1faee','#457b9d','#ffb703','#2a9d8f','#8d99ae','#ff8fab','#1d3557','#fb8500','#6a4c93','#06d6a0','#ffffff'];W48.hwc={body,cab,L:[]};for(let i=0;i<n;i++){body.setColorAt(i,new THREE.Color(C[i%C.length]));W48.hwc.L.push({s:HW48.L*i/n,ln:i%3,lat:[3.9,0,-3.9][i%3],v:18+Math.random()*10,vm:20+Math.random()*12})}body.instanceColor.needsUpdate=true}
 const HWLN48=[3.9,0,-3.9];
 function stepHwCars48(dt){const C=W48.hwc;if(!C)return;const me=LV.me,mh=W.hw48,o={};C.L.forEach((c,i)=>{let vt=c.vm;C.L.forEach(d=>{if(d===c||d.ln!==c.ln)return;let a=d.s-c.s;if(a<0)a+=HW48.L;if(a<14)vt=Math.min(vt,d.v*(a<7?.6:1))});
