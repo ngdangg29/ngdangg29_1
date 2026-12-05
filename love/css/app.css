@@ -1645,3 +1645,14 @@ body.wp428on{background:var(--bg)}
 #lb7 .lb9-hml{text-align:right;margin-top:4px}#lb7 .lb9-hml i{display:inline-block;width:11px;height:11px;min-width:0;margin:0 1px;vertical-align:middle}
 #lb7 .lb9-bd{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}#lb7 .lb9-bd>div{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;border-radius:12px;background:rgba(127,127,127,.08);text-align:center;filter:grayscale(1);opacity:.5}
 #lb7 .lb9-bd>div.on{filter:none;opacity:1;background:linear-gradient(135deg,rgba(255,214,10,.2),rgba(224,68,108,.12))}#lb7 .lb9-bd b{font-size:26px}#lb7 .lb9-bd small{font-weight:700;font-size:12px}#lb7 .lb9-bd em{font-size:10.5px;opacity:.7;font-style:normal}
+/* 4.30 */
+.hud428 .clk430{pointer-events:auto;width:auto;min-width:0;padding:0 10px;font-size:12px;font-weight:600;white-space:nowrap;height:32px;border-radius:16px}
+.hud428 .fol430{pointer-events:auto}.hud428 .fol430.on{background:#ff5f86;color:#fff}
+.rainglass.g30out{background:none;opacity:.55}
+.lock430{position:absolute;z-index:7;width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.92);box-shadow:0 3px 10px rgba(0,0,0,.2);font-size:20px}.lock430.on{background:#ff5f86;box-shadow:0 0 0 3px #fff,0 3px 12px rgba(255,95,134,.6)}
+.dg30{display:flex;flex-direction:column;gap:8px}.sp30{display:flex;align-items:flex-end;gap:2px;height:70px;background:rgba(0,0,0,.04);border-radius:10px;padding:6px}.sp30 i{flex:1;border-radius:2px 2px 0 0;background:#2a9d8f}.sp30 i.mid{background:#f4a261}.sp30 i.bad{background:#e63946}
+.tb30{width:100%;border-collapse:collapse;font-size:13px}.tb30 td{padding:5px 4px;border-bottom:1px solid rgba(0,0,0,.06)}.tb30 td:last-child{text-align:right;font-weight:600}
+.wx30{display:flex;flex-direction:column;gap:8px}.wx30h{display:flex;gap:10px;align-items:center}.fc30{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.fc30>div{display:flex;flex-direction:column;align-items:center;gap:2px;background:rgba(0,0,0,.04);border-radius:12px;padding:6px 2px;font-size:12px}.fc30 b{font-size:22px}.fc30 small{font-size:11px;opacity:.75}
+.ks30{display:flex;flex-direction:column;gap:4px}.ks30>div{display:flex;justify-content:space-between;gap:8px;font-size:14px;padding:4px 0;border-bottom:1px solid rgba(0,0,0,.06)}.ks30 kbd{font:600 12px ui-monospace,Menlo,monospace;background:rgba(0,0,0,.07);border-radius:6px;padding:2px 8px;white-space:nowrap}
+.g30s .lbl{margin-top:4px}
+.w3d .rainglass.g30out[hidden]{display:block!important}
