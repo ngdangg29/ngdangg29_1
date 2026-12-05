@@ -130,9 +130,9 @@ function lbCoverHtml(b,cls){if(b.cover)return `<div class="lb7-cv ${cls||''}"><i
 function lbPct(b){const p=lbP()[b.id];return p?Math.round(p.pct||0):0}
 function openLib7(tab){if(LB.open)return;LB.open=true;LB.view='lib';if(tab)LB.tab=tab;let el=document.getElementById('lb7');if(!el){el=document.createElement('div');el.id='lb7';document.body.appendChild(el)}
   el.hidden=false;document.body.classList.add('lb7on');try{history.pushState({lb7:1},'')}catch(e){}lbStyle();lbLoadBooks().then(()=>lbRenderLib());lbPartner()}
-function closeLib7(){if(!LB.open)return;lbSaveNow();lbTTSStop();lbAutoStop();LB.open=false;LB.book=null;const el=document.getElementById('lb7');if(el){el.hidden=true;el.innerHTML=''}document.body.classList.remove('lb7on');lbWake(false);try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}}
+function closeLib7(){if(!LB.open)return;lbSaveNow();lbAutoStop();LB.open=false;LB.book=null;const el=document.getElementById('lb7');if(el){el.hidden=true;el.innerHTML=''}document.body.classList.remove('lb7on');lbWake(false);try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}}
 function lbRenderLib(){const el=document.getElementById('lb7');if(!el||!LB.open)return;LB.view='lib';lbWake(false);const T=[['my','📖','Của tôi'],['find','🔎','Khám phá'],['notes','📝','Ghi chú'],['stat','📊','Thống kê']];
-  el.innerHTML=`<div class="lb7-lib"><div class="lb7-hd"><button class="lb7-x" data-lb="close" aria-label="Đóng thư viện">✕</button><h2>📚 Thư viện</h2><button class="lb7-ib" data-lb="import" aria-label="Mở tệp sách">📂</button><input type="file" id="lb7File" accept=".epub,.txt,.html,.htm,.xhtml,.md,application/epub+zip,text/plain,text/html" hidden multiple></div>
+  el.innerHTML=`<div class="lb7-lib"><div class="lb7-hd"><button class="lb7-x" data-lb="close" aria-label="Đóng thư viện">✕</button><h2>📚 Thư viện</h2><button class="lb7-ib" data-lb="import" aria-label="Mở tệp sách">📂</button><input type="file" id="lb7File" accept=".epub,.pdf,.txt,.html,.htm,.xhtml,.md,application/epub+zip,application/pdf,text/plain,text/html" hidden multiple></div>
     <div class="lb7-tabs">${T.map(([k,e,n])=>`<button class="${LB.tab===k?'on':''}" data-lbt="${k}">${e} ${n}</button>`).join('')}</div><div class="lb7-body"></div></div>`;
   el.querySelector('#lb7File').onchange=async e=>{const fs=[...e.target.files];e.target.value='';for(const f of fs){toast('📥 Đang nhập '+f.name+'…');try{const b=await lbImportFile(f);toast('✅ Đã thêm “'+b.title+'”')}catch(x){toast('⚠️ '+x.message)}}LB.tab='my';lbRenderLib()};
   lbBody()}
@@ -171,13 +171,13 @@ function lbLeft(b){const p=lbP()[b.id];if(!p||!b.wc||!b.wc.length)return '';cons
 const lbDay=(o=0)=>{const d=new Date(Date.now()+o*864e5);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 function lbSt(){return {d:{},tot:0,wpm:220,...(ls.get('lb7st',{})||{})}}
 const lbGoal=()=>ls.get('lb7goal',20);
-setInterval(()=>{if(!LB.open||LB.view!=='read'||document.hidden||Date.now()-LB.act>120000)return;const s=lbSt(),k=lbDay();const before=s.d[k]||0;s.d[k]=before+5;s.tot+=5;const ks=Object.keys(s.d).sort();while(ks.length>120)delete s.d[ks.shift()];ls.set('lb7st',s);
+setInterval(()=>{if(!LB.open||LB.view!=='read'||document.hidden||Date.now()-LB.act>120000)return;const s=lbSt(),k=lbDay();const before=s.d[k]||0;s.d[k]=before+5;s.tot+=5;const ks=Object.keys(s.d).sort();while(ks.length>400)delete s.d[ks.shift()];ls.set('lb7st',s);
   const g=lbGoal()*60;if(before<g&&s.d[k]>=g){toast('🎉 Đạt mục tiêu đọc '+lbGoal()+' phút hôm nay!');try{sfx('fanfare')}catch(e){}}},5000);
 function lbWpm(words,sec){if(sec<20||sec>1800||words<30)return;const w=words/(sec/60);if(w<60||w>900)return;const s=lbSt();s.wpm=Math.round((s.wpm||220)*.85+w*.15);ls.set('lb7st',s)}
 /* ---------- chia sẻ đang đọc với người ấy ---------- */
 function lbPartner(){try{const o=(S.state&&S.state.lib7)||{};LB.ptr=o[partner()]||null;if(LB.ptr&&Date.now()-(LB.ptr.at||0)>7*864e5)LB.ptr=null}catch(e){LB.ptr=null}}
 function lbShare(force){const b=LB.book;if(!b||!S.state||!S.me)return;const n=Date.now();if(!force&&n-LB.pt<60000)return;LB.pt=n;const p=lbP()[b.id]||{};
-  try{setState({lib7:{[S.me]:{t:b.title,a:b.author||'',p:Math.round(p.pct||0),src:b.src&&b.src.k!=='file'?b.src:null,at:n}}},{silent:true})}catch(e){}}
+  try{setState({lib7:{[S.me]:{t:b.title,a:b.author||'',p:Math.round(p.pct||0),ch:LB.ch,f:+lbFrac().toFixed(4),src:b.src&&b.src.k!=='file'?b.src:null,at:n}}},{silent:true})}catch(e){}}
 /* ================= máy đọc ================= */
 function lbStyle(){const s=lbS(),th=LB_TH[s.theme]||LB_TH.paper,el=document.getElementById('lb7');if(!el)return;lbFont(s.font);const st=el.style;
   st.setProperty('--lbg',th[1]);st.setProperty('--lfg',th[2]);st.setProperty('--lmu',th[3]);st.setProperty('--lff',(LB_F[s.font]||LB_F.sys)[1]);st.setProperty('--lfs',s.size+'px');st.setProperty('--llh',s.lh);
@@ -241,12 +241,12 @@ addEventListener('keydown',e=>{if(!LB.open)return;const tg=e.target&&e.target.ta
   else if(e.key==='Escape')closeLib7()},true);
 addEventListener('keyup',e=>{if(LB.open)e.stopPropagation()},true);
 addEventListener('resize',()=>{if(LB.open&&LB.view==='read'){clearTimeout(LB.rzT);LB.rzT=setTimeout(()=>lbLayout(),200)}});
-addEventListener('popstate',()=>{if(!LB.open)return;if(LB.view==='read'){lbSaveNow();lbTTSStop();lbAutoStop();LB.book=null;lbRenderLib();try{history.pushState({lb7:1},'')}catch(e){}}else closeLib7()});
+addEventListener('popstate',()=>{if(!LB.open)return;if(LB.view==='read'){lbSaveNow();lbAutoStop();LB.book=null;lbRenderLib();try{history.pushState({lb7:1},'')}catch(e){}}else closeLib7()});
 document.addEventListener('visibilitychange',()=>{if(!LB.open)return;if(document.hidden)lbSaveNow();else if(LB.view==='read')lbWake(true)});
 async function lbWake(on){try{if(on&&lbS().wake&&'wakeLock' in navigator&&!document.hidden){if(!LB.wake)LB.wake=await navigator.wakeLock.request('screen')}else if(!on&&LB.wake){await LB.wake.release();LB.wake=null}}catch(e){LB.wake=null}}
 /* ---------- nút trên thanh ---------- */
 function lbAct(k,x){const b=LB.book;
-  if(k==='back'){lbSaveNow();lbTTSStop();lbAutoStop();LB.book=null;lbRenderLib();return}
+  if(k==='back'){lbSaveNow();lbAutoStop();LB.book=null;lbRenderLib();return}
   if(k==='nch'&&b)return lbOpenCh(LB.ch+1,0);if(k==='pch'&&b)return lbOpenCh(LB.ch-1,0);
   if(k==='bm')return lbBmToggle();if(k==='toc')return lbPanel('toc');if(k==='aa')return lbPanel('aa');if(k==='find')return lbPanel('find');if(k==='more')return lbPanel('more')}
 /* ---------- bảng trượt ---------- */
@@ -269,7 +269,7 @@ function lbAaP(){const s=lbS(),pn=$lb('.lb7-pn');const rg=(k,n,a,z,st,fmt)=>`<la
     ${rg('lh','Giãn dòng',1.2,2.4,.05,v=>(+v).toFixed(2))}${rg('mg','Lề trang',2,18,1,v=>v+'%')}${rg('ps','Cách đoạn',0,1.6,.1,v=>(+v).toFixed(1))}${rg('ind','Thụt đầu dòng',0,3,.1,v=>(+v).toFixed(1))}
     ${rg('ls','Giãn chữ',-.02,.12,.01,v=>(+v).toFixed(2))}${rg('wt','Độ đậm chữ',300,600,50)}${rg('mw','Độ rộng dòng (chế độ cuộn)',420,1100,20,v=>v+'px')}
     <div class="lb7-lbl">Bố cục</div><div class="g-chips"><button class="chip ${s.flow==='page'?'on':''}" data-fl="page">📖 Lật trang</button><button class="chip ${s.flow==='scroll'?'on':''}" data-fl="scroll">📜 Cuộn dọc</button>${tg('two','Hai trang khi màn rộng')}${tg('just','Căn đều hai bên')}${tg('hyph','Ngắt từ')}</div>
-    <div class="lb7-lbl">Hiệu ứng lật</div><div class="g-chips">${[['slide','Trượt'],['fade','Mờ dần'],['none','Không']].map(([k,n])=>`<button class="chip ${s.anim===k?'on':''}" data-an="${k}">${n}</button>`).join('')}</div>
+    <div class="lb7-lbl">Hiệu ứng lật</div><div class="g-chips">${[['slide','Trượt'],['curl','Lật cong như giấy'],['fade','Mờ dần'],['none','Không']].map(([k,n])=>`<button class="chip ${s.anim===k?'on':''}" data-an="${k}">${n}</button>`).join('')}</div>
     <div class="lb7-lbl">Ánh sáng</div>${rg('dim','Giảm sáng',0,.7,.05,v=>Math.round(v*100)+'%')}${rg('warm','Ánh sáng ấm (đọc đêm)',0,.5,.05,v=>Math.round(v*200)+'%')}
     <div class="g-chips">${tg('stat','Thanh trạng thái')}${tg('wake','Giữ màn hình sáng')}</div>
     <div class="lb7-lbl">Bộ có sẵn</div><div class="g-chips">${[['Mặc định',{}],['Dễ đọc',{font:'bvp',size:21,lh:1.8,ps:.8,ind:0,ls:.02,just:0,mg:7}],['Cổ điển',{font:'lit',size:19,lh:1.6,ps:0,ind:1.6,just:1,theme:'sepia'}],['Gọn & nhiều chữ',{font:'noto',size:16,lh:1.45,ps:.3,ind:1.2,mg:4}],['Đọc đêm',{theme:'oled',dim:.15,warm:.2}]].map(([n,o],i)=>`<button class="chip" data-pre="${i}">${n}</button>`).join('')}</div></div>`;
