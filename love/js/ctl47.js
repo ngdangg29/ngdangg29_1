@@ -169,7 +169,7 @@ function spdTick47(dt){const me=LV.me;if(!me)return;let k=1;if(c47('walk','norm'
 
 /* ---------- 17. Cử chỉ: xoay 2 ngón, chạm 3 ngón chụp ảnh · độ nhạy & đảo trục camera ---------- */
 function wrapBind47(w){if(!w||w._c47)return;w._c47=1;const P=new Map();let ang0=null,t3=0;
-  w.addEventListener('pointerdown',e=>{if(e.target.closest('.hb,.joy-zone,.edit-bar,.say-bar,.hud-pt,.lay47b,.pe47,.mp47n,.tut47,.gd47'))return;P.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  w.addEventListener('pointerdown',e=>{if(e.target.closest('.hb,.joy-zone,.edit-bar,.say-bar,.hud-pt,.lay47b,.pe47,.mp47n,.tut47,.gd47,button,input,select,textarea,.car-hud,.drv,.hw48,.rd410h,.dv5x'))return;P.set(e.pointerId,{x:e.clientX,y:e.clientY});
     if(P.size===2){const [a,b]=[...P.values()];ang0=Math.atan2(b.y-a.y,b.x-a.x)}if(P.size===3)t3=performance.now()});
   w.addEventListener('pointermove',e=>{const p=P.get(e.pointerId);if(!p)return;p.x=e.clientX;p.y=e.clientY;
     if(P.size===2&&ang0!=null&&c47('twist')){const [a,b]=[...P.values()],an=Math.atan2(b.y-a.y,b.x-a.x),d=wrapA47(an-ang0);ang0=an;if(Math.abs(d)<.5){W.yaw+=d;tutHit47('cam')}}});

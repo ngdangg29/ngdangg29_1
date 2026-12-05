@@ -1401,3 +1401,24 @@ body.cf-rot .toast{left:64px;top:50%;bottom:auto;transform:translate(-50%,-50%) 
 #ar419 .lt5g{background:#22223b;gap:5px;padding:6px}#ar419 .lt5{background:#4a4e69!important;border-radius:10px!important}#ar419 .lt5.on{background:#ffe066!important;box-shadow:0 0 14px #ffd60a}
 #ar419 .lt5m{display:flex;flex-direction:column;align-items:center;gap:3px;margin-top:8px}#ar419 .lt5m small{font-size:11px;opacity:.7}#ar419 .lt5m div{display:grid;gap:2px;width:70px}#ar419 .lt5m i{aspect-ratio:1;background:#4a4e69;border-radius:2px}#ar419 .lt5m i.on{background:#ffd60a}
 #ar419 .mx5g{background:#3c096c;gap:5px;padding:6px}#ar419 .mx5{background:#5a189a!important;border-radius:10px!important;transition:background .12s}#ar419 .mx5.lit{background:#ffd60a!important;box-shadow:0 0 14px #ffd60a}#ar419 .mx5.ok{background:#52b788!important}#ar419 .mx5.bad{background:#e63946!important}
+/* ===== 4.25: lái xe gọn ===== */
+.w3d.driving .hud-tr [data-h=edit],.w3d.driving .hud-tr [data-h=shop],.w3d.driving .hud-tr [data-h=car],.w3d.driving .hud-tr [data-h=cam],
+.w3d.riding .hud-tr [data-h=edit],.w3d.riding .hud-tr [data-h=shop],.w3d.riding .hud-tr [data-h=car],.w3d.riding .hud-tr [data-h=cam]{display:none!important}
+.w3d.driving .needs-hud,.w3d.driving #dj410{display:none!important}
+.hud-tr .hb.dv5-out{background:linear-gradient(160deg,#ff7a9a,#e0446c);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1;font-size:17px;box-shadow:0 3px 10px rgba(224,68,108,.45)}
+.hb.dv5-out small{font-size:8.5px;font-weight:800;letter-spacing:.2px}
+.car-hud.dv5{gap:5px;padding:5px 6px 5px 10px}
+.w3d.driving .car-hud.dv5{left:12px;transform:none;bottom:calc(env(safe-area-inset-bottom) + 166px)}
+.car-hud.dv5 button{width:38px;height:38px;min-height:0;padding:0;font-size:18px;background:rgba(255,255,255,.92);color:#2b1a30;box-shadow:0 1px 4px rgba(0,0,0,.18);display:grid;place-items:center;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.car-hud.dv5 button.go{width:auto;padding:0 14px;font-size:14px;background:var(--rose,#e0446c);color:#fff}
+.car-hud.dv5 button:active{transform:scale(.9)}
+.dv5-spd{display:grid;grid-template-columns:auto auto;align-items:center;column-gap:4px;min-width:74px;margin-right:2px;font-variant-numeric:tabular-nums}
+.dv5-spd b{font-size:24px;font-weight:900;line-height:1;text-align:right;min-width:34px}
+.dv5-spd span{display:flex;flex-direction:column;align-items:flex-start;gap:2px}.dv5-spd small{font-size:9px;opacity:.8;line-height:1}
+.dv5-spd em{font-style:normal;font-weight:900;font-size:11px;border-radius:5px;padding:0 5px;line-height:15px;background:#fff;color:#2b1a30}
+.dv5-spd em.gD{background:#3cc98a;color:#fff}.dv5-spd em.gR{background:#ff6b6b;color:#fff}
+.dv5-spd i{grid-column:1/3;height:3px;border-radius:2px;background:rgba(255,255,255,.2);overflow:hidden;margin-top:3px}
+.dv5-spd u{display:block;height:100%;width:0;background:linear-gradient(90deg,#3cc98a,#ffd166,#ff6b6b);transition:width .1s linear}
+.dv5-tx{font-size:13px;padding:0 4px;white-space:nowrap}
+.drv[data-ctl=btn] .drv-btns{touch-action:none;border-radius:24px}
+body.dv5on .toast{bottom:calc(312px + env(safe-area-inset-bottom,0px))}

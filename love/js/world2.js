@@ -33,7 +33,7 @@ function bindHud(w){
   const end=e=>{if(e.pointerId!==id)return;id=null;W.joy.x=W.joy.y=0;W.joy.active=false;knob.style.transform='';base.classList.remove('on')};z.addEventListener('pointerup',end);z.addEventListener('pointercancel',end);
   // kéo để xoay camera, chụm 2 ngón để phóng to; chạm nhanh để đi tới
   const pts=new Map();let downAt=null,pinch0=0;
-  w.addEventListener('pointerdown',e=>{if(e.target.closest('.hb,.joy-zone,.edit-bar,.say-bar,.hud-pt'))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});downAt={x:e.clientX,y:e.clientY,t:performance.now(),moved:false};if(pts.size===2){const [a,b]=[...pts.values()];pinch0=Math.hypot(a.x-b.x,a.y-b.y)}});
+  w.addEventListener('pointerdown',e=>{if(e.target.closest('.hb,.joy-zone,.edit-bar,.say-bar,.hud-pt,button,input,select,textarea,a,label,.car-hud,.drv,.hw48,.rd410h,.dv5x'))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});downAt={x:e.clientX,y:e.clientY,t:performance.now(),moved:false};if(pts.size===2){const [a,b]=[...pts.values()];pinch0=Math.hypot(a.x-b.x,a.y-b.y)}});
   w.addEventListener('pointermove',e=>{const p=pts.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
     if(pts.size===2){const [a,b]=[...pts.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(pinch0){W.dist=clamp(W.dist*pinch0/d,3,22);pinch0=d}return}
     if(downAt&&Math.hypot(e.clientX-downAt.x,e.clientY-downAt.y)>8)downAt.moved=true;

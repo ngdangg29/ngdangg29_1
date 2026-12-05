@@ -104,7 +104,7 @@ function carDrive(vx,vz,dt,mag){const me=LV.me,max=CAR_SPD[carSkin(S.me).m]*(W.r
 function enterCar(){const me=LV.me;if(!me||!W.ready){toast('Mở Biệt thự 3D để lái xe');return}if(me.act==='car')return;if(me.act)standUp();
   if(me.fl>0||inHouseXZ(me.x,me.z)){me.fl=0;me.x=-2.2;me.z=22;me.ry=Math.PI;toast('🚗 Xe đã đỗ sẵn ngoài sân')}
   me.act='car';me.sitOn=null;me.seatY=null;W.carV=0;W.carOut={x:me.x,z:me.z};W.carH=me.ry;W.carPrev=null;livePublish3D(true);sfx('jump');carHorn(1);
-  toast(`${CAR_M[carSkin(S.me).m].e} Lên xe! Joystick để lái · giữ chạy để tăng tốc · nút lớn để xuống`)}
+  toast(`${CAR_M[carSkin(S.me).m].e} Lên xe! GA để chạy · PHANH (giữ để lùi) · ⏏️ Xuống xe ở góc phải`)}
 function exitCar(){const me=LV.me;if(!me||me.act!=='car'&&me.act!=='ride')return;me.act='';W.carV=0;me.x+=Math.cos(me.ry)*1.2;me.z-=Math.sin(me.ry)*1.2;livePublish3D(true);sfx('tap')}
 (function(){const _j=jump;jump=function(){const me=LV.me;if(me&&(me.act==='car'||me.act==='ride')){exitCar();return}_j()}})();
 function carHorn(soft){const h=carSkin(S.me).hn,v=soft?.03:.07;
