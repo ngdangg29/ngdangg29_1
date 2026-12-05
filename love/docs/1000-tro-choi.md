@@ -5,7 +5,7 @@ Sảnh trò chơi online trước đợt này có 113 trò. Mỗi đợt thêm 5
 | Đợt | Bản | Số trò | Trạng thái |
 |---|---|---|---|
 | 1 | 4.32 | 50 | ✅ đã làm |
-| 2 | — | 50 | ⏳ chờ |
+| 2 | 4.33 | 37 | ✅ đã làm (bổ sung cho sảnh tròn 200 trò) |
 | 3 | — | 50 | ⏳ chờ |
 | 4 | — | 50 | ⏳ chờ |
 | 5 | — | 50 | ⏳ chờ |
@@ -90,3 +90,54 @@ Sảnh trò chơi online trước đợt này có 113 trò. Mỗi đợt thêm 5
 50. 📈 Xếp số tăng dần
 
 Ghi chú: câu hỏi của các trò đua đáp được sinh bằng thuật toán (đáp án luôn tính đúng) hoặc lấy từ dữ liệu kiến thức phổ thông cố định (quốc kỳ, thủ đô, hành tinh…). Chơi 2 máy qua kết nối trực tiếp; chơi 1 máy thì hai người thay phiên.
+
+## Đợt 2 (bản 4.33) — 37 trò, sảnh tròn 200 trò
+
+### 📚 Đua đáp & kiến thức — 23 trò
+
+1. 🧮 ƯCLN & BCNN
+2. ➗ Dấu hiệu chia hết
+3. 🌡️ Số nguyên âm
+4. 🔟 Số thập phân
+5. ⚖️ Điền dấu so sánh
+6. 📊 Trung bình cộng
+7. 📐 Góc & tam giác
+8. ⚡ Lũy thừa
+9. 🗓️ Ngày tháng & năm nhuận
+10. 🚗 Quãng đường – vận tốc
+11. 📦 Thể tích hình khối
+12. 🍰 Chia theo tỉ lệ
+13. 🧾 Tiền thối lại
+14. 💪 Cơ thể (tiếng Anh)
+15. 👩‍🚒 Nghề nghiệp (tiếng Anh)
+16. 🏃 Động từ tiếng Anh
+17. ⏪ Quá khứ bất quy tắc
+18. 🌍 Nước nào châu nào?
+19. 🧊 Mặt, đỉnh, cạnh
+20. ➕ Điền dấu phép tính
+21. ✍️ Chính tả tiếng Anh
+22. 🔢 Hàng của chữ số
+23. 🍪 Phép chia có dư
+
+### 🪨 Bốc sỏi & toán chiến thuật — 5 trò
+
+24. 💎 Bốc số chính phương
+25. 🔋 Bốc lũy thừa 2
+26. 🏔️ Leo tới đích
+27. 🪙 Đẩy xu về bến
+28. ✖️ Nhân tới đích
+
+### ♟️ Cờ bàn — 5 trò
+
+29. 🐄 Bò & cừu
+30. 🌲 Trồng cây thưa
+31. 🎭 Caro tự chọn
+32. 💥 Nguyên tử bùng nổ
+33. ➖ Ba dấu liền
+
+### 🎲 Xúc xắc & bài — 4 trò
+
+34. 🎰 Ghép số
+35. 💯 Bài 99
+36. 📦 Đóng hộp số
+37. 🎲 Đôi xúc xắc 50

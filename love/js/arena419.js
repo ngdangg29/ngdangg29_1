@@ -63,7 +63,7 @@ function arCvPaint(c){const {w,h}=arCvSize(c),x=c.getContext('2d');x.setTransfor
 function arCvBind(c){const pos=e=>{const r=c.getBoundingClientRect();return {x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height}};let sw=null;
   c.addEventListener('pointerdown',e=>{e.preventDefault();try{c.setPointerCapture(e.pointerId)}catch(x){}const p=pos(e);sw=p;AR.g.ptr&&AR.g.ptr('down',p)});c.addEventListener('pointermove',e=>{const p=pos(e);AR.g.ptr&&AR.g.ptr('move',p,sw)});
   c.addEventListener('pointerup',e=>{const p=pos(e);AR.g.ptr&&AR.g.ptr('up',p,sw);sw=null})}
-function arGrid(el,w,h,cell,html,cls){const sz=Math.max(16,Math.floor(Math.min(el.clientWidth||340,440,innerHeight-210)/w));el.innerHTML=`<div class="ar-g ${cls||''}" style="grid-template-columns:repeat(${w},${sz}px);grid-auto-rows:${sz}px;font-size:${Math.floor(sz*.62)}px">${html(sz)}</div>`;return sz}
+function arGrid(el,w,h,cell,html,cls){const sz=Math.max(16,Math.floor((Math.min(el.clientWidth||340,440,innerHeight-210)-14-3*(w-1))/w));/* 4.33: trừ khoảng cách ô + lề để bàn không tràn mép */el.innerHTML=`<div class="ar-g ${cls||''}" style="grid-template-columns:repeat(${w},${sz}px);grid-auto-rows:${sz}px;font-size:${Math.floor(sz*.62)}px">${html(sz)}</div>`;return sz}
 /* ---------- bộ giao diện ---------- */
 const PC9=[['xo','❌ ⭕',['❌','⭕']],['love','💖 💙',['💖','💙']],['pet','🐱 🐶',['🐱','🐶']],['fl','🌸 🍀',['🌸','🍀']],['sky','☀️ 🌙',['☀️','🌙']],['fr','🍓 🫐',['🍓','🫐']],['roy','👑 💎',['👑','💎']],['ele','🔥 ❄️',['🔥','❄️']],['cake','🍰 🍩',['🍰','🍩']],['boo','👻 🎃',['👻','🎃']]];
 const pc9=(p,s,w)=>(PC9.find(t=>t[0]===p.th)||PC9[0])[2][s.pl.indexOf(w)];
