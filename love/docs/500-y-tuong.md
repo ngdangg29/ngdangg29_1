@@ -96,49 +96,49 @@ Mỗi nhóm 20 ý; ★ = 10 ý ưu tiên. ✅ = đã có/đã làm · ⏳ = đã
 
 ## 5. 🖥️ Giao diện & HUD
 
-81. ★ Ẩn/hiện từng thành phần HUD — ⏳ đã duyệt, đang làm
-82. ★ Sáng/tối theo hệ thống — ⏳ đã duyệt, đang làm
-83. ★ Chủ đề màu giao diện tự chọn — ⏳ đã duyệt, đang làm
-84. ★ Cỡ chữ toàn app — ⏳ đã duyệt, đang làm
-85. ★ Tìm kiếm chức năng có gợi ý gần đây — ⏳ đã duyệt, đang làm
-86. ★ Menu tròn khi giữ nút — ⏳ đã duyệt, đang làm
+81. ★ Ẩn/hiện từng thành phần HUD — ✅ 4.31
+82. ★ Sáng/tối theo hệ thống — ✅ 4.31
+83. ★ Chủ đề màu giao diện tự chọn — ✅ 4.31
+84. ★ Cỡ chữ toàn app — ✅ 4.31
+85. ★ Tìm kiếm chức năng có gợi ý gần đây — ✅ 4.31
+86. ★ Menu tròn khi giữ nút — ✅ 4.31
 87. ★ Hướng dẫn người mới có thể bỏ qua — ❌ không chọn
-88. ★ Mẹo ngẫu nhiên khi tải — ⏳ đã duyệt, đang làm
-89. ★ Thông báo nhỏ không che màn — ⏳ đã duyệt, đang làm
-90. ★ Ghim chức năng yêu thích lên thanh nhanh — ⏳ đã duyệt, đang làm
-91. Màn hình chờ đẹp có tiến độ — ⏳ đã duyệt, đang làm
-92. Chuyển cảnh mượt — ⏳ đã duyệt, đang làm
-93. Bố cục tối ưu cho máy tính bảng/xoay ngang — ⏳ đã duyệt, đang làm
-94. Vuốt cạnh để quay lại — ⏳ đã duyệt, đang làm
-95. Bộ biểu tượng thống nhất — ⏳ đã duyệt, đang làm
-96. Bảng "Có gì mới" có ảnh minh hoạ — ⏳ đã duyệt, đang làm
-97. Nhãn tên & khoảng cách tới người ấy — ⏳ đã duyệt, đang làm
-98. Mũi tên chỉ hướng khi người ấy ngoài màn — ⏳ đã duyệt, đang làm
-99. Thẻ hồ sơ nhỏ khi chạm nhân vật — ⏳ đã duyệt, đang làm
-100. Tắt toàn bộ chuyển động (giảm chuyển động) — ⏳ đã duyệt, đang làm
+88. ★ Mẹo ngẫu nhiên khi tải — ✅ 4.31
+89. ★ Thông báo nhỏ không che màn — ✅ đã có
+90. ★ Ghim chức năng yêu thích lên thanh nhanh — ✅ đã có
+91. Màn hình chờ đẹp có tiến độ — ✅ 4.31
+92. Chuyển cảnh mượt — ✅ 4.31
+93. Bố cục tối ưu cho máy tính bảng/xoay ngang — ✅ 4.31
+94. Vuốt cạnh để quay lại — ✅ 4.31
+95. Bộ biểu tượng thống nhất — ✅ 4.31
+96. Bảng "Có gì mới" có ảnh minh hoạ — ✅ 4.31
+97. Nhãn tên & khoảng cách tới người ấy — ✅ 4.31
+98. Mũi tên chỉ hướng khi người ấy ngoài màn — ✅ đã có
+99. Thẻ hồ sơ nhỏ khi chạm nhân vật — ✅ 4.31
+100. Tắt toàn bộ chuyển động (giảm chuyển động) — ✅ 4.31
 
 ## 6. 🗺️ Bản đồ & di chuyển
 
-101. ★ Bản đồ lớn có lớp: địa điểm, nhiệm vụ, người ấy — ⏳ đã duyệt, đang làm
-102. ★ Cắm ghim riêng trên bản đồ — ⏳ đã duyệt, đang làm
-103. ★ Dẫn đường bằng mũi tên trên mặt đất — ⏳ đã duyệt, đang làm
-104. ★ Dịch chuyển nhanh giữa các trạm đã mở — ⏳ đã duyệt, đang làm
-105. ★ Khu mới: núi tuyết — ⏳ đã duyệt, đang làm
-106. ★ Khu mới: đảo nhiệt đới — ⏳ đã duyệt, đang làm
-107. ★ Khu mới: làng quê Việt (đình, chợ quê, cánh đồng) — ⏳ đã duyệt, đang làm
-108. ★ Khu mới: phố cổ đèn lồng — ⏳ đã duyệt, đang làm
-109. ★ Công viên giải trí (đu quay, tàu lượn) — ⏳ đã duyệt, đang làm
-110. ★ Sân bay nhỏ, máy bay bay giữa các khu — ⏳ đã duyệt, đang làm
-111. Tàu điện chạy vòng thành phố — ⏳ đã duyệt, đang làm
-112. Phà/thuyền qua sông — ⏳ đã duyệt, đang làm
-113. Vùng chưa khám phá phủ sương trên bản đồ — ⏳ đã duyệt, đang làm
-114. Điểm ngắm cảnh có ảnh mẫu — ⏳ đã duyệt, đang làm
-115. La bàn & toạ độ — ⏳ đã duyệt, đang làm
-116. Đường đi bộ ven biển, đường mòn núi — ⏳ đã duyệt, đang làm
-117. Biển giới thiệu câu chuyện từng địa danh — ⏳ đã duyệt, đang làm
-118. Bản đồ nhỏ xoay theo hướng nhìn — ⏳ đã duyệt, đang làm
-119. Ký hiệu toà nhà theo loại (ăn, mua, chơi) — ⏳ đã duyệt, đang làm
-120. Gửi vị trí trong game cho người ấy kèm lời nhắn — ⏳ đã duyệt, đang làm
+101. ★ Bản đồ lớn có lớp: địa điểm, nhiệm vụ, người ấy — ✅ 4.31
+102. ★ Cắm ghim riêng trên bản đồ — ✅ 4.31
+103. ★ Dẫn đường bằng mũi tên trên mặt đất — ✅ đã có
+104. ★ Dịch chuyển nhanh giữa các trạm đã mở — ✅ đã có
+105. ★ Khu mới: núi tuyết — ✅ đã có
+106. ★ Khu mới: đảo nhiệt đới — ✅ đã có
+107. ★ Khu mới: làng quê Việt (đình, chợ quê, cánh đồng) — ✅ 4.31
+108. ★ Khu mới: phố cổ đèn lồng — ✅ đã có
+109. ★ Công viên giải trí (đu quay, tàu lượn) — ✅ đã có
+110. ★ Sân bay nhỏ, máy bay bay giữa các khu — ✅ 4.31
+111. Tàu điện chạy vòng thành phố — ✅ đã có
+112. Phà/thuyền qua sông — ✅ đã có
+113. Vùng chưa khám phá phủ sương trên bản đồ — ✅ đã có (vùng mờ trên bản đồ lớn)
+114. Điểm ngắm cảnh có ảnh mẫu — ✅ 4.31
+115. La bàn & toạ độ — ✅ 4.31
+116. Đường đi bộ ven biển, đường mòn núi — ✅ 4.31
+117. Biển giới thiệu câu chuyện từng địa danh — ✅ 4.31
+118. Bản đồ nhỏ xoay theo hướng nhìn — ✅ đã có
+119. Ký hiệu toà nhà theo loại (ăn, mua, chơi) — ✅ 4.31
+120. Gửi vị trí trong game cho người ấy kèm lời nhắn — ✅ 4.31
 
 ## 7. 🏡 Nhà & xây dựng
 
