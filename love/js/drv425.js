@@ -37,7 +37,7 @@ carHud=function(){const w=W.wrap;if(!w)return;const me=LV.me;
     el.addEventListener('click',e=>{const b=e.target.closest('[data-car]');if(!b)return;e.stopPropagation();dv5Do(b.dataset.car)})}
   el.hidden=false;const key=st+'|'+drvCam()+'|'+(st==='near'||st==='ride'?nm(partner()):'');
   if(el.dataset.k!==key){el.dataset.k=key;el.dataset.st=st;const ci=(DCAMS.find(x=>x[0]===drvCam())||DCAMS[0])[1].split(' ')[0];
-    el.innerHTML=st==='drive'?`<div class="dv5-spd"><b>0</b><span><small>km/h</small><em class="gN">N</em></span><i><u></u></i></div><button type="button" data-car="cam" aria-label="Đổi góc nhìn">${ci}</button><button type="button" data-car="horn" aria-label="Bấm còi">📯</button>${dv5Dj()?'<button type="button" data-car="dj" aria-label="Đổi nhạc xe">🎵</button>':''}<button type="button" data-car="menu" aria-label="Thêm tuỳ chọn xe">⋯</button>`
+    el.innerHTML=st==='drive'?`<div class="dv5-spd"><b>0</b><span><small>km/h</small><em class="gN">N</em></span><i><u></u></i></div><button type="button" data-car="cam" aria-label="Đổi góc nhìn">${ci}</button><button type="button" data-car="horn" aria-label="Bấm còi">📯</button>${dv5Dj()?'<button type="button" data-car="dj" aria-label="Radio xe">🎵</button>':''}<button type="button" data-car="menu" aria-label="Thêm tuỳ chọn xe">⋯</button>`
       :st==='ride'?`<span class="dv5-tx">💞 Đi nhờ xe ${esc(nm(partner()))}</span><button type="button" data-car="cam" aria-label="Đổi góc nhìn">${ci}</button>`
       :`<button type="button" data-car="ride" class="go">🚘 Đi nhờ xe ${esc(nm(partner()))}</button>`}
   dv5Spd()};
@@ -47,15 +47,15 @@ function dv5Spd(){const w=W.wrap,el=w&&w.querySelector('#carHud');if(!el||el.dat
   let mx=100;try{mx=CAR_SPD[carSkin(S.me).m]*7*1.2}catch(e){}const p=Math.min(100,kmh/mx*100).toFixed(0)+'%';if(u.style.width!==p)u.style.width=p}
 W.ticks.push(dt=>{DV5.t+=dt;if(DV5.t>.08){DV5.t=0;dv5Spd()}});
 function dv5Menu(){const own=typeof garage==='function'?garage().own||[]:[];
-  const it=[['swap','🔁','Gọi xe khác',()=>openCallCar()],['gar','🎨','Gara & sơn xe',()=>openGarage()]];
+  const it=[['radio','📻','Radio xe',()=>dv5Do('radio')],['swap','🔁','Gọi xe khác',()=>openCallCar()],['gar','🎨','Gara & sơn xe',()=>openGarage()]];
   if(typeof openRide410==='function')it.push(['race','🏁','Đua & xe cộ',()=>openRide410()]);
   it.push(['set','⚙️','Cài đặt lái',()=>openDriveSet()],['out','⏏️','Xuống xe',()=>dv5Do('out')]);
-  const dj=dv5Dj()?`<div class="lbl">🎵 Nhạc trên xe</div><div class="row" style="gap:6px;flex-wrap:wrap">${Object.keys(DJ410).map(k=>`<button class="btn ${k===djSt410()?'':'ghost'} sm" data-dvj="${k}">${DJ410[k][0]} ${k==='off'?'Tắt':esc(DJ410[k][1])}</button>`).join('')}</div>`:'';
+  const dj='';
   openSheet('🚗 Xe của bạn',`<div class="ixg">${it.map(([k,e,n])=>`<button class="btn ghost" data-dvm="${k}"><b style="font-size:24px">${e}</b>${n}</button>`).join('')}</div>
     <div class="lbl">🎥 Góc nhìn</div><div class="row" style="gap:6px;flex-wrap:wrap">${DCAMS.map(([k,n])=>`<button class="btn ${k===drvCam()?'':'ghost'} sm" data-dvc="${k}">${n}</button>`).join('')}</div>${dj}`,()=>{
     document.querySelectorAll('.sheet [data-dvm]').forEach(b=>b.onclick=()=>{const f=it.find(x=>x[0]===b.dataset.dvm);closeSheet();if(f)setTimeout(f[3],60)});
     document.querySelectorAll('.sheet [data-dvc]').forEach(b=>b.onclick=()=>{ls.set('carCam',b.dataset.dvc);DRV.cam=null;closeSheet();carHud()});
-    document.querySelectorAll('.sheet [data-dvj]').forEach(b=>b.onclick=()=>{djSet410(b.dataset.dvj);closeSheet()})})}
+  })}
 /* ---------- 4. bàn lái trượt (kiểu ◀ ▶) ---------- */
 function dv5Pad(c){const p=c&&c.querySelector('#drvBtns');if(!p||p._dv5)return;p._dv5=1;const [L,R]=p.querySelectorAll('button');let id=null;
   const set=e=>{const r=p.getBoundingClientRect(),cx=r.left+r.width/2,hw=Math.max(20,r.width/2);let s=(e.clientX-cx)/(hw*.5);s=Math.max(-1,Math.min(1,s));if(Math.abs(s)<.1)s=0;
