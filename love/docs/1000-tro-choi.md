@@ -27,7 +27,7 @@ Sảnh trò chơi online trước đợt này có 113 trò. Mỗi đợt thêm 5
 
 ## Đợt 1 (bản 4.32) — 50 trò
 
-### 📚 Đua đáp & kiến thức (hai người trả lời song song cùng bộ câu hỏi)
+### 📚 Đua đáp & kiến thức (hai người trả lời song song cùng bộ câu hỏi) — 32 trò
 
 1. ✖️ Bảng cửu chương
 2. ➗ Đua phép chia
@@ -60,10 +60,10 @@ Sảnh trò chơi online trước đợt này có 113 trò. Mỗi đợt thêm 5
 29. 🎨 Màu sắc tiếng Anh
 30. 🔢 Số đếm tiếng Anh
 31. 🗓️ Tháng & thứ tiếng Anh
-
-### 🪨 Bốc sỏi & toán chiến thuật
-
 32. ⚖️ Chẵn hay lẻ?
+
+### 🪨 Bốc sỏi & toán chiến thuật — 9 trò
+
 33. 🚩 Cướp cờ
 34. 🪨 Sỏi cuối thua
 35. 🎰 Bốc 1-3-4
@@ -72,18 +72,18 @@ Sảnh trò chơi online trước đợt này có 113 trò. Mỗi đợt thêm 5
 38. 🎳 Ky đổ
 39. 🌀 Nim Fibonacci
 40. ✂️ Chia đống
-
-### ♟️ Cờ bàn
-
 41. 🪜 Nim bậc thang
+
+### ♟️ Cờ bàn — 5 trò
+
 42. 🟦 Tô màu lan
 43. 🪙 Nhặt xu hai đầu
 44. 🧩 Lát gạch
 45. ❌ Caro không X
-
-### 🎲 Xúc xắc & bài
-
 46. 🙃 Caro ngược
+
+### 🎲 Xúc xắc & bài — 4 trò
+
 47. 🃏 Leo dốc 31
 48. ⚓ Thuyền trưởng
 49. 🎲 Ba cột xúc xắc

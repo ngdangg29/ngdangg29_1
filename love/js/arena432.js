@@ -1,8 +1,8 @@
 /* ================= 4.32: 🕹️ +50 trò chơi online — đợt 1/20 (mục tiêu 1000 trò mới) =================
-   A) 31 trò ĐUA ĐÁP (📚 thể loại mới): hai người nhận CÙNG chuỗi câu hỏi, trả lời song song trên máy mình;
+   A) 32 trò ĐUA ĐÁP (📚 thể loại mới): hai người nhận CÙNG chuỗi câu hỏi, trả lời song song trên máy mình;
       đúng +1, sai −1; ai đủ điểm trước (hoặc nhiều điểm nhất sau 60 giây) thắng. Câu hỏi sinh bằng thuật toán
       (luôn đúng đáp án) hoặc từ dữ liệu phổ thông đã kiểm.
-   B) 10 trò bốc sỏi & toán chiến thuật · C) 5 trò cờ bàn · D) 4 trò xúc xắc & bài. */
+   B) 9 trò bốc sỏi & toán chiến thuật · C) 5 trò cờ bàn · D) 4 trò xúc xắc & bài. */
 if(typeof ARCAT!=='undefined'&&!ARCAT.some(c=>c[0]==='quiz'))ARCAT.push(['quiz','📚 Đua đáp & kiến thức']);
 const sh32=(a,r)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const ri32=(r,a,b)=>a+Math.floor(r()*(b-a+1)),pk32=(r,a)=>a[Math.floor(r()*a.length)];
