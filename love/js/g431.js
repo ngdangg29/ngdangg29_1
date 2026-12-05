@@ -323,7 +323,7 @@ function fly31(z){const me=LV.me;if(!me||!z||typeof rideDef48!=='function')retur
   rideStart48('fly31',0)}
 function noise31(){try{const c=actx();if(!c||!sndOn())return;const o=c.createOscillator(),g=c.createGain();o.type='sawtooth';o.frequency.value=70;g.gain.setValueAtTime(.0001,c.currentTime);g.gain.exponentialRampToValueAtTime(.03,c.currentTime+.8);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+5);o.connect(g).connect(c.destination);o.start();o.stop(c.currentTime+5.1)}catch(e){}}
 /* máy bay cất cánh định kỳ (cảnh nền) */
-function amb31(dt){const me=LV.me;if(!me||!W48.G.east31)return;const A=G31.amb;if(!A){G31.ambT=(G31.ambT||0)+dt;if(G31.ambT>50&&Math.hypot(me.x-300,me.z-100)<240&&!(W48.r&&W48.r.k==='fly31')){G31.ambT=0;const p=plane31('#cfe3ff');p.rotation.y=-Math.PI/2;W.scene.add(p);G31.amb={p,t:0}}return}
+function amb31(dt){const me=LV.me;if(!me||!W48.G.east31)return;const A=G31.amb;if(!A){G31.ambT=(G31.ambT||0)+dt;if(G31.ambT>50&&Math.hypot(me.x-300,me.z-100)<240&&!(W48.r&&/^fly31/.test(W48.r.k))){G31.ambT=0;const p=plane31('#cfe3ff');p.rotation.y=-Math.PI/2;W.scene.add(p);G31.amb={p,t:0}}return}
   A.t+=dt;const t=A.t,s=t<9?.9*t*t:72.9+16.2*(t-9),x=RW31.x1-4-s,y=.1+Math.max(0,s-46)**1.35*.08;A.p.position.set(x,y,RW31.z);A.p.rotation.z=0;A.p.rotation.x=-Math.min(.25,Math.max(0,s-46)*.01);if(A.p.userData.prop)A.p.userData.prop.rotation.z+=dt*40;
   if(t>16){W.scene.remove(A.p);G31.amb=null}}
 

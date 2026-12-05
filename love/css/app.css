@@ -1741,3 +1741,9 @@ html.gon434 .cl413.mini .cl-in b{display:none}html.gon434 .cl413.mini .cl-in{pad
 html.gon434 .wc-feed .wc-l span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 html.gon434 .st431{max-width:min(240px,62%)}
 .q434{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}.q434 .btn{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;min-height:0;font-size:11.5px;line-height:1.15}.q434 b{font-size:22px}
+/* 4.35: bay cùng nhau */
+.fl35{gap:8px;align-items:center;background:#fff0f6;border-radius:12px;padding:8px 10px;font-size:13.5px;margin:6px 0}
+.fi435{position:absolute;left:50%;top:96px;transform:translateX(-50%);z-index:9;width:min(320px,86%);background:rgba(255,255,255,.97);color:#2b1a30;border-radius:16px;padding:10px 12px;box-shadow:0 6px 22px rgba(0,0,0,.25);display:flex;flex-direction:column;gap:4px;text-align:center}
+.fi435 span{font-size:12px;opacity:.75}.fi435 div{display:flex;gap:8px;justify-content:center;margin-top:4px}
+html.gon434 .w3d .rc46{top:auto;bottom:184px;right:10px;width:38px;height:38px;font-size:18px}
+html.gon434 .w3d.r48on .rc46{display:none}
