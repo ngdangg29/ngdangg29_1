@@ -1905,3 +1905,11 @@ html.lh37 .w3d .joy-zone{left:auto;right:0}
 #ar419 .gf38 .cd.bk{background:#5a189a;color:#fff;font-size:40px}#ar419 .gf38 .cd.red{color:#d00000}#ar419 .gf38 .cd i{font-style:normal;position:static;background:none;color:inherit;padding:0}#ar419 .gf38 .cd.pk{cursor:pointer;box-shadow:0 0 0 3px #52b788}
 #ar419 .wh38{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 8px;border-radius:12px;background:#fff8}#ar419 .wh38 small{font-size:11px;opacity:.7}#ar419 .wh38.old{opacity:.7}
 #ar419 .sv38{display:grid;grid-template-columns:1fr 1fr;gap:6px}#ar419 .sv38>div{display:flex;align-items:center;gap:6px;background:#fff8;border-radius:10px;padding:4px 8px}#ar419 .sv38>div>b{font-size:22px}#ar419 .sv38>div>b.red{color:#d00000}#ar419 .sv38 small{font-size:11px;opacity:.75}#ar419 .sv38 .cds{flex-wrap:nowrap;align-items:center}#ar419 .sv38 i{font-style:normal}
+/* 4.39: bộ trộn & chất lượng âm thanh */
+.scrim.mx9top{z-index:1400}
+.mx9r{gap:8px;align-items:center}.mx9r span{width:132px;flex:none}.mx9r input{flex:1;min-width:0}.mx9r b{width:46px;text-align:right;flex:none}
+.cl-q9{border:0;border-radius:999px;padding:2px 8px;margin-left:6px;font-size:11px;font-weight:700;background:rgba(255,255,255,.18);color:#fff;white-space:nowrap}
+.cl-q9[data-g="3"]{background:rgba(43,182,115,.55)}.cl-q9[data-g="2"]{background:rgba(244,162,97,.6)}.cl-q9[data-g="1"]{background:rgba(229,56,59,.65)}
+.mx9-big{font:800 20px/1.2 inherit;padding:10px 14px;border-radius:14px;background:#eafaf1;color:#1c7a4a;text-align:center}
+.mx9-big[data-g="2"]{background:#fff4e6;color:#a65d00}.mx9-big[data-g="1"]{background:#fdecec;color:#b3261e}
+.mx9-t{width:100%;border-collapse:collapse;font-size:14px}.mx9-t td{padding:6px 4px;border-bottom:1px solid rgba(0,0,0,.06)}.mx9-t td:last-child{text-align:right}

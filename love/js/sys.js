@@ -1,5 +1,5 @@
 /* ================= HỆ THỐNG: phiên bản, báo lỗi, âm thanh, rung, mùa lễ, ngôn ngữ ================= */
-const APP_VERSION='4.38.0';
+const APP_VERSION='4.39.0';
 
 /* ---- Báo lỗi tự động ---- */
 const ERRS=[];
@@ -37,7 +37,7 @@ function startVersionCheck(){
 /* ---- Âm thanh tổng hợp (không cần tải tệp) & nhạc nền ---- */
 const SND={ctx:null,on:null,bgm:null};
 function sndOn(){if(SND.on===null)SND.on=ls.get('sound',true);return SND.on}
-function actx(){if(!SND.ctx){try{SND.ctx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(SND.ctx&&SND.ctx.state==='suspended')SND.ctx.resume();return SND.ctx}
+function actx(){if(!SND.ctx){const AC=window.AudioContext||window.webkitAudioContext,q=ls.get('actxq','auto'),o=q==='low'?{latencyHint:'interactive'}:q==='smooth'?{latencyHint:'playback'}:null;try{SND.ctx=o?new AC(o):new AC()}catch(e){try{SND.ctx=new AC()}catch(x){}}}if(SND.ctx&&SND.ctx.state==='suspended')SND.ctx.resume();return SND.ctx}
 function tone(f,d=.12,type='sine',v=.08,delay=0){const c=actx();if(!c)return;const o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,c.currentTime+delay);g.gain.linearRampToValueAtTime(v,c.currentTime+delay+.01);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+delay+d);o.connect(g);g.connect(c.destination);o.start(c.currentTime+delay);o.stop(c.currentTime+delay+d+.05)}
 function sfx(k){
   if(!sndOn())return;
