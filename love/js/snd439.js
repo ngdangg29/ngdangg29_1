@@ -6,7 +6,7 @@
    Cuộc gọi: 14 tăng/giảm micro gửi đi (0–200%) · 15 lọc tiếng ù, tiếng gió · 16 cổng ồn: chỉ gửi tiếng khi đang nói (3 mức) · 17 chống rớt tiếng (Opus FEC) · 18 tiết kiệm dữ liệu lúc im lặng (DTX)
          19 ưu tiên đường truyền cho tiếng nói · 20 tự thích ứng bitrate theo mạng · 21 chọn độ trễ: thấp / cân bằng / ổn định · 22 đo chất lượng cuộc gọi (📶 Tốt/Khá/Yếu, ms) ngay trên khung gọi
          23 bảng số liệu: mã hoá, kbps lên/xuống, mất gói, trễ, rung · 24 iPhone: giữ đúng chế độ âm thanh khi đang gọi · 25 chọn bộ xử lý âm thanh: độ trễ thấp hoặc mượt cho máy yếu */
-const MXD={gm:45,gon:true,gsty:'auto',gq:'std',mic:100,gate:false,gateL:1,hp:false,fec:true,dtx:false,adapt:true,lat:'bal',duckV:true,duckC:true};
+const MXD={vfx:'none',pack:'nat',tts:false,pen:true,gm:45,gon:true,gsty:'auto',gq:'std',mic:100,gate:false,gateL:1,hp:false,fec:true,dtx:false,adapt:true,lat:'bal',duckV:true,duckC:true};
 function mx(k){const o=ls.get('mx439',{})||{};return o[k]!==undefined?o[k]:MXD[k]}
 function mxSet(k,v){const o=ls.get('mx439',{})||{};o[k]=v;ls.set('mx439',o)}
 const MX9={proc:null,af:1,good:0,st0:null,q:null};
@@ -62,9 +62,9 @@ function gm9Step(t,st){const D=GM9.def,q=mx('gq'),sp=60/D.bpm/2,i=st%8,bar=Math.
     if(D.arp)gm9N(t,D.root+ch[i%ch.length],sp*.5,'square',.025,.25,{rl:.03})}
   gm9Drum(t,st,D,q)}
 function gm9Tick(){const c=GM9.c;if(!c||!GM9.def||!GM9.bus)return;if(document.hidden){GM9.nt=0;return}const now=c.currentTime;if(!GM9.nt||GM9.nt<now-.25)GM9.nt=now+.06;
-  const sp=60/GM9.def.bpm/2;let n=0;while(GM9.nt<now+.16&&n++<8){try{gm9Step(GM9.nt,GM9.step)}catch(e){}GM9.nt+=sp;GM9.step++}}
+  const sp=60/GM9.def.bpm/2/(GM9.tf||1);let n=0;while(GM9.nt<now+.16&&n++<8){try{gm9Step(GM9.nt,GM9.step)}catch(e){}GM9.nt+=sp;GM9.step++}}
 function gm9Busy(){try{return (typeof YT0!=='undefined'&&(YT0.st===1||YT0.st===3))||(typeof PN!=='undefined'&&!!PN.song)||(typeof GT!=='undefined'&&!!GT.on)||(typeof DB!=='undefined'&&!!DB.on)}catch(e){return false}}
-function gm9Want(){if(!sndOn()||mx('gm')<=0)return null;if(GM9.prev&&Date.now()<GM9.prev.u)return GM9.prev.k;GM9.prev=null;
+function gm9Want(){if(!sndOn()||mx('gm')<=0||MX9.sleep)return null;if(GM9.prev&&Date.now()<GM9.prev.u)return GM9.prev.k;GM9.prev=null;
   if(typeof AR!=='undefined'&&AR.on&&AR.g)return mx('gon')&&!gm9Busy()?gm9Sty(AR.g):null;
   if(!ls.get('bgm',false)||gm9Busy())return null;let z='cozy';try{z=zoneMusic()}catch(e){}if(z!==GM9.zc){GM9.zc=z;GM9.zt=Date.now()}
   const cur=GM9.sty&&GM9.sty.startsWith('z:')?GM9.sty:'';return !cur||Date.now()-GM9.zt>1500?'z:'+z:cur}
@@ -86,13 +86,28 @@ if(typeof arDone==='function')(function(){const _d=arDone;arDone=function(){GM9.
 /* hiệu ứng nhỏ lại khi đang gọi */
 (function(){const _t=tone;tone=function(f,d,type,v,delay){const k=(typeof CL!=='undefined'&&CL.st==='on'&&mx('duckC'))?.6:1;return _t(f,d,type,(v==null?.08:v)*k,delay)}})();
 
+/* ---------- 🎭 đổi giọng vui (4.40): robot, bộ đàm, hang động, sóc chuột (cao), trầm ấm (thấp) ---------- */
+const VFX9={none:'🙂 Giọng thật',robot:'🤖 Robot',radio:'📻 Bộ đàm',cave:'🏔️ Hang động',chip:'🐿️ Sóc chuột',deep:'🐻 Trầm ấm'};
+function ps9(c,inp,ratio){const out=c.createGain(),f=6,depth=(1-ratio)/(2*f),base=Math.abs(depth)+.006,N=32,mkW=(re,im)=>c.createPeriodicWave(re,im,{disableNormalization:true});
+  const z=()=>new Float32Array(N);const sa=z(),sb=z(),cr=z(),zi=z(),zr=z();for(let n=1;n<N;n++){sa[n]=(2/Math.PI)*(n%2?1:-1)/n;sb[n]=-(2/Math.PI)/n}cr[1]=1;
+  const t=c.currentTime+.05;[[sa,.5],[sb,-.5]].forEach(([im,wk])=>{const d=c.createDelay(.3),vca=c.createGain(),so=c.createOscillator(),sg=c.createGain(),co=c.createOscillator(),cg=c.createGain();
+    d.delayTime.value=base;so.setPeriodicWave(mkW(zr,im));so.frequency.value=f;sg.gain.value=depth;so.connect(sg);sg.connect(d.delayTime);
+    vca.gain.value=.5;co.setPeriodicWave(mkW(cr,zi));co.frequency.value=f;cg.gain.value=wk;co.connect(cg);cg.connect(vca.gain);inp.connect(d);d.connect(vca);vca.connect(out);so.start(t);co.start(t)});return out}
+function vfx9(c,inp){const k=mx('vfx');try{
+  if(k==='robot'){const rg=c.createGain(),o=c.createOscillator(),bp=c.createBiquadFilter();rg.gain.value=0;o.frequency.value=58;o.connect(rg.gain);o.start();bp.type='peaking';bp.frequency.value=1500;bp.gain.value=6;inp.connect(rg);rg.connect(bp);const m=c.createGain();m.gain.value=1.6;bp.connect(m);return m}
+  if(k==='radio'){const h=c.createBiquadFilter(),l=c.createBiquadFilter(),ws=c.createWaveShaper(),cv=new Float32Array(256);for(let i=0;i<256;i++){const x=i/128-1;cv[i]=Math.tanh(2.2*x)}ws.curve=cv;h.type='highpass';h.frequency.value=450;l.type='lowpass';l.frequency.value=2800;inp.connect(h);h.connect(ws);ws.connect(l);return l}
+  if(k==='cave'){const o=c.createGain(),d=c.createDelay(1),fb=c.createGain(),lp=c.createBiquadFilter();d.delayTime.value=.19;fb.gain.value=.42;lp.type='lowpass';lp.frequency.value=2400;inp.connect(o);inp.connect(d);d.connect(lp);lp.connect(fb);fb.connect(d);lp.connect(o);return o}
+  if(k==='chip')return ps9(c,inp,1.5);if(k==='deep')return ps9(c,inp,.78)}catch(e){console.warn('vfx9',e)}return inp}
+async function vfx9Try(){let s;try{s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}catch(e){toast('Cần cho phép micro');return}const c=actx(),src=c.createMediaStreamSource(s),g=c.createGain();g.gain.value=1;src.connect(g);const o=vfx9(c,g);o.connect(c.destination);
+  toast('🎧 Nói thử 6 giây (nên đeo tai nghe để không bị hú)');setTimeout(()=>{try{o.disconnect();g.disconnect();src.disconnect()}catch(e){}s.getTracks().forEach(t=>t.stop())},6000)}
+
 /* ---------- 🎙️ micro gửi đi: tăng/giảm, lọc ù, cổng ồn ---------- */
-function mx9Need(){return mx('mic')!==100||mx('gate')||mx('hp')}
+function mx9Need(){return mx('mic')!==100||mx('gate')||mx('hp')||mx('vfx')!=='none'||!!MX9.sleep}
 function mx9Wrap(s){try{if(!s||!s.getAudioTracks().length||!mx9Need())return s;const c=actx();if(!c||!c.createMediaStreamDestination)return s;const raw=s.getAudioTracks()[0];
   const src=c.createMediaStreamSource(new MediaStream([raw])),hp=c.createBiquadFilter(),g=c.createGain(),gt=c.createGain(),an=c.createAnalyser(),dst=c.createMediaStreamDestination();
-  hp.type='highpass';hp.frequency.value=mx('hp')?90:15;g.gain.value=mx('mic')/100;an.fftSize=512;src.connect(hp);hp.connect(g);g.connect(an);g.connect(gt);gt.connect(dst);
+  hp.type='highpass';hp.frequency.value=mx('hp')?90:15;g.gain.value=mx('mic')/100;an.fftSize=512;src.connect(hp);hp.connect(g);const vx=vfx9(c,g);vx.connect(an);vx.connect(gt);gt.connect(dst);
   const out=dst.stream.getAudioTracks()[0];if(!out)return s;const buf=new Float32Array(an.fftSize);let hold=0;
-  const iv=setInterval(()=>{if(out.readyState==='ended'){clearInterval(iv);return}if(!mx('gate')){gt.gain.setTargetAtTime(1,c.currentTime,.02);return}
+  const iv=setInterval(()=>{if(out.readyState==='ended'){clearInterval(iv);return}if(!mx('gate')&&!MX9.sleep){gt.gain.setTargetAtTime(1,c.currentTime,.02);return}
     an.getFloatTimeDomainData(buf);let e=0;for(let i=0;i<buf.length;i+=2)e+=buf[i]*buf[i];const rms=Math.sqrt(e/(buf.length/2)),thr=[.006,.014,.03][mx('gateL')]||.014,now=performance.now();
     if(rms>thr){hold=now;gt.gain.setTargetAtTime(1,c.currentTime,.008)}else if(now-hold>350)gt.gain.setTargetAtTime(.04,c.currentTime,.06)},30);
   const st=out.stop.bind(out);out.stop=function(){clearInterval(iv);try{st()}catch(e){}try{raw.stop()}catch(e){}try{src.disconnect();gt.disconnect()}catch(e){}if(MX9.proc&&MX9.proc.out===out)MX9.proc=null};
@@ -165,6 +180,9 @@ function openMx9(){const tg=(k,l,dis)=>`<label class="row sm md-tg"><input type=
     <div class="row" style="gap:6px;flex-wrap:wrap">${Object.entries(GS9).map(([k,o])=>`<button class="btn ghost sm" data-mxp="${k}">▶️ ${o.n.split(' ')[0]}</button>`).join('')}</div>
     <div class="lbl">🎼 Chất lượng nhạc</div>${chips('gq',Object.entries(GQ9).map(([k,o])=>[k,o[0]]))}<div class="mu sm">${GQ9[mx('gq')][1]}</div>
     <div class="mu sm">Nhạc nền trong nhà (theo khu vực) bật/tắt ở 📻 và dùng chung thanh 🎵 Nhạc nền.</div>
+    <div class="lbl">🎮 Âm thanh trò chơi</div><div class="sm">Bộ hiệu ứng</div>${chips('pack',[['nat','🪵 Tự nhiên'],['toon','🎈 Hoạt hình'],['bit','👾 8-bit']])}
+    <div class="mu sm">Cờ gõ tiếng gỗ, bài lật lá, xúc xắc lăn, đố vui có chuông đúng/sai.</div>${tg('tts','🗣️ Giọng đọc tiếng Việt: “Đến lượt bạn”, “Bạn thắng rồi!”')}${tg('pen','🎲 Bốc thăm hình phạt dễ thương cho người thua')}
+    <div class="lbl">🎭 Đổi giọng khi gọi</div>${chips('vfx',Object.entries(VFX9))}<div class="row" style="gap:6px"><button class="btn ghost sm" id="mx9Vt">🎧 Nghe thử giọng</button></div>
     <div class="lbl">📞 Chất lượng cuộc gọi</div>${typeof AVQ!=='undefined'?`<div class="g-chips">${Object.entries(AVQ).map(([k,o])=>`<button class="chip ${aq===k?'on':''}" data-mxq="${k}">${o.n}</button>`).join('')}</div><div class="mu sm">${(AVQ[aq]||AVQ.std).d}</div>`:''}
     ${tg('fec','🛟 Chống rớt tiếng khi mạng chập chờn (Opus FEC)')}${tg('dtx','🤫 Tiết kiệm dữ liệu lúc im lặng (DTX)')}${tg('adapt','📶 Tự thích ứng theo mạng: mạng yếu tự giảm bitrate, mạng tốt tự tăng lại')}
     <div class="sm">⏱️ Độ trễ</div>${chips('lat',[['low','⚡ Thấp'],['bal','⚖️ Cân bằng'],['stable','🛡️ Ổn định']])}<div class="mu sm">Thấp: nói chuyện tức thì, hợp mạng tốt. Ổn định: đệm thêm ¼ giây, ít đứt tiếng khi 4G yếu.</div>
@@ -180,11 +198,11 @@ function openMx9(){const tg=(k,l,dis)=>`<label class="row sm md-tg"><input type=
       lab.textContent=k==='vSfx'||k==='vIns'?Math.round(v*100)+'%':v+'%'};
       x.onchange=()=>{if(k==='vSfx'||k==='mvol')try{sfx('tap')}catch(e){}if(k==='gm'&&!GM9.def)gm9Preview(AR&&AR.on&&AR.g?gm9Sty(AR.g):'vui')}});
     b.querySelectorAll('[data-mxt]').forEach(x=>x.onchange=()=>{const k=x.dataset.mxt;mxSet(k,x.checked);if(k==='hp'||k==='gate')mx9Live();if((k==='fec'||k==='dtx')&&typeof CL!=='undefined'&&CL.st==='on')toast('Áp dụng từ cuộc gọi sau');if(k==='adapt'&&typeof CL!=='undefined'&&CL.pc)avBitrate();if(k==='gate')re()});
-    b.querySelectorAll('[data-mxc]').forEach(x=>x.onclick=()=>{const k=x.dataset.mxc,v=x.dataset.v;mxSet(k,k==='gateL'?+v:v);if(k==='lat'&&typeof CL!=='undefined'&&CL.pc)mx9Jit(CL.pc);if(k==='gsty'&&v!=='auto')gm9Preview(v);re()});
+    b.querySelectorAll('[data-mxc]').forEach(x=>x.onclick=()=>{const k=x.dataset.mxc,v=x.dataset.v;mxSet(k,k==='gateL'?+v:v);if(k==='lat'&&typeof CL!=='undefined'&&CL.pc)mx9Jit(CL.pc);if(k==='gsty'&&v!=='auto')gm9Preview(v);if(k==='vfx'&&typeof CL!=='undefined'&&CL.st==='on'&&typeof avLiveSwap==='function')avLiveSwap('audio');if(k==='pack'&&typeof ar4Snd==='function')setTimeout(()=>ar4Snd('good'),50);re()});
     b.querySelectorAll('[data-mxp]').forEach(x=>x.onclick=()=>gm9Preview(x.dataset.mxp));
     b.querySelectorAll('[data-mxq]').forEach(x=>x.onclick=()=>{avSet('q',x.dataset.mxq);if(typeof avLiveSwap==='function')avLiveSwap('audio');re()});
     b.querySelectorAll('[data-mxa]').forEach(x=>x.onclick=()=>{ls.set('actxq',x.dataset.mxa);toast('Áp dụng khi mở lại app');re()});
-    const a=b.querySelector('#mx9Av');if(a)a.onclick=()=>openAV();const q=b.querySelector('#mx9Qb');if(q)q.onclick=()=>openMx9Q();
+    const vt=b.querySelector('#mx9Vt');if(vt)vt.onclick=vfx9Try;const a=b.querySelector('#mx9Av');if(a)a.onclick=()=>openAV();const q=b.querySelector('#mx9Qb');if(q)q.onclick=()=>openMx9Q();
     b.querySelector('#mx9Rs').onclick=()=>{ls.set('mx439',{});ls.set('vSfx',1);ls.set('vIns',1);ls.set('actxq','auto');mx9Live();toast('↺ Đã về mặc định');re()}})}
 
 /* ---------- lối vào ---------- */
