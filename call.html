@@ -1341,7 +1341,7 @@
 
             $('autoUpdateStatus').textContent = 'Bước 2/3: Gemini AI đang viết bản cập nhật theo lệnh của bạn...';
             const sysPrompt = 'Bạn là kỹ sư web chuyên nghiệp. Hãy chỉnh sửa tệp HTML dưới đây đúng theo yêu cầu của người dùng. Giữ nguyên toàn bộ tính năng PeerJS gọi thoại/video, icon App Ghép Đôi và khung Tự động cập nhật GitHub. KHÔNG chèn API key hay token vào mã nguồn. Chỉ trả về duy nhất mã HTML hoàn chỉnh bắt đầu bằng <!DOCTYPE html> và kết thúc bằng </html>, không kèm giải thích hay dấu ```.';
-            const gemRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(geminiKey)}`, {
+            const gemRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${encodeURIComponent(geminiKey)}`, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({
