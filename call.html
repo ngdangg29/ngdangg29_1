@@ -173,7 +173,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <span class="font-bold text-base tracking-tight truncate" style="color: var(--accent-bright);">Lumina Duo</span>
-            <span id="roleBadge" class="text-xs px-2 py-0.5 rounded-lg font-medium" style="background: var(--accent-soft); color: var(--accent-bright);">Anh</span>
+            <button id="switchRoleBtn" type="button" title="Chạm để đổi vai Anh / Em" class="text-xs px-2.5 py-0.5 rounded-lg font-semibold cursor-pointer transition-transform active:scale-95" style="background: var(--accent-soft); color: var(--accent-bright); border: 1px solid rgba(229,185,76,0.35);"><span id="roleBadge">Anh</span> ⇄</button>
             <span id="peerStatusChip" class="text-xs tabular truncate" style="color: var(--text-muted);">Đang khởi tạo PeerJS...</span>
           </div>
           <div class="hidden md:flex items-center gap-2 text-xs tabular mt-0.5" style="color: var(--text-muted);">
@@ -225,6 +225,10 @@
             <button id="callPartnerNowBtn" type="button" class="btn-gold-glass px-3 py-1.5 text-xs font-semibold flex items-center gap-1.5">
               <i data-lucide="phone-call" class="w-3.5 h-3.5"></i>
               <span>Gọi người yêu ngay</span>
+            </button>
+            <button id="quickSharePartnerBtn" type="button" class="btn-glass px-3 py-1.5 text-xs font-semibold flex items-center gap-1.5" style="color: var(--accent-bright); border-color: rgba(229,185,76,0.35);">
+              <i data-lucide="send" class="w-3.5 h-3.5"></i>
+              <span>Gửi link cho Người yêu</span>
             </button>
             <button type="button" data-layout="focus" class="layout-btn btn-glass is-active px-2.5 py-1.5 text-xs font-medium">Rạp chiếu</button>
             <button type="button" data-layout="couple" class="layout-btn btn-glass px-2.5 py-1.5 text-xs font-medium">Đôi ta 50/50</button>
@@ -412,21 +416,45 @@
     </div>
   </div>
 
+  <!-- Modal: Incoming Call Ringing Overlay (iOS Safari Gesture-Safe) -->
+  <div id="incomingCallModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" style="background: rgba(0,0,0,0.82); backdrop-filter: blur(14px);">
+    <div class="liquid-panel w-full max-w-xs p-6 text-center space-y-4">
+      <div class="w-16 h-16 mx-auto rounded-2xl flex items-center justify-center btn-gold-glass animate-pulse">
+        <i data-lucide="phone-incoming" class="w-8 h-8"></i>
+      </div>
+      <div>
+        <h3 class="text-lg font-bold" style="color: var(--accent-bright);">Người yêu đang gọi đến</h3>
+        <p class="text-xs mt-1" style="color: var(--text-muted);">Chạm Trả lời để bật mic và kết nối trực tiếp HD</p>
+      </div>
+      <div class="flex gap-2.5 pt-2">
+        <button id="declineCallBtn" type="button" class="flex-1 btn-glass is-danger py-2.5 text-sm font-semibold">Từ chối</button>
+        <button id="acceptCallBtn" type="button" class="flex-1 btn-gold-glass py-2.5 text-sm font-semibold">Trả lời ngay</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal: 2 Direct Calling Links (Anh & Em) -->
   <div id="inviteModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" style="background: rgba(0,0,0,0.72); backdrop-filter: blur(8px);">
     <div class="liquid-panel w-full max-w-md p-5 space-y-4">
       <div class="flex items-center justify-between"><h3 class="text-base font-bold" style="color: var(--accent-bright);">2 Đường link gọi trực tiếp (PeerJS)</h3><button id="closeInviteModalBtn" type="button" class="btn-glass p-1.5"><i data-lucide="x" class="w-4 h-4"></i></button></div>
       <div class="space-y-3 text-xs">
-        <p style="color: var(--text-muted);">Không cần server riêng. Cả hai chỉ cần mở đúng link của mình trên Safari rồi bấm <strong>Gọi người yêu ngay</strong> là nối thông tiếng, video và chat.</p>
+        <p style="color: var(--text-muted);">Không cần server riêng. Cả hai mở đúng link của mình trên Safari rồi bấm <strong>Gọi người yêu ngay</strong>. Nếu mở cùng 1 link, chỉ cần chạm nút <strong>Anh ⇄</strong> trên thanh đầu để đổi vai.</p>
         <div>
           <label class="block font-medium mb-1" style="color: var(--accent-bright);">Link riêng của Anh</label>
           <div class="flex gap-2"><input id="myOwnLinkBox" type="text" readonly class="flex-1 px-3 py-2 rounded-xl tabular outline-none" style="background: var(--bg-elevated); border: 1px solid var(--border-subtle);" /><button id="copyMyLinkBtn" type="button" class="btn-glass px-3 py-2 font-semibold">Chép</button></div>
         </div>
         <div>
           <label class="block font-medium mb-1">Link riêng gửi Người yêu</label>
-          <div class="flex gap-2"><input id="partnerLinkBox" type="text" readonly class="flex-1 px-3 py-2 rounded-xl tabular outline-none" style="background: var(--bg-elevated); border: 1px solid var(--border-subtle);" /><button id="copyPartnerLinkBtn" type="button" class="btn-gold-glass px-3 py-2 font-semibold">Chép</button></div>
+          <div class="flex gap-2"><input id="partnerLinkBox" type="text" readonly class="flex-1 px-3 py-2 rounded-xl tabular outline-none" style="background: var(--bg-elevated); border: 1px solid var(--border-subtle);" /><button id="copyPartnerLinkBtn" type="button" class="btn-glass px-3 py-2 font-semibold">Chép</button></div>
         </div>
-        <div class="flex justify-between pt-2">
+        <button id="sharePartnerModalBtn" type="button" class="w-full btn-gold-glass py-2.5 text-xs font-semibold flex items-center justify-center gap-2">
+          <i data-lucide="share" class="w-4 h-4"></i>
+          <span>Gửi link ngay qua Zalo / Messenger / Tin nhắn</span>
+        </button>
+        <div class="p-2.5 rounded-xl" style="background: rgba(229,185,76,0.08); border: 1px solid rgba(229,185,76,0.22); color: var(--text-muted);">
+          <strong style="color: var(--accent-bright);">Mẹo cài thành app iPhone:</strong> Mở link bằng Safari → chạm nút <strong>Chia sẻ (↑)</strong> → chọn <strong>Thêm vào Màn hình chính</strong>.
+        </div>
+        <div class="flex justify-between pt-1">
           <button id="regenRoomCodeBtn" type="button" class="btn-glass px-3 py-2">Đổi mã phòng</button>
           <button id="doneInviteBtn" type="button" class="btn-gold-glass px-4 py-2 font-semibold">Xong</button>
         </div>
@@ -473,6 +501,7 @@
         peer: null,
         mediaCall: null,
         dataConn: null,
+        pendingIncomingCall: null,
         customBg: { self: null, partner: null, stage: null },
         theme: { bgBase: '#050507', bgSurface: '#0e0d0a', bgElevated: '#171510', textPrimary: '#faf6eb', textMuted: '#aca28c', accent: '#e5b94c', accentBright: '#fae08c', radius: 18, blur: 22, fontScale: 1, ambient: 'gold' },
         chatMessages: [{ sender: 'partner', text: 'Mở link xong bấm "Gọi người yêu ngay" là kết nối trực tiếp luôn nha 💛', time: 'Sẵn sàng' }]
@@ -503,6 +532,59 @@
         document.body.removeChild(ta);
       }
 
+      function playRingChime() {
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          const ctx = new AC();
+          [523.25, 659.25, 783.99].forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.value = freq;
+            gain.gain.setValueAtTime(0.001, ctx.currentTime + idx * 0.14);
+            gain.gain.exponentialRampToValueAtTime(0.12, ctx.currentTime + idx * 0.14 + 0.04);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.14 + 0.35);
+            osc.connect(gain); gain.connect(ctx.destination);
+            osc.start(ctx.currentTime + idx * 0.14);
+            osc.stop(ctx.currentTime + idx * 0.14 + 0.38);
+          });
+        } catch (e) {}
+      }
+
+      async function sharePartnerLink() {
+        updateInviteBoxes();
+        const url = $('partnerLinkBox').value;
+        if (navigator.share) {
+          try {
+            await navigator.share({
+              title: 'Lumina Duo — Gọi cho Anh 💛',
+              text: 'Bấm vào link này để vào phòng gọi riêng với anh nha 💛',
+              url
+            });
+            showToast('Đã mở bảng chia sẻ cho Người yêu');
+            return;
+          } catch (e) {
+            if (e && e.name === 'AbortError') return;
+          }
+        }
+        copyText(url, 'Đã chép link gửi Người yêu — dán vào Zalo/Tin nhắn nhé!');
+      }
+
+      function switchRole() {
+        state.myRole = state.myRole === 'anh' ? 'em' : 'anh';
+        state.targetRole = state.myRole === 'anh' ? 'em' : 'anh';
+        try {
+          const u = new URL(window.location.href);
+          u.searchParams.set('room', state.roomCode);
+          u.searchParams.set('role', state.myRole);
+          window.history.replaceState({}, '', u.toString());
+        } catch (e) {}
+        updateInviteBoxes();
+        initPeerJS();
+        showToast(`Đã chuyển sang vai: ${state.myRole === 'anh' ? 'Anh' : 'Em'}`);
+      }
+
       // ==================== PEERJS ZERO-SERVER REAL-TIME CONNECTION ====================
       function initPeerJS() {
         if (typeof Peer === 'undefined') {
@@ -525,18 +607,11 @@
 
           peer.on('connection', (conn) => bindDataChannel(conn));
 
-          peer.on('call', async (incoming) => {
-            showToast('Người yêu đang gọi đến! Đang tự động nhận...');
-            let stream = state.localStream;
-            if (!stream && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-              try {
-                stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: state.camOn });
-                state.localStream = stream;
-                if (state.camOn) { $('localRawVideo').srcObject = stream; $('localRawVideo').play().catch(() => {}); }
-              } catch (e) {}
-            }
-            incoming.answer(stream || undefined);
-            bindMediaCall(incoming);
+          peer.on('call', (incoming) => {
+            state.pendingIncomingCall = incoming;
+            $('incomingCallModal').classList.remove('hidden');
+            playRingChime();
+            showToast('Người yêu đang gọi đến!');
           });
 
           peer.on('error', (err) => {
@@ -981,6 +1056,36 @@
         $('doneInviteBtn').addEventListener('click', () => $('inviteModal').classList.add('hidden'));
         $('copyMyLinkBtn').addEventListener('click', () => copyText($('myOwnLinkBox').value, 'Đã chép link của Anh'));
         $('copyPartnerLinkBtn').addEventListener('click', () => copyText($('partnerLinkBox').value, 'Đã chép link gửi Người yêu'));
+        $('quickSharePartnerBtn').addEventListener('click', sharePartnerLink);
+        $('sharePartnerModalBtn').addEventListener('click', sharePartnerLink);
+        $('switchRoleBtn').addEventListener('click', switchRole);
+        $('acceptCallBtn').addEventListener('click', async () => {
+          $('incomingCallModal').classList.add('hidden');
+          const incoming = state.pendingIncomingCall;
+          state.pendingIncomingCall = null;
+          if (!incoming) return;
+          let stream = state.localStream;
+          if (!stream && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+            try {
+              stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: state.camOn });
+              state.localStream = stream;
+              if (state.camOn) { $('localRawVideo').srcObject = stream; $('localRawVideo').play().catch(() => {}); }
+            } catch (e) {}
+          }
+          incoming.answer(stream || undefined);
+          bindMediaCall(incoming);
+          showToast('Đã kết nối cuộc gọi HD!');
+        });
+        $('declineCallBtn').addEventListener('click', () => {
+          $('incomingCallModal').classList.add('hidden');
+          if (state.pendingIncomingCall) { try { state.pendingIncomingCall.close(); } catch (e) {} state.pendingIncomingCall = null; }
+          showToast('Đã từ chối cuộc gọi');
+        });
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible' && state.peer && state.peer.disconnected) {
+            try { state.peer.reconnect(); } catch (e) {}
+          }
+        });
         $('regenRoomCodeBtn').addEventListener('click', () => { state.roomCode = `DUO-${Math.floor(1000 + Math.random() * 9000)}`; updateInviteBoxes(); initPeerJS(); showToast('Đã tạo cặp link mới'); });
         $('fullscreenStageBtn').addEventListener('click', () => { if ($('streamTile').requestFullscreen) $('streamTile').requestFullscreen().catch(() => {}); });
 
