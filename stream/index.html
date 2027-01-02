@@ -1,0 +1,3533 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Đôi Ta Stream - Phòng Xem Chung & Video Call</title>
+
+  <!-- iOS Safari PWA Home Screen Meta Tags -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Đôi Ta Stream" />
+  <meta name="theme-color" content="#121113" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./call-icon-192.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+
+  <style>
+    :root {
+      --bg-canvas: #121113;
+      --bg-surface: #1b191d;
+      --bg-elevated: #242128;
+      --border-subtle: #312d36;
+      --text-primary: #f5f3f7;
+      --text-muted: #a69fb0;
+      --accent: #f4647b;
+      --accent-hover: #ff7a8f;
+      --status-online: #22c55e;
+      --status-away: #f59e0b;
+      --status-offline: #71717a;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 14.5px;
+      line-height: 1.5;
+      overflow-x: hidden;
+      min-height: 100dvh;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+    .t-heading { font-size: 1.125rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.3; }
+    .t-body { font-size: 0.90625rem; line-height: 1.5; }
+    .t-sm { font-size: 0.8125rem; line-height: 1.4; }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg-canvas); }
+    ::-webkit-scrollbar-thumb { background: var(--border-subtle); border-radius: 99px; }
+
+    .btn-interactive {
+      transition: background-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 160ms ease;
+    }
+    .btn-interactive:active { transform: scale(0.97); }
+
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(0.8); opacity: 0; }
+      15% { transform: translateY(-16px) scale(1.15); opacity: 1; }
+      100% { transform: translateY(-180px) scale(0.95); opacity: 0; }
+    }
+    .reaction-bubble {
+      position: absolute;
+      bottom: 84px;
+      pointer-events: none;
+      font-size: 28px;
+      animation: floatUp 2.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      z-index: 30;
+    }
+
+    @keyframes callPulse {
+      0% { transform: scale(1); opacity: 0.55; }
+      100% { transform: scale(1.65); opacity: 0; }
+    }
+    .pulse-ring { animation: callPulse 1.8s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+
+    .privacy-blurred { filter: blur(26px) brightness(0.45); }
+    .cinema-dimmed header,
+    .cinema-dimmed aside,
+    .cinema-dimmed .dim-target { opacity: 0.28; transition: opacity 240ms ease; }
+    .cinema-dimmed header:hover,
+    .cinema-dimmed aside:hover,
+    .cinema-dimmed .dim-target:hover { opacity: 1; }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 5px;
+      border-radius: 99px;
+      background: #35303c;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent);
+      cursor: pointer;
+      border: 2px solid #fff;
+    }
+
+    .safe-top { padding-top: env(safe-area-inset-top, 0px); }
+    .safe-bottom { padding-bottom: env(safe-area-inset-bottom, 0px); }
+
+    /* Dual-Monitor Vertical Studio Mode (App on Portrait Monitor, Game/Movie on Curved Monitor) */
+    body.vertical-studio-mode #stage-grid {
+      grid-template-columns: minmax(0, 1fr) !important;
+      max-width: 920px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    body.vertical-studio-mode #stage-main-col,
+    body.vertical-studio-mode #stage-side-col {
+      grid-column: span 1 / span 1 !important;
+    }
+    body.vertical-studio-mode.sticky-preview-on #cinema-sticky-wrap {
+      position: sticky;
+      top: 4.5rem;
+      z-index: 30;
+    }
+    body.vertical-studio-mode #cinema-container {
+      max-height: 44vh;
+    }
+    body.vertical-studio-mode #chat-messages {
+      height: 18rem;
+    }
+    @keyframes liveDotPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+    .live-dot-pulse { animation: liveDotPulse 1.4s ease-in-out infinite; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .pulse-ring, .reaction-bubble, .live-dot-pulse { animation: none !important; }
+      .btn-interactive { transition: none !important; }
+    }
+  </style>
+</head>
+<body class="safe-top safe-bottom">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Live Auto-Update Floating Banner (shown during active stream/call so it won't interrupt) -->
+  <div id="live-update-banner" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-[#1b191d]/95 backdrop-blur-md border border-[#f4647b]/60 rounded-2xl px-4 py-3 shadow-2xl flex items-center gap-3 max-w-md w-[calc(100%-2rem)]">
+    <span class="w-2.5 h-2.5 rounded-full bg-[#22c55e] shrink-0"></span>
+    <span class="t-sm text-white flex-1">Có bản cập nhật tính năng mới cho app!</span>
+    <button type="button" id="btn-apply-live-update" class="btn-interactive px-3 py-1.5 rounded-xl bg-[#f4647b] hover:bg-[#ff7a8f] text-white font-semibold t-sm shrink-0">
+      Cập nhật ngay
+    </button>
+    <button type="button" id="btn-dismiss-live-update" class="text-[#a69fb0] hover:text-white p-1" aria-label="Đóng">
+      <i data-lucide="x" class="w-4 h-4"></i>
+    </button>
+  </div>
+
+  <!-- Full-screen iPhone-style Incoming Call Modal -->
+  <div id="incoming-call-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#0d0c0f]/95 backdrop-blur-xl p-6">
+    <div class="w-full max-w-sm flex flex-col items-center text-center py-8">
+      <div class="t-sm text-[#a69fb0] mb-6" id="incoming-call-subtitle">Cuộc gọi video đến qua Đôi Ta Stream</div>
+
+      <div class="relative mb-7">
+        <div class="pulse-ring absolute inset-0 rounded-full bg-[#f4647b]/40"></div>
+        <div class="relative w-28 h-28 rounded-full bg-gradient-to-br from-[#f4647b] to-[#c93b5b] flex items-center justify-center text-4xl font-extrabold text-white shadow-2xl border-2 border-white/20" id="incoming-caller-avatar">
+          A
+        </div>
+      </div>
+
+      <h2 class="text-2xl font-bold tracking-tight text-white mb-1" id="incoming-caller-name">Anh (PC Stream)</h2>
+      <p class="t-sm text-[#a69fb0] mb-2" id="incoming-ringtone-label">Nhạc chuông: Nhịp Tim Đôi Ta</p>
+      <p class="t-sm text-[#f4647b] font-medium mb-10 tabular" id="incoming-ring-timer">Đang đổ chuông... 00:00</p>
+
+      <div class="flex flex-wrap justify-center gap-2 mb-10">
+        <button type="button" data-quick-reply="Đợi em 2 phút nhé" class="btn-interactive px-3.5 py-2 rounded-full bg-[#242128] hover:bg-[#312d36] text-[#f5f3f7] t-sm border border-[#312d36]">
+          Đợi em 2 phút nhé
+        </button>
+        <button type="button" data-quick-reply="Em đang bận, gọi lại sau nha" class="btn-interactive px-3.5 py-2 rounded-full bg-[#242128] hover:bg-[#312d36] text-[#f5f3f7] t-sm border border-[#312d36]">
+          Gọi lại sau nha
+        </button>
+      </div>
+
+      <div class="flex items-center justify-center gap-14 w-full">
+        <div class="flex flex-col items-center gap-2">
+          <button type="button" id="btn-decline-call" class="btn-interactive w-16 h-16 rounded-full bg-[#ef4444] hover:bg-[#dc2626] flex items-center justify-center text-white shadow-lg" aria-label="Từ chối cuộc gọi">
+            <i data-lucide="phone-off" class="w-7 h-7"></i>
+          </button>
+          <span class="t-sm text-[#a69fb0]">Từ chối</span>
+        </div>
+        <div class="flex flex-col items-center gap-2">
+          <button type="button" id="btn-accept-call" class="btn-interactive w-16 h-16 rounded-full bg-[#22c55e] hover:bg-[#16a34a] flex items-center justify-center text-white shadow-lg" aria-label="Nghe máy">
+            <i data-lucide="video" class="w-7 h-7" id="accept-call-icon"></i>
+          </button>
+          <span class="t-sm text-[#f5f3f7] font-medium">Nghe máy</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Single-Line Navigation Header -->
+  <header class="sticky top-0 z-40 bg-[#121113]/90 backdrop-blur-md border-b border-[#312d36]">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#f4647b] to-[#d94662] flex items-center justify-center text-white shrink-0 shadow-md">
+          <i data-lucide="radio" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="text-base sm:text-lg font-extrabold tracking-tight text-white truncate">Đôi Ta Stream</div>
+        </div>
+      </div>
+
+      <nav class="hidden lg:flex items-center gap-1 bg-[#1b191d] p-1 rounded-xl border border-[#312d36]" aria-label="Điều hướng chính">
+        <button type="button" data-tab="stage" class="nav-tab btn-interactive px-3.5 py-1.5 rounded-lg t-sm font-semibold bg-[#f4647b] text-white">
+          Phòng Stream & Call
+        </button>
+        <button type="button" data-tab="devices" class="nav-tab btn-interactive px-3.5 py-1.5 rounded-lg t-sm font-medium text-[#a69fb0] hover:text-white">
+          Thiết bị & Nhạc chuông
+        </button>
+        <button type="button" data-tab="pwa" class="nav-tab btn-interactive px-3.5 py-1.5 rounded-lg t-sm font-medium text-[#a69fb0] hover:text-white">
+          2 Link & Safari PWA
+        </button>
+        <button type="button" data-tab="roadmap" class="nav-tab btn-interactive px-3.5 py-1.5 rounded-lg t-sm font-medium text-[#a69fb0] hover:text-white">
+          100 Tính năng
+        </button>
+      </nav>
+
+      <div class="flex items-center gap-2.5 shrink-0">
+        <button type="button" id="btn-layout-mode" class="hidden sm:inline-flex btn-interactive items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#1b191d] border border-[#312d36] hover:border-[#f4647b]/60 t-sm font-medium text-[#f5f3f7]" title="Chuyển bố cục Màn hình dọc (điều khiển) / Màn hình ngang">
+          <i data-lucide="smartphone" class="w-4 h-4 text-[#f4647b]" id="icon-layout-mode"></i>
+          <span id="text-layout-mode">Màn dọc</span>
+        </button>
+
+        <button type="button" id="btn-cycle-presence" class="btn-interactive flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#1b191d] border border-[#312d36] hover:border-[#4b4554]" title="Nhấn để kiểm tra hoặc kết nối lại">
+          <span id="partner-status-dot" class="w-2.5 h-2.5 rounded-full bg-[#22c55e] shrink-0"></span>
+          <span class="t-sm font-medium text-[#f5f3f7] hidden sm:inline" id="partner-status-text">Hương Giang · Online</span>
+          <span class="t-sm font-medium text-[#f5f3f7] sm:hidden" id="partner-status-short">Online</span>
+        </button>
+
+        <div class="hidden sm:flex items-center bg-[#1b191d] p-0.5 rounded-lg border border-[#312d36]" role="radiogroup" aria-label="Vai trò thiết bị">
+          <button type="button" data-role="host" class="role-btn btn-interactive px-2.5 py-1 rounded-md t-sm font-semibold bg-[#242128] text-white">
+            PC Host
+          </button>
+          <button type="button" data-role="viewer" class="role-btn btn-interactive px-2.5 py-1 rounded-md t-sm font-medium text-[#a69fb0] hover:text-white">
+            iPhone
+          </button>
+        </div>
+
+        <button type="button" id="btn-mobile-menu" class="lg:hidden btn-interactive p-2 rounded-lg bg-[#1b191d] border border-[#312d36] text-[#f5f3f7]" aria-label="Mở menu">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Tab Bar -->
+    <div id="mobile-nav" class="hidden lg:hidden border-t border-[#312d36] bg-[#1b191d] px-4 py-2.5">
+      <div class="grid grid-cols-2 gap-2 mb-2.5">
+        <button type="button" data-tab="stage" class="nav-tab-mobile btn-interactive px-3 py-2 rounded-lg t-sm font-semibold bg-[#f4647b] text-white text-left">
+          Phòng Stream & Call
+        </button>
+        <button type="button" data-tab="devices" class="nav-tab-mobile btn-interactive px-3 py-2 rounded-lg t-sm font-medium text-[#a69fb0] bg-[#242128] text-left">
+          Thiết bị & Nhạc chuông
+        </button>
+        <button type="button" data-tab="pwa" class="nav-tab-mobile btn-interactive px-3 py-2 rounded-lg t-sm font-medium text-[#a69fb0] bg-[#242128] text-left">
+          2 Link & Safari PWA
+        </button>
+        <button type="button" data-tab="roadmap" class="nav-tab-mobile btn-interactive px-3 py-2 rounded-lg t-sm font-medium text-[#a69fb0] bg-[#242128] text-left">
+          100 Tính năng
+        </button>
+      </div>
+      <div class="flex items-center justify-between pt-2 border-t border-[#312d36]">
+        <span class="t-sm text-[#a69fb0]">Chế độ thiết bị:</span>
+        <div class="flex items-center gap-1 bg-[#121113] p-0.5 rounded-lg border border-[#312d36]">
+          <button type="button" data-role="host" class="role-btn-mobile px-3 py-1 rounded-md t-sm font-semibold bg-[#242128] text-white">PC Host</button>
+          <button type="button" data-role="viewer" class="role-btn-mobile px-3 py-1 rounded-md t-sm font-medium text-[#a69fb0]">iPhone</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace Container -->
+  <main class="max-w-[1440px] mx-auto px-4 sm:px-6 py-5">
+
+    <!-- ==================== TAB 1: STREAM & VIDEO CALL STAGE ==================== -->
+    <section id="view-stage" class="tab-view">
+      <div id="stage-grid" class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+
+        <!-- Left / Center Cinema Stage (8 cols) -->
+        <div id="stage-main-col" class="xl:col-span-8 flex flex-col gap-4">
+
+          <!-- Sticky Preview + Active Source Control Wrapper (for Vertical Monitor) -->
+          <div id="cinema-sticky-wrap" class="flex flex-col gap-3">
+          <!-- Primary Cinema Viewport -->
+          <div id="cinema-container" class="relative w-full aspect-video bg-[#0b0a0d] rounded-2xl overflow-hidden border border-[#312d36] shadow-2xl">
+            <video id="screen-video" class="w-full h-full object-contain hidden" autoplay playsinline></video>
+            <canvas id="demo-stream-canvas" class="w-full h-full block hidden"></canvas>
+
+            <!-- iOS Safari One-Tap Unmute Overlay -->
+            <button type="button" id="btn-unmute-stream" class="hidden absolute bottom-20 left-1/2 -translate-x-1/2 z-30 btn-interactive inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#f4647b] hover:bg-[#ff7a8f] text-white font-semibold t-sm shadow-2xl border border-white/20">
+              <i data-lucide="volume-2" class="w-4 h-4"></i>
+              <span>Chạm để bật âm thanh Stream</span>
+            </button>
+
+            <!-- Idle Stage State -->
+            <div id="stream-idle-overlay" class="absolute inset-0 flex flex-col items-center justify-center p-6 pb-28 sm:pb-36 text-center bg-gradient-to-b from-[#1a171f] to-[#110f14]">
+              <div id="p2p-connection-pill" class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#242128] border border-[#312d36] t-sm text-[#f5f3f7] mb-3">
+                <span id="p2p-pill-dot" class="w-2 h-2 rounded-full bg-[#f59e0b]"></span>
+                <span id="p2p-pill-text">Đang kết nối máy chủ phòng...</span>
+              </div>
+              <div class="w-14 h-14 rounded-2xl bg-[#f4647b]/15 border border-[#f4647b]/30 flex items-center justify-center text-[#f4647b] mb-3.5">
+                <i data-lucide="monitor-play" class="w-7 h-7"></i>
+              </div>
+              <h1 class="text-xl sm:text-2xl font-bold text-white tracking-tight mb-1.5">Phòng chiếu riêng của hai đứa</h1>
+              <p class="t-body text-[#a69fb0] max-w-md mb-5" id="idle-role-hint">
+                Đặt app trên màn hình dọc để kiểm soát, còn chọn màn hình cong chơi game hoặc xem phim để stream trực tiếp cho người yêu.
+              </p>
+              <div class="flex flex-wrap items-center justify-center gap-3">
+                <button type="button" id="btn-start-screen-hero" class="btn-interactive inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#f4647b] hover:bg-[#ff7a8f] text-white font-semibold t-body shadow-lg">
+                  <i data-lucide="monitor" class="w-4 h-4"></i>
+                  <span>Chọn Màn hình cong / Game để Stream</span>
+                </button>
+                <button type="button" id="btn-start-demo-stream" class="btn-interactive inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#242128] hover:bg-[#312d36] text-[#f5f3f7] font-medium t-body border border-[#312d36]">
+                  <i data-lucide="sparkles" class="w-4 h-4 text-[#f4647b]"></i>
+                  <span>Chạy thử luồng phim/game</span>
+                </button>
+                <button type="button" id="btn-viewer-call-hero" class="hidden btn-interactive inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#22c55e] hover:bg-[#16a34a] text-white font-semibold t-body shadow-lg">
+                  <i data-lucide="video" class="w-4 h-4"></i>
+                  <span>Gọi Video cho Anh</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Top Stream Telemetry & Cinema Utility Bar -->
+            <div id="stream-telemetry-bar" class="hidden absolute top-3 left-3 right-3 flex items-center justify-between gap-2 pointer-events-none z-20">
+              <div class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#121113]/80 backdrop-blur-md border border-white/10">
+                <span class="w-2 h-2 rounded-full bg-[#ef4444]"></span>
+                <span class="t-sm font-semibold text-white tabular" id="telemetry-res">1080p · 60 FPS</span>
+                <span class="t-sm text-[#a69fb0] tabular hidden sm:inline" id="telemetry-bitrate">4.8 Mbps · 18 ms</span>
+              </div>
+              <div class="flex items-center gap-1.5 pointer-events-auto">
+                <button type="button" id="btn-privacy-blur" class="btn-interactive p-1.5 rounded-lg bg-[#121113]/80 hover:bg-[#242128] backdrop-blur-md border border-white/10 text-white" title="Làm mờ nhanh màn hình (Phím B)">
+                  <i data-lucide="eye-off" class="w-4 h-4"></i>
+                </button>
+                <button type="button" id="btn-snapshot" class="btn-interactive p-1.5 rounded-lg bg-[#121113]/80 hover:bg-[#242128] backdrop-blur-md border border-white/10 text-white" title="Chụp ảnh kỷ niệm khoảnh khắc này">
+                  <i data-lucide="camera" class="w-4 h-4"></i>
+                </button>
+                <button type="button" id="btn-dim-lights" class="btn-interactive p-1.5 rounded-lg bg-[#121113]/80 hover:bg-[#242128] backdrop-blur-md border border-white/10 text-white" title="Tắt đèn rạp chiếu phim">
+                  <i data-lucide="moon" class="w-4 h-4"></i>
+                </button>
+                <button type="button" id="btn-pip-layout" class="btn-interactive p-1.5 rounded-lg bg-[#121113]/80 hover:bg-[#242128] backdrop-blur-md border border-white/10 text-white" title="Đổi vị trí camera nhỏ">
+                  <i data-lucide="picture-in-picture-2" class="w-4 h-4"></i>
+                </button>
+                <button type="button" id="btn-fullscreen" class="btn-interactive p-1.5 rounded-lg bg-[#121113]/80 hover:bg-[#242128] backdrop-blur-md border border-white/10 text-white" title="Toàn màn hình">
+                  <i data-lucide="maximize-2" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Floating Dual Video Call PiP Overlay -->
+            <div id="pip-overlay" class="absolute bottom-3 right-3 z-20 flex gap-2.5">
+              <div id="partner-cam-box" class="relative w-28 sm:w-40 aspect-[4/3] rounded-xl overflow-hidden bg-[#1e1b22] border border-white/15 shadow-xl">
+                <canvas id="partner-cam-canvas" class="w-full h-full block"></canvas>
+                <video id="partner-video" class="absolute inset-0 w-full h-full object-cover opacity-0 pointer-events-none transition-opacity duration-200" autoplay playsinline></video>
+                <div class="absolute bottom-1.5 left-2 right-2 flex items-center justify-between z-10">
+                  <span class="t-sm font-semibold text-white drop-shadow" id="partner-cam-label">Người yêu</span>
+                  <span id="partner-call-state-dot" class="w-2 h-2 rounded-full bg-[#71717a]"></span>
+                </div>
+              </div>
+
+              <div id="local-cam-box" class="relative w-28 sm:w-40 aspect-[4/3] rounded-xl overflow-hidden bg-[#1e1b22] border border-[#f4647b]/40 shadow-xl">
+                <video id="local-video" class="w-full h-full object-cover hidden" autoplay playsinline muted></video>
+                <div id="local-cam-placeholder" class="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-[#27222d] to-[#17141b] text-[#a69fb0]">
+                  <i data-lucide="video-off" class="w-5 h-5 mb-1"></i>
+                  <span class="text-xs">Camera tắt</span>
+                </div>
+                <div class="absolute bottom-1.5 left-2 right-2 flex items-center justify-between">
+                  <span class="t-sm font-semibold text-white drop-shadow" id="local-cam-label">Anh (PC)</span>
+                  <span id="local-mic-indicator" class="w-2 h-2 rounded-full bg-[#22c55e]"></span>
+                </div>
+              </div>
+            </div>
+
+            <div id="reaction-layer" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+          </div>
+
+          <!-- Dual-Monitor Active Source Monitor Bar (Host Control Deck on Vertical Monitor) -->
+          <div id="active-source-monitor" class="bg-[#1b191d] border border-[#312d36] rounded-2xl p-3 sm:p-3.5 shadow-lg flex flex-col gap-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2.5">
+              <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                <span id="source-live-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#242128] border border-[#312d36] text-xs font-bold text-[#a69fb0] shrink-0">
+                  <span id="source-live-dot" class="w-2 h-2 rounded-full bg-[#71717a]"></span>
+                  <span id="source-live-label">ĐANG CHỜ</span>
+                </span>
+                <div class="min-w-0">
+                  <div class="t-sm font-semibold text-white truncate" id="source-name-text">Chưa chọn nguồn — Hãy chọn Màn hình cong hoặc cửa sổ Game/Phim</div>
+                  <div class="flex flex-wrap items-center gap-2 mt-0.5 text-xs text-[#a69fb0]">
+                    <span id="source-res-badge" class="tabular">Đang chờ nguồn phát</span>
+                    <span>•</span>
+                    <span id="source-audio-badge">Âm thanh hệ thống: Sẵn sàng</span>
+                  </div>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <button type="button" id="btn-switch-source" class="btn-interactive inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#f4647b] hover:bg-[#ff7a8f] text-white font-semibold t-sm">
+                  <i data-lucide="monitor" class="w-4 h-4"></i>
+                  <span id="btn-switch-source-text">Chọn Màn cong</span>
+                </button>
+                <button type="button" id="btn-quick-hide-stream" class="btn-interactive inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#242128] hover:bg-[#312d36] text-[#f5f3f7] t-sm border border-[#312d36]" title="Làm mờ nhanh màn hình đang chiếu cho người yêu (Phím B)">
+                  <i data-lucide="eye-off" class="w-4 h-4 text-[#f59e0b]"></i>
+                  <span id="btn-quick-hide-text">Ẩn nhanh (B)</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Smart warning if user accidentally picked the vertical monitor instead of curved monitor -->
+            <div id="portrait-capture-warning" class="hidden items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#f59e0b]/15 border border-[#f59e0b]/40 text-xs text-[#fde68a]">
+              <span>⚠️ Phát hiện bạn đang chia sẻ <strong>màn hình dọc</strong>. Bấm <strong>Đổi Màn cong</strong> để chọn màn hình cong chơi game/xem phim nhé!</span>
+              <button type="button" id="btn-fix-portrait-capture" class="btn-interactive px-2.5 py-1 rounded-lg bg-[#f59e0b] text-[#121113] font-bold shrink-0">Đổi ngay</button>
+            </div>
+          </div>
+          </div><!-- /cinema-sticky-wrap -->
+
+          <!-- Primary Action Control Dock -->
+          <div class="dim-target bg-[#1b191d] border border-[#312d36] rounded-2xl p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="btn-call-video" class="btn-interactive inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#22c55e] hover:bg-[#16a34a] text-white font-semibold t-sm">
+                <i data-lucide="video" class="w-4 h-4"></i>
+                <span id="btn-call-video-text">Gọi Video</span>
+              </button>
+
+              <button type="button" id="btn-call-voice" class="btn-interactive inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-[#242128] hover:bg-[#312d36] text-[#f5f3f7] font-medium t-sm border border-[#312d36]">
+                <i data-lucide="phone-call" class="w-4 h-4 text-[#22c55e]"></i>
+                <span>Gọi Thoại</span>
+              </button>
+
+              <button type="button" id="btn-toggle-screen" class="btn-interactive inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-[#242128] hover:bg-[#312d36] text-[#f5f3f7] font-medium t-sm border border-[#312d36]">
+                <i data-lucide="monitor-up" class="w-4 h-4 text-[#f4647b]"></i>
+                <span id="btn-screen-text">Chia sẻ màn hình</span>
+              </button>
+
+              <button type="button" id="btn-toggle-mic" class="btn-interactive p-2.5 rounded-xl bg-[#242128] hover:bg-[#312d36] text-white border border-[#312d36]" title="Bật/Tắt Micro" aria-label="Bật hoặc tắt micro">
+                <i data-lucide="mic" class="w-4 h-4" id="icon-mic"></i>
+              </button>
+
+              <button type="button" id="btn-toggle-cam" class="btn-interactive p-2.5 rounded-xl bg-[#242128] hover:bg-[#312d36] text-white border border-[#312d36]" title="Bật/Tắt Camera" aria-label="Bật hoặc tắt camera">
+                <i data-lucide="video-off" class="w-4 h-4" id="icon-cam"></i>
+              </button>
+
+              <button type="button" id="btn-flip-cam" class="btn-interactive p-2.5 rounded-xl bg-[#242128] hover:bg-[#312d36] text-[#a69fb0] hover:text-white border border-[#312d36]" title="Đổi camera trước/sau (iPhone)" aria-label="Đổi camera">
+                <i data-lucide="switch-camera" class="w-4 h-4"></i>
+              </button>
+
+              <button type="button" id="btn-nudge" class="btn-interactive p-2.5 rounded-xl bg-[#f4647b]/15 hover:bg-[#f4647b]/25 text-[#f4647b] border border-[#f4647b]/30" title="Chạm nhẹ / Gửi tim rung cho người yêu" aria-label="Chạm nhẹ người yêu">
+                <i data-lucide="heart-handshake" class="w-4 h-4"></i>
+              </button>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <span id="active-call-timer" class="hidden t-sm font-semibold text-[#22c55e] tabular px-2.5 py-1 rounded-lg bg-[#22c55e]/15">00:00</span>
+              <span id="sleep-timer-badge" class="hidden t-sm font-semibold text-[#f59e0b] tabular px-2.5 py-1 rounded-lg bg-[#f59e0b]/15">Ngủ: 30:00</span>
+              <button type="button" id="btn-simulate-incoming" class="btn-interactive inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#f4647b]/15 hover:bg-[#f4647b]/25 text-[#f4647b] font-semibold t-sm border border-[#f4647b]/30">
+                <i data-lucide="bell-ring" class="w-4 h-4"></i>
+                <span>Thử thông báo gọi đến</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Dual Audio Mixer + Sleep Timer & Wake Lock Bar -->
+          <div class="dim-target bg-[#1b191d] border border-[#312d36] rounded-2xl p-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="flex flex-col gap-2">
+              <div class="flex items-center justify-between">
+                <label for="slider-stream-vol" class="t-sm font-medium text-[#f5f3f7] flex items-center gap-2">
+                  <i data-lucide="tv" class="w-4 h-4 text-[#f4647b]"></i>
+                  <span>Âm lượng Phim / Game Stream</span>
+                </label>
+                <span id="val-stream-vol" class="t-sm text-[#a69fb0] tabular">80%</span>
+              </div>
+              <input type="range" id="slider-stream-vol" min="0" max="100" value="80" class="w-full" />
+            </div>
+
+            <div class="flex flex-col gap-2">
+              <div class="flex items-center justify-between">
+                <label for="slider-voice-vol" class="t-sm font-medium text-[#f5f3f7] flex items-center gap-2">
+                  <i data-lucide="headphones" class="w-4 h-4 text-[#22c55e]"></i>
+                  <span>Âm lượng Giọng nói người yêu</span>
+                </label>
+                <span id="val-voice-vol" class="t-sm text-[#a69fb0] tabular">100%</span>
+              </div>
+              <input type="range" id="slider-voice-vol" min="0" max="100" value="100" class="w-full" />
+            </div>
+
+            <div class="md:col-span-2 pt-3 border-t border-[#312d36] flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-2">
+                <i data-lucide="timer" class="w-4 h-4 text-[#f59e0b]"></i>
+                <label for="select-sleep-timer" class="t-sm text-[#f5f3f7]">Hẹn giờ ngủ tự ngắt:</label>
+                <select id="select-sleep-timer" class="bg-[#121113] border border-[#312d36] rounded-lg px-2.5 py-1 t-sm text-white outline-none">
+                  <option value="0">Tắt</option>
+                  <option value="15">15 phút</option>
+                  <option value="30">30 phút</option>
+                  <option value="60">60 phút</option>
+                  <option value="90">90 phút</option>
+                </select>
+              </div>
+              <div class="flex items-center gap-4">
+                <label class="inline-flex items-center gap-2 cursor-pointer t-sm text-[#f5f3f7]">
+                  <input type="checkbox" id="toggle-wakelock" class="accent-[#f4647b] w-4 h-4" />
+                  <span>Giữ sáng màn hình</span>
+                </label>
+                <label class="inline-flex items-center gap-2 cursor-pointer t-sm text-[#f5f3f7]">
+                  <input type="checkbox" id="toggle-ptt" class="accent-[#f4647b] w-4 h-4" />
+                  <span>Giữ Space để nói</span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Sidebar: Stream Settings, Watchlist & Quick Chat (4 cols) -->
+        <aside id="stage-side-col" class="xl:col-span-4 flex flex-col gap-4">
+
+          <!-- Stream Quality & Mode Panel -->
+          <div class="bg-[#1b191d] border border-[#312d36] rounded-2xl p-4">
+            <div class="flex items-center justify-between mb-3 gap-2">
+              <h2 class="t-heading text-white">Thiết lập luồng phát PC</h2>
+              <button type="button" id="btn-open-devices-quick" class="btn-interactive inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#242128] hover:bg-[#312d36] text-xs font-medium text-[#f5f3f7] border border-[#312d36]">
+                <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-[#f4647b]"></i>
+                <span>Mic / Loa / Chuông</span>
+              </button>
+            </div>
+            <div class="space-y-3">
+              <div>
+                <label for="select-quality" class="block t-sm text-[#a69fb0] mb-1">Độ phân giải và khung hình (Màn cong / Game)</label>
+                <select id="select-quality" class="w-full bg-[#121113] border border-[#312d36] rounded-xl px-3 py-2 t-sm text-white focus:border-[#f4647b] outline-none">
+                  <option value="1440p60">1440p · 60 FPS (Màn hình cong 2K / Ultrawide)</option>
+                  <option value="1440p30">1440p · 30 FPS (Phim siêu nét 2K)</option>
+                  <option value="1080p60" selected>1080p · 60 FPS (Mượt cho Game hành động)</option>
+                  <option value="1080p30">1080p · 30 FPS (Nét cho Phim và Anime)</option>
+                  <option value="720p60">720p · 60 FPS (Tiết kiệm băng thông 4G/5G)</option>
+                  <option value="720p30">720p · 30 FPS (Siêu ổn định khi mạng yếu)</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="select-content-mode" class="block t-sm text-[#a69fb0] mb-1">Chế độ tối ưu hình ảnh (Content Hint)</label>
+                <select id="select-content-mode" class="w-full bg-[#121113] border border-[#312d36] rounded-xl px-3 py-2 t-sm text-white focus:border-[#f4647b] outline-none">
+                  <option value="motion" selected>Ưu tiên chuyển động mượt (Game / Phim)</option>
+                  <option value="detail">Ưu tiên độ nét chữ (Đọc truyện / Web)</option>
+                </select>
+              </div>
+
+              <div class="flex items-center justify-between pt-1">
+                <span class="t-sm text-[#f5f3f7]">Thu âm thanh hệ thống PC</span>
+                <label class="relative inline-flex items-center cursor-pointer">
+                  <input type="checkbox" id="toggle-system-audio" checked class="sr-only peer" />
+                  <div class="w-10 h-5 bg-[#312d36] rounded-full peer peer-checked:bg-[#f4647b] after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-transform peer-checked:after:translate-x-5"></div>
+                </label>
+              </div>
+
+              <div class="flex items-center justify-between">
+                <span class="t-sm text-[#f5f3f7]">Tự giảm nhạc phim khi nói (Audio Ducking)</span>
+                <label class="relative inline-flex items-center cursor-pointer">
+                  <input type="checkbox" id="toggle-ducking" checked class="sr-only peer" />
+                  <div class="w-10 h-5 bg-[#312d36] rounded-full peer peer-checked:bg-[#f4647b] after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-transform peer-checked:after:translate-x-5"></div>
+                </label>
+              </div>
+
+              <div class="flex items-center justify-between pt-1 border-t border-[#312d36]/70">
+                <span class="t-sm text-[#f5f3f7]">Ghim khung xem trước khi cuộn (Màn dọc)</span>
+                <label class="relative inline-flex items-center cursor-pointer">
+                  <input type="checkbox" id="toggle-sticky-preview" checked class="sr-only peer" />
+                  <div class="w-10 h-5 bg-[#312d36] rounded-full peer peer-checked:bg-[#22c55e] after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-transform peer-checked:after:translate-x-5"></div>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Emoji Reactions + Couple Chat + Watchlist Switcher -->
+          <div class="bg-[#1b191d] border border-[#312d36] rounded-2xl p-4 flex flex-col">
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center gap-1 bg-[#121113] p-0.5 rounded-lg border border-[#312d36]">
+                <button type="button" id="subtab-chat" class="btn-interactive px-3 py-1 rounded-md t-sm font-semibold bg-[#f4647b] text-white">Nhắn nhanh</button>
+                <button type="button" id="subtab-watchlist" class="btn-interactive px-3 py-1 rounded-md t-sm font-medium text-[#a69fb0] hover:text-white">Phim xem chung</button>
+              </div>
+              <span class="t-sm text-[#a69fb0] tabular" id="room-code-label">Phòng DUO-2909</span>
+            </div>
+
+            <!-- Chat Panel -->
+            <div id="panel-chat">
+              <div class="flex items-center justify-between gap-1.5 bg-[#121113] p-1.5 rounded-xl border border-[#312d36] mb-3">
+                <button type="button" data-emoji="❤️" class="emoji-btn btn-interactive flex-1 py-1.5 rounded-lg hover:bg-[#242128] text-lg" aria-label="Thả tim">❤️</button>
+                <button type="button" data-emoji="😂" class="emoji-btn btn-interactive flex-1 py-1.5 rounded-lg hover:bg-[#242128] text-lg" aria-label="Cười">😂</button>
+                <button type="button" data-emoji="😮" class="emoji-btn btn-interactive flex-1 py-1.5 rounded-lg hover:bg-[#242128] text-lg" aria-label="Ngạc nhiên">😮</button>
+                <button type="button" data-emoji="🔥" class="emoji-btn btn-interactive flex-1 py-1.5 rounded-lg hover:bg-[#242128] text-lg" aria-label="Quá cháy">🔥</button>
+                <button type="button" data-emoji="🥺" class="emoji-btn btn-interactive flex-1 py-1.5 rounded-lg hover:bg-[#242128] text-lg" aria-label="Đáng yêu">🥺</button>
+                <button type="button" data-emoji="🍿" class="emoji-btn btn-interactive flex-1 py-1.5 rounded-lg hover:bg-[#242128] text-lg" aria-label="Xem phim">🍿</button>
+              </div>
+
+              <div id="chat-messages" class="h-52 overflow-y-auto space-y-2.5 pr-1 mb-3">
+                <div class="flex flex-col items-center">
+                  <div class="bg-[#121113] border border-[#312d36] text-[#a69fb0] px-3 py-1.5 rounded-xl text-xs text-center">
+                    Phòng riêng tư P2P WebRTC đã sẵn sàng. Khi cả hai mở link, stream, video call và chat sẽ kết nối trực tuyến ngay.
+                  </div>
+                </div>
+              </div>
+
+              <form id="chat-form" class="flex items-center gap-2">
+                <input type="text" id="chat-input" placeholder="Nhắn cho người yêu..." autocomplete="off" class="flex-1 bg-[#121113] border border-[#312d36] rounded-xl px-3.5 py-2 t-sm text-white placeholder-[#7c7486] focus:border-[#f4647b] outline-none" />
+                <button type="submit" class="btn-interactive p-2.5 rounded-xl bg-[#f4647b] hover:bg-[#ff7a8f] text-white" aria-label="Gửi tin nhắn">
+                  <i data-lucide="send" class="w-4 h-4"></i>
+                </button>
+              </form>
+            </div>
+
+            <!-- Watchlist Panel -->
+            <div id="panel-watchlist" class="hidden">
+              <div id="watchlist-items" class="h-60 overflow-y-auto space-y-2 pr-1 mb-3"></div>
+              <form id="watchlist-form" class="flex items-center gap-2">
+                <input type="text" id="watchlist-input" placeholder="Thêm tên phim hoặc game..." autocomplete="off" class="flex-1 bg-[#121113] border border-[#312d36] rounded-xl px-3.5 py-2 t-sm text-white placeholder-[#7c7486] focus:border-[#f4647b] outline-none" />
+                <button type="submit" class="btn-interactive px-3.5 py-2 rounded-xl bg-[#f4647b] hover:bg-[#ff7a8f] text-white font-semibold t-sm">
+                  Thêm
+                </button>
+              </form>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: DEVICES, RINGTONE & SIGNALING ==================== -->
+    <section id="view-devices" class="tab-view hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+        <div class="lg:col-span-6 bg-[#1b191d] border border-[#312d36] rounded-2xl p-5 flex flex-col gap-4">
+          <div class="flex items-center justify-between gap-3">
+            <h2 class="t-heading text-white">Thiết bị Đầu vào & Đầu ra</h2>
+            <button type="button" id="btn-scan-devices" class="btn-interactive inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#242128] hover:bg-[#312d36] text-[#f5f3f7] t-sm border border-[#312d36]">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+              <span>Quét thiết bị thật</span>
+            </button>
+          </div>
+
+          <div class="space-y-4">
+            <div>
+              <label for="select-mic" class="block t-sm font-medium text-[#f5f3f7] mb-1.5">Micro (Đầu vào âm thanh)</label>
+              <select id="select-mic" class="w-full bg-[#121113] border border-[#312d36] rounded-xl px-3.5 py-2.5 t-sm text-white focus:border-[#f4647b] outline-none">
+                <option value="default">Mặc định hệ thống (Microphone PC / iPhone)</option>
+                <option value="usb-mic">HyperX QuadCast / USB Mic (Mẫu)</option>
+                <option value="airpods-mic">Tai nghe Bluetooth / AirPods (Mẫu)</option>
+              </select>
+              <div class="mt-2.5 flex items-center gap-3">
+                <button type="button" id="btn-test-mic" class="btn-interactive px-3 py-1.5 rounded-lg bg-[#242128] hover:bg-[#312d36] text-[#f5f3f7] t-sm border border-[#312d36] shrink-0">
+                  Kiểm tra Mic
+                </button>
+                <div class="flex-1 h-2.5 bg-[#121113] rounded-full overflow-hidden border border-[#312d36]">
+                  <div id="mic-meter-bar" class="h-full w-0 bg-gradient-to-r from-[#22c55e] via-[#f59e0b] to-[#ef4444]"></div>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <label for="select-cam" class="block t-sm font-medium text-[#f5f3f7] mb-1.5">Camera (Đầu vào hình ảnh)</label>
+              <select id="select-cam" class="w-full bg-[#121113] border border-[#312d36] rounded-xl px-3.5 py-2.5 t-sm text-white focus:border-[#f4647b] outline-none">
+                <option value="default">Camera mặc định (Webcam PC / Camera trước iPhone)</option>
+                <option value="cam-back">Camera sau iPhone (Góc rộng)</option>
+                <option value="obs-vcam">OBS Virtual Camera (Mẫu)</option>
+              </select>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label for="select-speaker" class="t-sm font-medium text-[#f5f3f7]">Loa / Tai nghe (Đầu ra âm thanh)</label>
+                <button type="button" id="btn-test-speaker" class="btn-interactive text-[#f4647b] hover:text-[#ff7a8f] t-sm font-semibold">
+                  Phát âm thử loa
+                </button>
+              </div>
+              <select id="select-speaker" class="w-full bg-[#121113] border border-[#312d36] rounded-xl px-3.5 py-2.5 t-sm text-white focus:border-[#f4647b] outline-none">
+                <option value="default">Loa mặc định hệ thống</option>
+                <option value="headset-out">Tai nghe Gaming / AirPods (Mẫu)</option>
+                <option value="monitor-out">Loa màn hình / Loa ngoài (Mẫu)</option>
+              </select>
+              <p id="sinkid-note" class="t-sm text-[#a69fb0] mt-1.5">
+                Trên Chrome/Edge PC, app chuyển thẳng đầu ra qua API setSinkId. Trên iPhone Safari, hệ điều hành quản lý chuyển loa ngoài và AirPods tại Trung tâm điều khiển.
+              </p>
+            </div>
+
+            <div class="pt-3 border-t border-[#312d36] space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="t-sm text-[#f5f3f7]">Khử vọng âm (Echo Cancellation)</span>
+                <label class="relative inline-flex items-center cursor-pointer">
+                  <input type="checkbox" id="toggle-aec" checked class="sr-only peer" />
+                  <div class="w-10 h-5 bg-[#312d36] rounded-full peer peer-checked:bg-[#22c55e] after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-transform peer-checked:after:translate-x-5"></div>
+                </label>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="t-sm text-[#f5f3f7]">Lọc tạp âm môi trường (Noise Suppression)</span>
+                <label class="relative inline-flex items-center cursor-pointer">
+                  <input type="checkbox" id="toggle-ns" checked class="sr-only peer" />
+                  <div class="w-10 h-5 bg-[#312d36] rounded-full peer peer-checked:bg-[#22c55e] after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-transform peer-checked:after:translate-x-5"></div>
+                </label>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="t-sm text-[#f5f3f7]">Tự cân bằng âm lượng giọng (Auto Gain)</span>
+                <label class="relative inline-flex items-center cursor-pointer">
+                  <input type="checkbox" id="toggle-agc" checked class="sr-only peer" />
+                  <div class="w-10 h-5 bg-[#312d36] rounded-full peer peer-checked:bg-[#22c55e] after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-transform peer-checked:after:translate-x-5"></div>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6 flex flex-col gap-5">
+          <div class="bg-[#1b191d] border border-[#312d36] rounded-2xl p-5 flex flex-col gap-4">
+            <div class="flex items-center justify-between">
+              <h2 class="t-heading text-white">Tùy chỉnh Nhạc chuông cuộc gọi</h2>
+              <button type="button" id="btn-preview-ringtone" class="btn-interactive inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#f4647b] hover:bg-[#ff7a8f] text-white font-semibold t-sm">
+                <i data-lucide="play" class="w-3.5 h-3.5" id="icon-ringtone-play"></i>
+                <span id="text-ringtone-play">Nghe thử</span>
+              </button>
+            </div>
+
+            <div id="ringtone-list" class="space-y-2" role="radiogroup" aria-label="Chọn nhạc chuông"></div>
+
+            <div class="pt-3 border-t border-[#312d36]">
+              <label class="block t-sm font-medium text-[#f5f3f7] mb-2">Hoặc tải file nhạc chuông riêng (MP3, WAV, M4A)</label>
+              <div class="flex flex-wrap items-center gap-2.5">
+                <label for="input-custom-ringtone" class="btn-interactive cursor-pointer inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#242128] hover:bg-[#312d36] text-[#f5f3f7] t-sm border border-[#312d36]">
+                  <i data-lucide="upload" class="w-4 h-4 text-[#f4647b]"></i>
+                  <span>Chọn file nhạc từ máy</span>
+                </label>
+                <input type="file" id="input-custom-ringtone" accept="audio/*" class="hidden" />
+                <span id="custom-ringtone-filename" class="t-sm text-[#a69fb0] truncate max-w-[220px]">Chưa chọn file riêng</span>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <div class="flex items-center justify-between">
+                <label for="slider-ringtone-vol" class="t-sm text-[#a69fb0]">Âm lượng chuông báo</label>
+                <span id="val-ringtone-vol" class="t-sm text-white tabular">85%</span>
+              </div>
+              <input type="range" id="slider-ringtone-vol" min="10" max="100" value="85" class="w-full" />
+            </div>
+          </div>
+
+          <div class="bg-[#1b191d] border border-[#312d36] rounded-2xl p-5 flex flex-col gap-3.5">
+            <h2 class="t-heading text-white">Thông báo gọi đến & Kết nối 2 máy thật</h2>
+            <div class="flex items-center justify-between gap-3 bg-[#121113] p-3.5 rounded-xl border border-[#312d36]">
+              <div>
+                <div class="t-sm font-semibold text-white">Quyền thông báo hệ thống</div>
+                <div class="t-sm text-[#a69fb0]" id="notif-permission-status">Đang kiểm tra trạng thái...</div>
+              </div>
+              <button type="button" id="btn-enable-notif" class="btn-interactive px-3.5 py-2 rounded-xl bg-[#f4647b] hover:bg-[#ff7a8f] text-white font-semibold t-sm shrink-0">
+                Bật thông báo
+              </button>
+            </div>
+
+            <div>
+              <label for="input-room-id" class="block t-sm text-[#a69fb0] mb-1">Mã phòng riêng tư (2 máy nhập giống nhau)</label>
+              <div class="flex gap-2">
+                <input type="text" id="input-room-id" value="DUO-2909" class="flex-1 bg-[#121113] border border-[#312d36] rounded-xl px-3.5 py-2 t-sm text-white focus:border-[#f4647b] outline-none" />
+                <button type="button" id="btn-save-room" class="btn-interactive px-4 py-2 rounded-xl bg-[#242128] hover:bg-[#312d36] text-white font-medium t-sm border border-[#312d36]">
+                  Lưu phòng
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: 2 SEPARATE LINKS & iOS SAFARI PWA ==================== -->
+    <section id="view-pwa" class="tab-view hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- 2-Link Generator (Anh PC vs Em Safari) -->
+        <div class="lg:col-span-12 bg-[#1b191d] border border-[#312d36] rounded-2xl p-5 sm:p-6">
+          <h2 class="t-heading text-white mb-1.5">Tạo 2 đường dẫn riêng biệt (Link của Anh & Link gửi Người yêu)</h2>
+          <p class="t-sm text-[#a69fb0] mb-4">
+            Sau khi tải bộ file PWA lên GitHub Pages (hoặc kéo thả vào Netlify Drop), nhập tên miền gốc vào ô dưới đây để tự động tạo 2 link tách riêng vai trò PC Host và Safari iPhone.
+          </p>
+
+          <div class="mb-4">
+            <label for="input-base-url" class="block t-sm text-[#a69fb0] mb-1">Đường dẫn gốc nơi bạn đặt file index.html (HTTPS)</label>
+            <input type="url" id="input-base-url" value="https://ngdangg29.github.io/ngdangg29_1/stream/index.html" class="w-full bg-[#121113] border border-[#312d36] rounded-xl px-3.5 py-2.5 t-sm text-white focus:border-[#f4647b] outline-none" />
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Link 1: Host PC -->
+            <div class="p-4 rounded-xl bg-[#121113] border border-[#312d36] flex flex-col gap-2.5">
+              <div class="flex items-center justify-between">
+                <span class="t-body font-bold text-white">Link 1: Dành cho Anh (Máy tính Stream)</span>
+                <button type="button" id="btn-copy-host-link" class="btn-interactive px-3 py-1 rounded-lg bg-[#242128] hover:bg-[#312d36] text-white t-sm border border-[#312d36]">
+                  Sao chép
+                </button>
+              </div>
+              <div id="output-host-link" class="t-sm text-[#22c55e] break-all bg-[#1b191d] p-2.5 rounded-lg border border-[#312d36]"></div>
+              <div class="t-sm text-[#a69fb0]">Mở link này trên Chrome/Edge PC để tự động vào vai trò PC Host chia sẻ màn hình.</div>
+            </div>
+
+            <!-- Link 2: Viewer iPhone Safari -->
+            <div class="p-4 rounded-xl bg-[#121113] border border-[#f4647b]/40 flex flex-col gap-2.5">
+              <div class="flex items-center justify-between">
+                <span class="t-body font-bold text-white">Link 2: Gửi Người yêu (Safari iPhone)</span>
+                <button type="button" id="btn-copy-viewer-link" class="btn-interactive px-3 py-1 rounded-lg bg-[#f4647b] hover:bg-[#ff7a8f] text-white font-semibold t-sm">
+                  Sao chép gửi Em
+                </button>
+              </div>
+              <div id="output-viewer-link" class="t-sm text-[#f4647b] break-all bg-[#1b191d] p-2.5 rounded-lg border border-[#312d36]"></div>
+              <div class="t-sm text-[#a69fb0]">Gửi link này cho người yêu mở bằng Safari rồi chọn Thêm vào Màn hình chính.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4-Step iOS Guide -->
+        <div class="lg:col-span-7 bg-[#1b191d] border border-[#312d36] rounded-2xl p-5 sm:p-6">
+          <h2 class="t-heading text-white mb-2">Hướng dẫn cài lên màn hình chính iPhone (Safari PWA)</h2>
+          <p class="t-body text-[#a69fb0] mb-5">
+            Trên iOS 16.4 trở lên, Apple chỉ cấp quyền thông báo đẩy (Web Push) và giao diện toàn màn hình khi người yêu thêm trang web vào Màn hình chính từ trình duyệt Safari.
+          </p>
+
+          <ol class="space-y-4">
+            <li class="flex gap-3.5 items-start p-3.5 rounded-xl bg-[#121113] border border-[#312d36]">
+              <span class="w-7 h-7 rounded-full bg-[#f4647b] text-white font-bold t-sm flex items-center justify-center shrink-0">1</span>
+              <div>
+                <div class="t-body font-semibold text-white">Mở Link 2 bằng trình duyệt Safari trên iPhone</div>
+                <div class="t-sm text-[#a69fb0]">Không mở bên trong Zalo hay Messenger. Chạm biểu tượng la bàn góc dưới để mở ra Safari gốc.</div>
+              </div>
+            </li>
+            <li class="flex gap-3.5 items-start p-3.5 rounded-xl bg-[#121113] border border-[#312d36]">
+              <span class="w-7 h-7 rounded-full bg-[#f4647b] text-white font-bold t-sm flex items-center justify-center shrink-0">2</span>
+              <div>
+                <div class="t-body font-semibold text-white">Nhấn nút Chia sẻ (Share) ở cạnh đáy Safari</div>
+                <div class="t-sm text-[#a69fb0]">Biểu tượng hình vuông có mũi tên hướng lên ở chính giữa thanh dưới.</div>
+              </div>
+            </li>
+            <li class="flex gap-3.5 items-start p-3.5 rounded-xl bg-[#121113] border border-[#312d36]">
+              <span class="w-7 h-7 rounded-full bg-[#f4647b] text-white font-bold t-sm flex items-center justify-center shrink-0">3</span>
+              <div>
+                <div class="t-body font-semibold text-white">Chọn "Thêm vào MH chính" (Add to Home Screen)</div>
+                <div class="t-sm text-[#a69fb0]">Giữ bật tùy chọn "Mở dưới dạng Ứng dụng Web" rồi bấm Thêm để tạo icon app ngoài màn hình.</div>
+              </div>
+            </li>
+            <li class="flex gap-3.5 items-start p-3.5 rounded-xl bg-[#121113] border border-[#312d36]">
+              <span class="w-7 h-7 rounded-full bg-[#f4647b] text-white font-bold t-sm flex items-center justify-center shrink-0">4</span>
+              <div>
+                <div class="t-body font-semibold text-white">Mở từ biểu tượng ngoài MH chính và bấm "Bật thông báo"</div>
+                <div class="t-sm text-[#a69fb0]">Chọn Cho phép khi iOS hỏi quyền thông báo để nhận chuông gọi đến ngay trên màn hình khóa.</div>
+              </div>
+            </li>
+          </ol>
+        </div>
+
+        <!-- Ready-to-Deploy PWA Config Files -->
+        <div class="lg:col-span-5 flex flex-col gap-4">
+          <div class="bg-[#1b191d] border border-[#312d36] rounded-2xl p-5">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="t-body font-bold text-white">File manifest.json chuẩn iOS</h3>
+              <button type="button" id="btn-copy-manifest" class="btn-interactive px-3 py-1.5 rounded-lg bg-[#242128] hover:bg-[#312d36] text-[#f5f3f7] t-sm border border-[#312d36]">
+                Sao chép
+              </button>
+            </div>
+            <pre id="code-manifest" class="bg-[#121113] border border-[#312d36] rounded-xl p-3 text-xs text-[#d4cedb] overflow-x-auto leading-relaxed"></pre>
+          </div>
+
+          <div class="bg-[#1b191d] border border-[#312d36] rounded-2xl p-5">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="t-body font-bold text-white">File sw.js (Service Worker nhận Push)</h3>
+              <button type="button" id="btn-copy-sw" class="btn-interactive px-3 py-1.5 rounded-lg bg-[#242128] hover:bg-[#312d36] text-[#f5f3f7] t-sm border border-[#312d36]">
+                Sao chép
+              </button>
+            </div>
+            <pre id="code-sw" class="bg-[#121113] border border-[#312d36] rounded-xl p-3 text-xs text-[#d4cedb] overflow-x-auto leading-relaxed"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: 100 ESSENTIAL FEATURES CATALOG ==================== -->
+    <section id="view-roadmap" class="tab-view hidden">
+      <div class="bg-[#1b191d] border border-[#312d36] rounded-2xl p-5">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
+          <div>
+            <h2 class="t-heading text-white">100 tính năng đỉnh cao nhất trên các ứng dụng Stream & Video Call</h2>
+            <p class="t-sm text-[#a69fb0] mt-1">Tổng hợp từ Twitch, OBS Studio, Discord Go Live, Parsec, Kosmi, Teleparty, Rave, FaceTime, Zoom và Signal.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input type="text" id="roadmap-search" placeholder="Tìm trong 100 tính năng..." class="bg-[#121113] border border-[#312d36] rounded-xl px-3.5 py-2 t-sm text-white placeholder-[#7c7486] focus:border-[#f4647b] outline-none w-52" />
+            <select id="roadmap-cat-filter" class="bg-[#121113] border border-[#312d36] rounded-xl px-3 py-2 t-sm text-white focus:border-[#f4647b] outline-none">
+              <option value="all">Tất cả 10 nhóm (100)</option>
+              <option value="stream">1. Stream Phim & Game (12)</option>
+              <option value="audio">2. Âm thanh & Xử lý giọng (12)</option>
+              <option value="call">3. Video Call & Camera (10)</option>
+              <option value="device">4. Thiết bị & Nhạc chuông (8)</option>
+              <option value="presence">5. Online & Thông báo đẩy (10)</option>
+              <option value="couple">6. Tương tác Đôi lứa & Rạp (12)</option>
+              <option value="studio">7. Studio & Sản xuất OBS (10)</option>
+              <option value="pwa">8. Tối ưu iOS Safari PWA (8)</option>
+              <option value="network">9. Mạng & Độ trễ siêu thấp (10)</option>
+              <option value="security">10. Riêng tư & Bảo mật (8)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="mb-5 bg-[#121113] border border-[#312d36] rounded-xl p-3.5 flex items-center justify-between gap-4">
+          <div class="t-sm text-[#f5f3f7] font-medium">Tiến độ tích hợp trong app</div>
+          <div class="flex-1 max-w-md h-2.5 bg-[#242128] rounded-full overflow-hidden">
+            <div id="roadmap-progress-bar" class="h-full bg-[#f4647b]" style="width: 0%"></div>
+          </div>
+          <div id="roadmap-progress-text" class="t-sm font-bold text-[#f4647b] tabular">0 / 100</div>
+        </div>
+
+        <div id="roadmap-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // ==================== STATE & CONSTANTS ====================
+    const STORAGE_KEY = 'doi_ta_stream_state_v2';
+
+    const RINGTONES = [
+      { id: 'heartbeat', name: 'Nhịp Tim Đôi Ta', desc: 'Giai điệu marimba ấm áp, nhẹ nhàng', notes: [523.25, 659.25, 783.99, 1046.5, 783.99, 659.25] },
+      { id: 'moonlight', name: 'Ánh Trăng', desc: 'Hợp âm piano chậm rãi buổi tối', notes: [440, 554.37, 659.25, 880, 659.25, 554.37] },
+      { id: 'classic', name: 'Chuông iPhone Hiện Đại', desc: 'Âm chuông trong trẻo dễ nghe rõ', notes: [659.25, 783.99, 659.25, 523.25, 587.33, 783.99] },
+      { id: 'lofi', name: 'Lo-Fi Chill Bell', desc: 'Tiếng chuông thư giãn êm tai', notes: [392.0, 493.88, 587.33, 739.99, 587.33, 493.88] },
+      { id: 'energy', name: 'Chuông Năng Lượng', desc: 'Nhịp nhanh giúp không bỏ lỡ cuộc gọi', notes: [587.33, 739.99, 880.0, 1174.66, 880.0, 1174.66] }
+    ];
+
+    const FEATURES_100 = [
+      // 1. Stream Phim & Game (12)
+      { id: 1, cat: 'stream', title: 'Chia sẻ toàn màn hình, cửa sổ ứng dụng hoặc tab trình duyệt', built: true },
+      { id: 2, cat: 'stream', title: 'Thu âm thanh hệ thống PC chuẩn stereo đồng bộ hình ảnh', built: true },
+      { id: 3, cat: 'stream', title: 'Chọn độ phân giải linh hoạt 720p, 1080p, 1440p và 4K', built: true },
+      { id: 4, cat: 'stream', title: 'Tùy chọn tốc độ khung hình 30 FPS (phim) và 60 FPS (game)', built: true },
+      { id: 5, cat: 'stream', title: 'Tối ưu Content Hint: Motion cho game vs Detail cho đọc chữ', built: true },
+      { id: 6, cat: 'stream', title: 'Đồng bộ phát, tạm dừng và tua (Watch Party Sync) cho Netflix/YouTube', built: false },
+      { id: 7, cat: 'stream', title: 'Chế độ Rạp chiếu toàn màn hình (Cinema Fullscreen)', built: true },
+      { id: 8, cat: 'stream', title: 'Chế độ Tắt đèn rạp (Ambient Dimmer) làm tối vùng xung quanh', built: true },
+      { id: 9, cat: 'stream', title: 'Hỗ trợ giải mã/mã hóa phần cứng GPU (NVENC, AMF, VideoToolbox)', built: false },
+      { id: 10, cat: 'stream', title: 'Phóng to/thu nhỏ khung stream (Pinch-to-zoom) trên iPhone', built: false },
+      { id: 11, cat: 'stream', title: 'Hỗ trợ codec hiện đại AV1 / H.265 giảm 40% băng thông mà vẫn nét', built: false },
+      { id: 12, cat: 'stream', title: 'Hỗ trợ màu sắc chuẩn HDR và không gian màu 4:4:4 cho game/đồ họa', built: false },
+
+      // 2. Âm thanh & Xử lý giọng (12)
+      { id: 13, cat: 'audio', title: 'Thanh chỉnh âm lượng Phim/Game tách biệt với giọng nói người yêu', built: true },
+      { id: 14, cat: 'audio', title: 'Tự động giảm tiếng phim khi có người nói (Audio Ducking)', built: true },
+      { id: 15, cat: 'audio', title: 'Khử tiếng vọng (Echo Cancellation) chống dội loa ngoài', built: true },
+      { id: 16, cat: 'audio', title: 'Lọc tạp âm môi trường thông minh (Noise Suppression / Krisp AI)', built: true },
+      { id: 17, cat: 'audio', title: 'Tự động cân bằng âm lượng giọng nói (Auto Gain Control)', built: true },
+      { id: 18, cat: 'audio', title: 'Chế độ Nhấn để nói (Push-to-Talk bằng phím Space)', built: true },
+      { id: 19, cat: 'audio', title: 'Âm thanh không gian (Spatial Audio) kiểu FaceTime tạo cảm giác ngồi cạnh', built: false },
+      { id: 20, cat: 'audio', title: 'Chế độ Cô lập giọng nói (Voice Isolation) cho môi trường quán xá', built: false },
+      { id: 21, cat: 'audio', title: 'Tách nguồn âm thanh từng ứng dụng riêng biệt (Application Audio Capture)', built: false },
+      { id: 22, cat: 'audio', title: 'Hạ kênh âm thanh vòm 5.1/7.1 về Stereo chuẩn không mất tiếng thoại phim', built: false },
+      { id: 23, cat: 'audio', title: 'Phát âm thanh nhạc nền Lo-Fi đồng bộ khi cả hai cùng học bài/làm việc', built: false },
+      { id: 24, cat: 'audio', title: 'Tùy chỉnh bitrate âm thanh Opus 48kHz stereo lên đến 256-384 kbps', built: false },
+
+      // 3. Video Call & Camera (10)
+      { id: 25, cat: 'call', title: 'Gọi Video 1-1 song song ngay trong phòng stream không cần đổi app', built: true },
+      { id: 26, cat: 'call', title: 'Gọi Thoại riêng tiết kiệm pin và 4G khi nằm nghe kể chuyện', built: true },
+      { id: 27, cat: 'call', title: 'Khung camera Picture-in-Picture (PiP) đổi góc linh hoạt', built: true },
+      { id: 28, cat: 'call', title: 'Bật/tắt Micro và Camera tức thì bằng một chạm', built: true },
+      { id: 29, cat: 'call', title: 'Đổi nhanh Camera trước và sau trên iPhone ngay trong cuộc gọi', built: true },
+      { id: 30, cat: 'call', title: 'Xóa phông chân dung (Portrait Blur) và thay nền ảo thông minh', built: false },
+      { id: 31, cat: 'call', title: 'Tự động căn giữa khuôn mặt (Center Stage / Auto-Framing)', built: false },
+      { id: 32, cat: 'call', title: 'Làm đẹp ánh sáng nhẹ (Low-light & Touch-up) khi gọi buổi tối', built: false },
+      { id: 33, cat: 'call', title: 'Tự động xoay khung hình dọc/ngang khớp tư thế cầm iPhone', built: true },
+      { id: 34, cat: 'call', title: 'Đồng hồ đếm thời gian cuộc gọi trực tiếp trên thanh điều khiển', built: true },
+
+      // 4. Thiết bị & Nhạc chuông (8)
+      { id: 35, cat: 'device', title: 'Chọn thiết bị Micro đầu vào (USB mic, tai nghe, mic tích hợp)', built: true },
+      { id: 36, cat: 'device', title: 'Chọn nguồn Camera (Webcam PC, OBS Virtual Cam, cam điện thoại)', built: true },
+      { id: 37, cat: 'device', title: 'Chọn thiết bị Loa / Tai nghe đầu ra qua API setSinkId', built: true },
+      { id: 38, cat: 'device', title: 'Thanh đo mức âm lượng Micro trực tiếp và nút phát âm thử loa', built: true },
+      { id: 39, cat: 'device', title: 'Tự động nhận diện và chuyển đổi nóng khi cắm/rút tai nghe Bluetooth', built: false },
+      { id: 40, cat: 'device', title: 'Kho nhạc chuông tích hợp sẵn nhiều phong cách có nghe thử ngay', built: true },
+      { id: 41, cat: 'device', title: 'Tải lên file nhạc chuông cá nhân (MP3, WAV, M4A) của hai người', built: true },
+      { id: 42, cat: 'device', title: 'Chỉnh âm lượng chuông riêng biệt với âm lượng cuộc gọi', built: true },
+
+      // 5. Online & Thông báo đẩy (10)
+      { id: 43, cat: 'presence', title: 'Hiển thị trạng thái Online / Đang xem / Vắng mặt / Offline theo thời gian thực', built: true },
+      { id: 44, cat: 'presence', title: 'Hiển thị thiết bị đối phương đang dùng (PC Host hay iPhone Safari)', built: true },
+      { id: 45, cat: 'presence', title: 'Gửi thông báo đẩy Web Push ra màn hình khóa iPhone khi ấn Gọi', built: true },
+      { id: 46, cat: 'presence', title: 'Màn hình cuộc gọi đến toàn màn hình kiểu iPhone phân biệt Video/Thoại', built: true },
+      { id: 47, cat: 'presence', title: 'Trả lời nhanh bằng tin nhắn mẫu ngay trên màn hình đổ chuông', built: true },
+      { id: 48, cat: 'presence', title: 'Tạo 2 đường link riêng biệt (?role=host và ?role=viewer) vào thẳng vai trò', built: true },
+      { id: 49, cat: 'presence', title: 'Thông báo khi đối phương vừa mở app hoặc vừa bắt đầu phát stream', built: false },
+      { id: 50, cat: 'presence', title: 'Lịch sử cuộc gọi nhỡ và nhật ký thời lượng các buổi xem chung', built: false },
+      { id: 51, cat: 'presence', title: 'Lên lịch hẹn xem phim cuối tuần kèm nhắc nhở trước 15 phút', built: false },
+      { id: 52, cat: 'presence', title: 'Tự động gửi tin nhắn báo bận nếu đổ chuông quá 45 giây không nghe', built: false },
+
+      // 6. Tương tác Đôi lứa & Rạp chiếu (12)
+      { id: 53, cat: 'couple', title: 'Thả biểu cảm bay nổi trên màn hình stream (Tim, Cười, Cháy, Bỏng ngô)', built: true },
+      { id: 54, cat: 'couple', title: 'Khung chat nhanh ngay bên cạnh không cần thoát ra Zalo/Messenger', built: true },
+      { id: 55, cat: 'couple', title: 'Nút Chạm nhẹ / Nhớ em (Nudge) gửi rung và hiệu ứng tim nổ màn hình', built: true },
+      { id: 56, cat: 'couple', title: 'Chụp ảnh kỷ niệm khoảnh khắc đang xem phim/game lưu ngay về máy', built: true },
+      { id: 57, cat: 'couple', title: 'Danh sách phim & game xem chung (Watchlist) đồng bộ hai người', built: true },
+      { id: 58, cat: 'couple', title: 'Hẹn giờ ngủ (Sleep Timer) tự động tắt stream và call khi ngủ quên', built: true },
+      { id: 59, cat: 'couple', title: 'Bình luận chạy ngang kiểu Danmaku (tùy chọn bật/tắt vui nhộn)', built: false },
+      { id: 60, cat: 'couple', title: 'Vẽ trỏ laser / khoanh vùng trực tiếp lên màn hình stream để chỉ điểm', built: false },
+      { id: 61, cat: 'couple', title: 'Bình chọn nhanh phim tối nay xem gì (Mini Poll 2 người)', built: false },
+      { id: 62, cat: 'couple', title: 'Chơi mini-game tương tác trong lúc chờ tải game (Cờ caro, Nối từ, Vẽ đoán)', built: false },
+      { id: 63, cat: 'couple', title: 'Đồng hồ đếm ngày yêu và đếm số bộ phim đã cày chung', built: false },
+      { id: 64, cat: 'couple', title: 'Hiệu ứng cử chỉ tay (Hand Gesture Reactions) thả tim/pháo hoa kiểu FaceTime', built: false },
+
+      // 7. Studio & Sản xuất kiểu OBS/Twitch (10)
+      { id: 65, cat: 'studio', title: 'Cắt nhanh khoảnh khắc hay (Instant Clip 30 giây gần nhất)', built: false },
+      { id: 66, cat: 'studio', title: 'Bảng điều khiển nhanh kiểu Stream Deck ngay trên điện thoại', built: false },
+      { id: 67, cat: 'studio', title: 'Chuyển cảnh mượt (Scene Switcher: Đang chờ, Đang chơi, Nghỉ giải lao)', built: false },
+      { id: 68, cat: 'studio', title: 'Ghi hình cục bộ (Local Recording) lưu kỷ niệm buổi chơi game chung', built: false },
+      { id: 69, cat: 'studio', title: 'Bảng hiệu ứng âm thanh vui (Soundboard: vỗ tay, cười, kịch tính)', built: false },
+      { id: 70, cat: 'studio', title: 'Phụ đề trực tiếp thời gian thực (Live Captions) bằng AI', built: false },
+      { id: 71, cat: 'studio', title: 'Tự động dịch phụ đề song ngữ khi xem phim nước ngoài', built: false },
+      { id: 72, cat: 'studio', title: 'Điều khiển tay cầm từ xa (Co-op Gamepad Passthrough kiểu Parsec)', built: false },
+      { id: 73, cat: 'studio', title: 'Hỗ trợ kéo thả phát file video cục bộ từ PC không cần upload', built: false },
+      { id: 74, cat: 'studio', title: 'Đánh dấu mốc thời gian (Timestamp Bookmark) các đoạn phim tâm đắc', built: false },
+
+      // 8. Tối ưu chuyên biệt iOS Safari PWA (8)
+      { id: 75, cat: 'pwa', title: 'Chuẩn Web App Manifest (display: standalone) bỏ thanh địa chỉ Safari', built: true },
+      { id: 76, cat: 'pwa', title: 'Thẻ video gắn playsinline tránh iOS tự bung toàn màn hình ép buộc', built: true },
+      { id: 77, cat: 'pwa', title: 'Service Worker nền hỗ trợ Web Push Notification từ iOS 16.4+', built: true },
+      { id: 78, cat: 'pwa', title: 'Tôn trọng vùng an toàn tai thỏ / Dynamic Island (safe-area-inset)', built: true },
+      { id: 79, cat: 'pwa', title: 'Giữ màn hình luôn sáng không tự khóa (Screen Wake Lock API)', built: true },
+      { id: 80, cat: 'pwa', title: 'Bộ icon chuẩn Apple Touch Icon 180/192/512px sắc nét trên Home Screen', built: true },
+      { id: 81, cat: 'pwa', title: 'Xử lý chuẩn quy tắc Autoplay âm thanh của WebKit Safari chỉ cần 1 chạm', built: true },
+      { id: 82, cat: 'pwa', title: 'Tiết kiệm pin tối ưu trên iPhone bằng tự hạ tốc độ render khi thu nhỏ', built: false },
+
+      // 9. Hạ tầng Mạng & Độ trễ siêu thấp (10)
+      { id: 83, cat: 'network', title: 'Truyền tải P2P WebRTC độ trễ siêu thấp kèm STUN/TURN vượt NAT', built: true },
+      { id: 84, cat: 'network', title: 'Tự động điều chỉnh Bitrate thích ứng (ABR) khi mạng yếu', built: false },
+      { id: 85, cat: 'network', title: 'Hiển thị thông số kỹ thuật trực tiếp (FPS, Bitrate Mbps, Ping ms)', built: true },
+      { id: 86, cat: 'network', title: 'Tự động kết nối lại mượt mà (ICE Restart) khi đổi Wi-Fi sang 5G', built: false },
+      { id: 87, cat: 'network', title: 'Chế độ tiết kiệm dữ liệu di động (Data Saver Mode) khi dùng 4G', built: false },
+      { id: 88, cat: 'network', title: 'Cơ chế chống mất gói tin FEC (Forward Error Correction) cho âm thanh', built: false },
+      { id: 89, cat: 'network', title: 'Kiểm tra tốc độ mạng và độ trễ trước khi bắt đầu buổi chiếu', built: false },
+      { id: 90, cat: 'network', title: 'Ưu tiên gói tin thoại (QoS DSCP) đảm bảo không bị méo tiếng khi tải nặng', built: false },
+      { id: 91, cat: 'network', title: 'Đa luồng Simulcast gửi song song bản HD và bản nhẹ tùy màn hình nhận', built: false },
+      { id: 92, cat: 'network', title: 'Đồng bộ lại âm thanh và hình ảnh tự động chống lệch tiếng (Lip-sync)', built: false },
+
+      // 10. Riêng tư & Bảo mật Phòng đôi (8)
+      { id: 93, cat: 'security', title: 'Mã hóa đầu cuối WebRTC (DTLS-SRTP) chống nghe lén đường truyền', built: true },
+      { id: 94, cat: 'security', title: 'Phòng khóa cố định riêng tư 2 người theo mã phòng bí mật (DUO-2909)', built: true },
+      { id: 95, cat: 'security', title: 'Phím tắt làm mờ nhanh màn hình (Boss Key / Privacy Blur phím B)', built: true },
+      { id: 96, cat: 'security', title: 'Không lưu trữ video hay ghi âm cuộc gọi lên máy chủ bên thứ ba', built: true },
+      { id: 97, cat: 'security', title: 'Khóa phòng bằng mã PIN 4 số hoặc xác nhận chạm từ chủ phòng', built: false },
+      { id: 98, cat: 'security', title: 'Cảnh báo trực quan khi micro hoặc camera đang hoạt động', built: true },
+      { id: 99, cat: 'security', title: 'Tự động xóa sạch tin nhắn chat tạm sau khi đóng phòng (Ephemeral Chat)', built: false },
+      { id: 100, cat: 'security', title: 'Chỉ cho phép đúng 2 thiết bị kết nối, tự chặn mọi truy cập thứ 3', built: false }
+    ];
+
+    const PRESENCE_STATES = [
+      { key: 'online', label: 'Online', short: 'Online', color: '#22c55e', device: 'Đã kết nối P2P' },
+      { key: 'watching', label: 'Đang xem', short: 'Đang xem', color: '#f4647b', device: 'Đang xem stream' },
+      { key: 'connecting', label: 'Đang kết nối...', short: 'Đang chờ', color: '#f59e0b', device: 'Đang chờ đối phương mở link' },
+      { key: 'offline', label: 'Ngoại tuyến', short: 'Offline', color: '#71717a', device: 'Chưa vào phòng' }
+    ];
+
+    const ICE_SERVERS = [
+      { urls: 'stun:stun.l.google.com:19302' },
+      { urls: 'stun:stun1.l.google.com:19302' },
+      { urls: 'stun:stun2.l.google.com:19302' },
+      { urls: 'stun:stun.cloudflare.com:3478' },
+      {
+        urls: 'turn:openrelay.metered.ca:80',
+        username: 'openrelayproject',
+        credential: 'openrelayproject'
+      },
+      {
+        urls: 'turn:openrelay.metered.ca:443',
+        username: 'openrelayproject',
+        credential: 'openrelayproject'
+      },
+      {
+        urls: 'turn:openrelay.metered.ca:443?transport=tcp',
+        username: 'openrelayproject',
+        credential: 'openrelayproject'
+      }
+    ];
+
+    const DEFAULT_WATCHLIST = [
+      { id: 1, title: 'Your Name (Kimi no Na wa)', done: false },
+      { id: 2, title: 'It Takes Two (Stream co-op)', done: false },
+      { id: 3, title: 'Hospital Playlist - Tập 1', done: true }
+    ];
+
+    const state = {
+      activeTab: 'stage',
+      role: 'host',
+      presenceIdx: 2,
+      partnerDevice: 'Đang chờ vào phòng',
+      roomId: 'DUO-2909',
+      baseUrl: '',
+      isStreaming: false,
+      isDemoStream: false,
+      isReceivingStream: false,
+      isBlurred: false,
+      isDimmed: false,
+      inCall: false,
+      isRingingOutgoing: false,
+      callType: 'video',
+      callSeconds: 0,
+      micOn: true,
+      camOn: false,
+      partnerCamOn: false,
+      facingMode: 'user',
+      pipPosition: 0,
+      selectedRingtone: 'heartbeat',
+      customRingtoneUrl: null,
+      customRingtoneName: '',
+      ringtoneVolume: 0.85,
+      isPreviewingRingtone: false,
+      isTestingMic: false,
+      pttEnabled: false,
+      sleepSecondsLeft: 0,
+      watchlist: [],
+      checkedFeatures: {}
+    };
+
+    let peer = null;
+    let dataConn = null;
+    let screenCall = null;
+    let avCall = null;
+    let partnerPeerId = null;
+    let partnerConnected = false;
+    let peerConnectLoop = null;
+    let peerRetryTimer = null;
+    let peerRetryCount = 0;
+    let pingInterval = null;
+    let statsInterval = null;
+    let lastStatsBytes = 0;
+    let lastStatsTime = 0;
+    let pendingIncomingCall = null;
+    let duckingAnimFrame = null;
+    let duckingGainRestoreTimer = null;
+    let isAudioDucked = false;
+
+    let localStream = null;
+    let screenStream = null;
+    let remoteScreenStream = null;
+    let remoteCallStream = null;
+    let micTestStream = null;
+    let wakeLockSentinel = null;
+    let audioCtx = null;
+    let ringtoneInterval = null;
+    let customAudioEl = null;
+    let incomingTimerInterval = null;
+    let activeCallInterval = null;
+    let sleepTimerInterval = null;
+    let demoAnimFrame = null;
+    let partnerCamFrame = null;
+    let micMeterFrame = null;
+
+    // ==================== PERSISTENCE & URL PARAMS ====================
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const saved = JSON.parse(raw);
+          if (saved.roomId) state.roomId = saved.roomId;
+          if (saved.baseUrl) state.baseUrl = saved.baseUrl;
+          if (saved.selectedRingtone) state.selectedRingtone = saved.selectedRingtone;
+          if (typeof saved.ringtoneVolume === 'number') state.ringtoneVolume = saved.ringtoneVolume;
+          if (Array.isArray(saved.watchlist)) state.watchlist = saved.watchlist;
+          if (saved.checkedFeatures) state.checkedFeatures = saved.checkedFeatures;
+        }
+      } catch (e) {}
+
+      if (!state.watchlist.length) state.watchlist = DEFAULT_WATCHLIST.map(x => ({ ...x }));
+
+      FEATURES_100.forEach(f => {
+        if (typeof state.checkedFeatures[f.id] === 'undefined') {
+          state.checkedFeatures[f.id] = f.built;
+        }
+      });
+
+      // Read URL query parameters (?role=host|viewer&room=DUO-2909)
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const r = params.get('role');
+        if (r === 'host' || r === 'viewer') state.role = r;
+        const rm = params.get('room');
+        if (rm && rm.trim()) state.roomId = rm.trim().toUpperCase();
+        if ((window.location.protocol === 'https:' || window.location.protocol === 'http:') && window.location.hostname) {
+          state.baseUrl = window.location.origin + window.location.pathname;
+        } else if (!state.baseUrl) {
+          state.baseUrl = 'https://ngdangg29.github.io/ngdangg29_1/stream/index.html';
+        }
+      } catch (e) {}
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          roomId: state.roomId,
+          baseUrl: state.baseUrl,
+          selectedRingtone: state.selectedRingtone,
+          ringtoneVolume: state.ringtoneVolume,
+          watchlist: state.watchlist,
+          checkedFeatures: state.checkedFeatures
+        }));
+      } catch (e) {}
+    }
+
+    // ==================== TOAST UI ====================
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const accent = type === 'success' ? 'border-[#22c55e]/50 text-[#f5f3f7]' :
+                     type === 'warn' ? 'border-[#f59e0b]/50 text-[#f5f3f7]' :
+                     'border-[#f4647b]/50 text-[#f5f3f7]';
+      el.className = `pointer-events-auto bg-[#1b191d]/95 backdrop-blur-md border ${accent} px-4 py-3 rounded-xl shadow-xl t-sm flex items-center justify-between gap-3`;
+      el.innerHTML = `<span>${message}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 250ms ease';
+        setTimeout(() => el.remove(), 260);
+      }, 3200);
+    }
+
+    // ==================== WEB AUDIO ENGINE ====================
+    function ensureAudioCtx() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      return audioCtx;
+    }
+
+    function playRingtoneOnce(ringtoneId, volume) {
+      if (ringtoneId === 'custom' && state.customRingtoneUrl) {
+        if (!customAudioEl) customAudioEl = new Audio();
+        customAudioEl.src = state.customRingtoneUrl;
+        customAudioEl.volume = volume;
+        customAudioEl.currentTime = 0;
+        customAudioEl.play().catch(() => {});
+        return;
+      }
+
+      const ctx = ensureAudioCtx();
+      if (!ctx) return;
+      const preset = RINGTONES.find(r => r.id === ringtoneId) || RINGTONES[0];
+      const now = ctx.currentTime;
+
+      preset.notes.forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = ringtoneId === 'energy' ? 'triangle' : 'sine';
+        osc.frequency.setValueAtTime(freq, now + idx * 0.22);
+
+        gain.gain.setValueAtTime(0.001, now + idx * 0.22);
+        gain.gain.exponentialRampToValueAtTime(Math.max(0.01, volume * 0.25), now + idx * 0.22 + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.22 + 0.20);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + idx * 0.22);
+        osc.stop(now + idx * 0.22 + 0.21);
+      });
+    }
+
+    function startRingtoneLoop() {
+      stopRingtoneLoop();
+      playRingtoneOnce(state.selectedRingtone, state.ringtoneVolume);
+      ringtoneInterval = setInterval(() => {
+        playRingtoneOnce(state.selectedRingtone, state.ringtoneVolume);
+      }, 2200);
+    }
+
+    function stopRingtoneLoop() {
+      if (ringtoneInterval) { clearInterval(ringtoneInterval); ringtoneInterval = null; }
+      if (customAudioEl) { customAudioEl.pause(); customAudioEl.currentTime = 0; }
+      state.isPreviewingRingtone = false;
+      updateRingtonePreviewBtn();
+    }
+
+    function playSpeakerTestChime() {
+      const ctx = ensureAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      [440, 554.37, 659.25].forEach((f, i) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(f, now + i * 0.14);
+        g.gain.setValueAtTime(0.001, now + i * 0.14);
+        g.gain.exponentialRampToValueAtTime(0.2, now + i * 0.14 + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.14 + 0.18);
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.start(now + i * 0.14);
+        osc.stop(now + i * 0.14 + 0.2);
+      });
+      showToast('Đã phát âm kiểm tra ra thiết bị loa đang chọn.', 'success');
+    }
+
+    // ==================== NAVIGATION & ROLE ====================
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      document.querySelectorAll('.tab-view').forEach(sec => sec.classList.add('hidden'));
+      const target = document.getElementById('view-' + tabName);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        btn.className = active
+          ? 'nav-tab btn-interactive px-3.5 py-1.5 rounded-lg t-sm font-semibold bg-[#f4647b] text-white'
+          : 'nav-tab btn-interactive px-3.5 py-1.5 rounded-lg t-sm font-medium text-[#a69fb0] hover:text-white';
+      });
+      document.querySelectorAll('.nav-tab-mobile').forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        btn.className = active
+          ? 'nav-tab-mobile btn-interactive px-3 py-2 rounded-lg t-sm font-semibold bg-[#f4647b] text-white text-left'
+          : 'nav-tab-mobile btn-interactive px-3 py-2 rounded-lg t-sm font-medium text-[#a69fb0] bg-[#242128] text-left';
+      });
+      document.getElementById('mobile-nav').classList.add('hidden');
+    }
+
+    function setRole(role, shouldReconnect = false) {
+      state.role = role;
+      document.querySelectorAll('.role-btn, .role-btn-mobile').forEach(btn => {
+        const active = btn.dataset.role === role;
+        btn.className = btn.classList.contains('role-btn')
+          ? (active ? 'role-btn btn-interactive px-2.5 py-1 rounded-md t-sm font-semibold bg-[#242128] text-white'
+                    : 'role-btn btn-interactive px-2.5 py-1 rounded-md t-sm font-medium text-[#a69fb0] hover:text-white')
+          : (active ? 'role-btn-mobile px-3 py-1 rounded-md t-sm font-semibold bg-[#242128] text-white'
+                    : 'role-btn-mobile px-3 py-1 rounded-md t-sm font-medium text-[#a69fb0]');
+      });
+
+      const localLabel = document.getElementById('local-cam-label');
+      const partnerLabel = document.getElementById('partner-cam-label');
+      const idleHint = document.getElementById('idle-role-hint');
+      const btnStartHero = document.getElementById('btn-start-screen-hero');
+      const btnDemoHero = document.getElementById('btn-start-demo-stream');
+      const btnViewerCallHero = document.getElementById('btn-viewer-call-hero');
+      const sourceMonitor = document.getElementById('active-source-monitor');
+      const layoutBtn = document.getElementById('btn-layout-mode');
+
+      if (role === 'host') {
+        localLabel.textContent = 'Anh (PC)';
+        partnerLabel.textContent = 'Người yêu';
+        idleHint.textContent = 'Đặt app trên màn hình dọc để kiểm soát, còn chọn màn hình cong chơi game hoặc xem phim để stream trực tiếp cho người yêu.';
+        btnStartHero.classList.remove('hidden');
+        btnDemoHero.classList.remove('hidden');
+        btnViewerCallHero.classList.add('hidden');
+        if (sourceMonitor) sourceMonitor.classList.remove('hidden');
+        if (layoutBtn) layoutBtn.classList.remove('hidden');
+      } else {
+        localLabel.textContent = 'Em';
+        partnerLabel.textContent = 'Anh (PC)';
+        idleHint.textContent = 'Chế độ người xem trực tuyến. Khi Anh bắt đầu phát game hoặc phim từ PC, màn hình và âm thanh sẽ tự động hiện ngay tại đây.';
+        btnStartHero.classList.add('hidden');
+        btnDemoHero.classList.add('hidden');
+        btnViewerCallHero.classList.remove('hidden');
+        if (sourceMonitor) sourceMonitor.classList.add('hidden');
+        if (layoutBtn) layoutBtn.classList.add('hidden');
+      }
+      applyLayoutMode();
+      renderPresence();
+      if (shouldReconnect) initPeer();
+    }
+
+    // ==================== DUAL-MONITOR VERTICAL STUDIO MODE ====================
+    let layoutModePref = 'auto'; // 'auto' | 'vertical' | 'landscape'
+
+    function applyLayoutMode() {
+      const isHost = state.role === 'host';
+      const isPortraitWindow = window.innerHeight > window.innerWidth && window.innerWidth >= 560;
+      const useVertical = isHost && (layoutModePref === 'vertical' || (layoutModePref === 'auto' && isPortraitWindow));
+
+      document.body.classList.toggle('vertical-studio-mode', useVertical);
+      const stickyChecked = document.getElementById('toggle-sticky-preview')?.checked ?? true;
+      document.body.classList.toggle('sticky-preview-on', useVertical && stickyChecked);
+
+      const textEl = document.getElementById('text-layout-mode');
+      const iconEl = document.getElementById('icon-layout-mode');
+      if (textEl && iconEl) {
+        if (layoutModePref === 'auto') {
+          textEl.textContent = useVertical ? 'Màn dọc (Tự động)' : 'Màn ngang (Tự động)';
+        } else {
+          textEl.textContent = useVertical ? 'Màn dọc' : 'Màn ngang';
+        }
+        iconEl.setAttribute('data-lucide', useVertical ? 'smartphone' : 'monitor');
+        lucide.createIcons();
+      }
+    }
+
+    function updateActiveSourceInspector() {
+      const liveBadge = document.getElementById('source-live-badge');
+      const liveDot = document.getElementById('source-live-dot');
+      const liveLabel = document.getElementById('source-live-label');
+      const nameText = document.getElementById('source-name-text');
+      const resBadge = document.getElementById('source-res-badge');
+      const audioBadge = document.getElementById('source-audio-badge');
+      const switchText = document.getElementById('btn-switch-source-text');
+      const hideText = document.getElementById('btn-quick-hide-text');
+      const portraitWarn = document.getElementById('portrait-capture-warning');
+      if (!liveBadge) return;
+
+      if (hideText) hideText.textContent = state.isBlurred ? 'Hiện lại (B)' : 'Ẩn nhanh (B)';
+
+      if (!state.isStreaming || !screenStream) {
+        liveBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#242128] border border-[#312d36] text-xs font-bold text-[#a69fb0] shrink-0';
+        liveDot.className = 'w-2 h-2 rounded-full bg-[#71717a]';
+        liveLabel.textContent = 'ĐANG CHỜ';
+        nameText.textContent = 'Chưa chọn nguồn — Hãy chọn Màn hình cong hoặc cửa sổ Game/Phim';
+        resBadge.textContent = 'Đang chờ nguồn phát';
+        audioBadge.textContent = 'Âm thanh hệ thống: Sẵn sàng';
+        audioBadge.className = '';
+        if (switchText) switchText.textContent = 'Chọn Màn cong';
+        if (portraitWarn) { portraitWarn.classList.add('hidden'); portraitWarn.classList.remove('flex'); }
+        return;
+      }
+
+      liveBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#ef4444]/15 border border-[#ef4444]/40 text-xs font-bold text-[#f87171] shrink-0';
+      liveDot.className = 'w-2 h-2 rounded-full bg-[#ef4444] live-dot-pulse';
+      liveLabel.textContent = state.isBlurred ? 'ĐANG LÀM MỜ' : (partnerConnected ? 'ĐANG PHÁT LIVE' : 'SẴN SÀNG PHÁT');
+      if (switchText) switchText.textContent = 'Đổi Màn / Game';
+
+      if (state.isDemoStream) {
+        nameText.textContent = 'Luồng phát thử nghiệm · Đôi Ta Cinema';
+        resBadge.textContent = 'Demo Canvas · 30 FPS';
+        audioBadge.textContent = 'Âm thanh: Chế độ thử nghiệm';
+        audioBadge.className = 'text-[#a69fb0]';
+        if (portraitWarn) { portraitWarn.classList.add('hidden'); portraitWarn.classList.remove('flex'); }
+        return;
+      }
+
+      const vTrack = screenStream.getVideoTracks()[0];
+      const aTracks = screenStream.getAudioTracks();
+      const settings = vTrack && vTrack.getSettings ? vTrack.getSettings() : {};
+      const videoEl = document.getElementById('screen-video');
+      const w = settings.width || (videoEl && videoEl.videoWidth) || 0;
+      const h = settings.height || (videoEl && videoEl.videoHeight) || 0;
+      const fps = settings.frameRate ? Math.round(settings.frameRate) : null;
+
+      const surfaceMap = {
+        monitor: 'Toàn màn hình',
+        window: 'Cửa sổ Game / App',
+        browser: 'Tab trình duyệt'
+      };
+      const surfaceLabel = surfaceMap[settings.displaySurface] || 'Màn hình đang phát';
+      let aspectTag = '';
+      let isPortraitCapture = false;
+      if (w > 0 && h > 0) {
+        const ratio = w / h;
+        if (ratio >= 2.0) aspectTag = ' · Màn hình cong Ultrawide';
+        else if (ratio > 1.05) aspectTag = ' · Màn hình ngang';
+        else { aspectTag = ' · Màn hình dọc'; isPortraitCapture = true; }
+      }
+
+      const rawLabel = (vTrack && vTrack.label) ? vTrack.label : '';
+      const cleanLabel = rawLabel && !/^screen:/i.test(rawLabel) ? ` (${rawLabel})` : '';
+      nameText.textContent = `${surfaceLabel}${aspectTag}${cleanLabel}`;
+      resBadge.textContent = w > 0 ? `${w}×${h}${fps ? ' · ' + fps + ' FPS' : ''}` : 'Đang đo độ phân giải...';
+
+      if (aTracks.length > 0) {
+        audioBadge.textContent = '🔊 Có tiếng Game/Phim';
+        audioBadge.className = 'text-[#22c55e] font-medium';
+      } else {
+        audioBadge.textContent = '⚠️ Không có tiếng hệ thống (hãy chọn lại và tích Share audio)';
+        audioBadge.className = 'text-[#f59e0b] font-medium';
+      }
+
+      if (portraitWarn) {
+        if (isPortraitCapture) {
+          portraitWarn.classList.remove('hidden');
+          portraitWarn.classList.add('flex');
+        } else {
+          portraitWarn.classList.add('hidden');
+          portraitWarn.classList.remove('flex');
+        }
+      }
+    }
+
+    function renderPresence() {
+      const p = PRESENCE_STATES[state.presenceIdx] || PRESENCE_STATES[3];
+      document.getElementById('partner-status-dot').style.backgroundColor = p.color;
+      document.getElementById('partner-call-state-dot').style.backgroundColor = p.color;
+      const partnerName = state.role === 'host' ? 'Người yêu' : 'Anh (PC)';
+      document.getElementById('partner-status-text').textContent = `${partnerName} · ${p.short}`;
+      document.getElementById('partner-status-short').textContent = p.short;
+
+      const pillDot = document.getElementById('p2p-pill-dot');
+      const pillText = document.getElementById('p2p-pill-text');
+      if (pillDot && pillText) {
+        pillDot.style.backgroundColor = p.color;
+        if (partnerConnected) {
+          pillText.textContent = `Đã kết nối trực tuyến với ${partnerName} (${state.partnerDevice})`;
+        } else if (peer && peer.open) {
+          pillText.textContent = `Phòng ${state.roomId} sẵn sàng · Đang chờ ${partnerName} mở link...`;
+        } else {
+          pillText.textContent = `Đang kết nối máy chủ phòng ${state.roomId}...`;
+        }
+      }
+      if (typeof updateActiveSourceInspector === 'function') updateActiveSourceInspector();
+    }
+
+    function detectDeviceLabel() {
+      const ua = navigator.userAgent || '';
+      if (/iPhone|iPad|iPod/i.test(ua)) return 'iPhone Safari';
+      if (/Android/i.test(ua)) return 'Android';
+      if (/Windows/i.test(ua)) return 'PC Windows';
+      if (/Mac/i.test(ua)) return 'Mac';
+      return 'Trình duyệt Web';
+    }
+
+    function getCleanRoomId() {
+      return (state.roomId || 'DUO-2909').toLowerCase().replace(/[^a-z0-9-]/g, '') || 'duo-2909';
+    }
+
+    function getHostPeerId() {
+      return `doitastream-${getCleanRoomId()}-host`;
+    }
+
+    function getViewerBasePeerId() {
+      return `doitastream-${getCleanRoomId()}-viewer`;
+    }
+
+    function sendSignal(payload) {
+      if (dataConn && dataConn.open) {
+        try { dataConn.send(payload); return true; } catch (e) {}
+      }
+      return false;
+    }
+
+    function createSilentAudioStream() {
+      const ctx = ensureAudioCtx();
+      if (!ctx) return new MediaStream();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      gain.gain.value = 0.00001;
+      const dst = ctx.createMediaStreamDestination();
+      osc.connect(gain);
+      gain.connect(dst);
+      osc.start();
+      return dst.stream;
+    }
+
+    // ==================== REAL-TIME PEERJS / WEBRTC ENGINE ====================
+    function cleanupPeer() {
+      if (peerConnectLoop) { clearInterval(peerConnectLoop); peerConnectLoop = null; }
+      if (peerRetryTimer) { clearTimeout(peerRetryTimer); peerRetryTimer = null; }
+      if (pingInterval) { clearInterval(pingInterval); pingInterval = null; }
+      stopStatsPolling();
+      if (screenCall) { try { screenCall.close(); } catch (e) {} screenCall = null; }
+      if (avCall) { try { avCall.close(); } catch (e) {} avCall = null; }
+      if (dataConn) { try { dataConn.close(); } catch (e) {} dataConn = null; }
+      if (peer) { try { peer.destroy(); } catch (e) {} peer = null; }
+      partnerConnected = false;
+      partnerPeerId = null;
+      state.presenceIdx = 2;
+      renderPresence();
+    }
+
+    function initPeer(customViewerSuffix = '') {
+      cleanupPeer();
+      if (typeof Peer === 'undefined') {
+        showToast('Không tải được thư viện PeerJS. Kiểm tra kết nối mạng.', 'warn');
+        state.presenceIdx = 3;
+        renderPresence();
+        return;
+      }
+
+      const desiredId = state.role === 'host'
+        ? getHostPeerId()
+        : (customViewerSuffix ? `${getViewerBasePeerId()}-${customViewerSuffix}` : getViewerBasePeerId());
+
+      state.presenceIdx = 2;
+      renderPresence();
+
+      peer = new Peer(desiredId, {
+        debug: 1,
+        config: { iceServers: ICE_SERVERS, iceCandidatePoolSize: 4 }
+      });
+
+      peer.on('open', () => {
+        peerRetryCount = 0;
+        renderPresence();
+        startPartnerDiscovery();
+      });
+
+      peer.on('connection', (conn) => {
+        const remoteRoom = conn.metadata && conn.metadata.room;
+        if (remoteRoom && remoteRoom !== getCleanRoomId()) {
+          conn.close();
+          return;
+        }
+        setupDataConn(conn);
+      });
+
+      peer.on('call', (mediaCall) => {
+        const kind = mediaCall.metadata && mediaCall.metadata.kind;
+        if (kind === 'screen') {
+          if (screenCall && screenCall !== mediaCall) {
+            try { screenCall.close(); } catch (e) {}
+          }
+          screenCall = mediaCall;
+          mediaCall.answer();
+          mediaCall.on('stream', (stream) => attachRemoteScreen(stream, mediaCall));
+          mediaCall.on('close', () => {
+            if (screenCall === mediaCall) clearRemoteScreen();
+          });
+          mediaCall.on('error', () => {
+            if (screenCall === mediaCall) clearRemoteScreen();
+          });
+        } else {
+          handleIncomingMediaCall(mediaCall);
+        }
+      });
+
+      peer.on('disconnected', () => {
+        if (peer && !peer.destroyed) {
+          try { peer.reconnect(); } catch (e) {}
+        }
+      });
+
+      peer.on('error', (err) => {
+        if (!err) return;
+        if (err.type === 'unavailable-id') {
+          if (state.role === 'viewer' && !customViewerSuffix) {
+            const rnd = Math.random().toString(36).slice(2, 6);
+            initPeer(rnd);
+          } else if (state.role === 'host' && peerRetryCount < 10) {
+            peerRetryCount++;
+            const pillText = document.getElementById('p2p-pill-text');
+            if (pillText) pillText.textContent = `Đang khôi phục phiên phòng (${peerRetryCount}/10)...`;
+            peerRetryTimer = setTimeout(() => initPeer(), 2500);
+          } else {
+            showToast('Phòng Host đang mở ở một tab khác. Hãy đóng tab cũ hoặc đổi mã phòng.', 'warn');
+          }
+        } else if (err.type === 'peer-unavailable') {
+          // Partner not online yet; discovery loop will keep retrying silently
+        } else if (err.type === 'network' || err.type === 'server-error') {
+          state.presenceIdx = 3;
+          renderPresence();
+          peerRetryTimer = setTimeout(() => initPeer(customViewerSuffix), 4000);
+        }
+      });
+    }
+
+    function startPartnerDiscovery() {
+      if (peerConnectLoop) clearInterval(peerConnectLoop);
+      const tryConnect = () => {
+        if (!peer || peer.destroyed || !peer.open || partnerConnected) return;
+        const targetId = state.role === 'host' ? getViewerBasePeerId() : getHostPeerId();
+        try {
+          const conn = peer.connect(targetId, {
+            reliable: true,
+            metadata: { role: state.role, room: getCleanRoomId(), device: detectDeviceLabel() }
+          });
+          setupDataConn(conn);
+        } catch (e) {}
+      };
+      tryConnect();
+      peerConnectLoop = setInterval(tryConnect, 3000);
+    }
+
+    function setupDataConn(conn) {
+      conn.on('open', () => {
+        if (dataConn && dataConn !== conn && dataConn.open) {
+          try { dataConn.close(); } catch (e) {}
+        }
+        dataConn = conn;
+        partnerPeerId = conn.peer;
+        partnerConnected = true;
+        state.partnerDevice = (conn.metadata && conn.metadata.device) || (state.role === 'host' ? 'Thiết bị người yêu' : 'PC Host');
+        state.presenceIdx = (state.isStreaming || state.isReceivingStream) ? 1 : 0;
+        renderPresence();
+
+        const partnerName = state.role === 'host' ? 'Người yêu' : 'Anh (PC)';
+        showToast(`${partnerName} đã vào phòng trực tuyến!`, 'success');
+        appendSystemMessage(`${partnerName} (${state.partnerDevice}) đã kết nối vào phòng ${state.roomId}.`);
+
+        sendSignal({
+          type: 'hello',
+          role: state.role,
+          device: detectDeviceLabel(),
+          isStreaming: state.isStreaming,
+          inCall: state.inCall,
+          camOn: state.camOn,
+          watchlist: state.role === 'host' ? state.watchlist : null
+        });
+
+        // If Host is already streaming when Viewer joins, push screen stream immediately!
+        if (state.role === 'host' && state.isStreaming && screenStream) {
+          setTimeout(() => sendScreenToPartner(), 600);
+        }
+
+        if (pingInterval) clearInterval(pingInterval);
+        pingInterval = setInterval(() => {
+          sendSignal({ type: 'ping', ts: Date.now() });
+        }, 5000);
+      });
+
+      conn.on('data', (msg) => {
+        if (!msg || typeof msg !== 'object') return;
+        handleSignalMessage(msg);
+      });
+
+      conn.on('close', () => {
+        if (dataConn === conn) {
+          dataConn = null;
+          partnerConnected = false;
+          state.presenceIdx = 3;
+          state.partnerCamOn = false;
+          updatePartnerVideoVisibility();
+          renderPresence();
+          if (state.isReceivingStream) clearRemoteScreen();
+          if (state.inCall || state.isRingingOutgoing) endCallLocally(false);
+          closeIncomingCallModal();
+          appendSystemMessage('Đối phương tạm mất kết nối. Đang tự động kết nối lại...');
+        }
+      });
+
+      conn.on('error', () => {
+        if (dataConn === conn && !conn.open) {
+          dataConn = null;
+          partnerConnected = false;
+        }
+      });
+    }
+
+    function handleSignalMessage(msg) {
+      const partnerName = state.role === 'host' ? 'Người yêu' : 'Anh (PC)';
+      switch (msg.type) {
+        case 'hello':
+          if (msg.device) state.partnerDevice = msg.device;
+          if (typeof msg.camOn === 'boolean') {
+            state.partnerCamOn = msg.camOn;
+            updatePartnerVideoVisibility();
+          }
+          if (Array.isArray(msg.watchlist) && state.role === 'viewer') {
+            state.watchlist = msg.watchlist;
+            saveState();
+            renderWatchlist();
+          }
+          renderPresence();
+          break;
+        case 'ping':
+          sendSignal({ type: 'pong', ts: msg.ts });
+          break;
+        case 'bye':
+          if (dataConn) { try { dataConn.close(); } catch (e) {} }
+          break;
+        case 'chat':
+          appendChatMessage(msg.sender || partnerName, msg.text, false);
+          break;
+        case 'emoji':
+          spawnReaction(msg.emoji);
+          break;
+        case 'nudge':
+          if (navigator.vibrate) navigator.vibrate([180, 80, 180]);
+          ['❤️', '💖', '✨', '❤️'].forEach((em, idx) => setTimeout(() => spawnReaction(em), idx * 140));
+          showToast(`${partnerName} vừa chạm nhẹ / gửi tim cho bạn ❤️`, 'success');
+          break;
+        case 'privacy-blur':
+          state.isBlurred = !!msg.blurred;
+          document.getElementById('screen-video').classList.toggle('privacy-blurred', state.isBlurred);
+          showToast(state.isBlurred ? 'Anh vừa tạm làm mờ màn hình stream.' : 'Màn hình stream đã hiển thị lại.', 'info');
+          break;
+        case 'watchlist-sync':
+          if (Array.isArray(msg.watchlist)) {
+            state.watchlist = msg.watchlist;
+            saveState();
+            renderWatchlist();
+          }
+          break;
+        case 'screen-stop':
+          clearRemoteScreen();
+          showToast('Anh đã dừng chia sẻ màn hình.', 'info');
+          break;
+        case 'cam-state':
+          state.partnerCamOn = !!msg.camOn;
+          updatePartnerVideoVisibility();
+          break;
+        case 'call-invite':
+          pendingIncomingCall = { callType: msg.callType || 'video' };
+          openIncomingCallModal(pendingIncomingCall.callType, true);
+          break;
+        case 'call-cancel':
+          pendingIncomingCall = null;
+          closeIncomingCallModal();
+          showToast(`${partnerName} đã hủy cuộc gọi.`, 'info');
+          break;
+        case 'call-decline':
+          if (state.isRingingOutgoing) {
+            endCallLocally(false);
+            if (msg.quickReply) {
+              appendChatMessage(partnerName, msg.quickReply, false);
+              showToast(`${partnerName} trả lời nhanh: "${msg.quickReply}"`, 'warn');
+            } else {
+              showToast(`${partnerName} đã từ chối cuộc gọi.`, 'warn');
+            }
+          }
+          break;
+        case 'call-accept':
+          if (state.isRingingOutgoing) {
+            state.isRingingOutgoing = false;
+            activateCallUI(msg.callType || state.callType);
+            if (typeof msg.camOn === 'boolean') {
+              state.partnerCamOn = msg.camOn;
+              updatePartnerVideoVisibility();
+            }
+            placeOutgoingAVCall(false);
+          }
+          break;
+        case 'call-end':
+          endCallLocally(false);
+          showToast(`${partnerName} đã kết thúc cuộc gọi.`, 'info');
+          break;
+      }
+    }
+
+    function appendSystemMessage(text) {
+      const box = document.getElementById('chat-messages');
+      if (!box) return;
+      const wrap = document.createElement('div');
+      wrap.className = 'flex flex-col items-center';
+      const inner = document.createElement('div');
+      inner.className = 'bg-[#121113] border border-[#312d36] text-[#a69fb0] px-3 py-1 rounded-xl text-xs text-center';
+      inner.textContent = text;
+      wrap.appendChild(inner);
+      box.appendChild(wrap);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function tuneScreenSenderBitrate(mediaCall) {
+      try {
+        const pc = mediaCall && mediaCall.peerConnection;
+        if (!pc) return;
+        const quality = document.getElementById('select-quality').value;
+        const mode = document.getElementById('select-content-mode').value;
+        const maxBitrateMap = {
+          '1440p60': 8000000,
+          '1440p30': 5500000,
+          '1080p60': 6000000,
+          '1080p30': 4000000,
+          '720p60': 3000000,
+          '720p30': 1800000
+        };
+        const maxBitrate = maxBitrateMap[quality] || 4500000;
+        pc.getSenders().forEach(sender => {
+          if (sender.track && sender.track.kind === 'video') {
+            const params = sender.getParameters();
+            if (!params.encodings || !params.encodings.length) params.encodings = [{}];
+            params.encodings[0].maxBitrate = maxBitrate;
+            params.degradationPreference = mode === 'detail' ? 'maintain-resolution' : 'maintain-framerate';
+            sender.setParameters(params).catch(() => {});
+          }
+        });
+      } catch (e) {}
+    }
+
+    function sendScreenToPartner() {
+      if (!peer || !partnerConnected || !partnerPeerId || !screenStream) return;
+      if (screenCall) { try { screenCall.close(); } catch (e) {} screenCall = null; }
+      const quality = document.getElementById('select-quality').value;
+      const mode = document.getElementById('select-content-mode').value;
+      screenCall = peer.call(partnerPeerId, screenStream, {
+        metadata: { kind: 'screen', quality, mode }
+      });
+      setTimeout(() => tuneScreenSenderBitrate(screenCall), 800);
+      startStatsPolling(screenCall, true);
+      state.presenceIdx = 1;
+      renderPresence();
+    }
+
+    function attachRemoteScreen(stream, mediaCall) {
+      remoteScreenStream = stream;
+      state.isReceivingStream = true;
+      state.presenceIdx = 1;
+      renderPresence();
+
+      const videoEl = document.getElementById('screen-video');
+      const unmuteBtn = document.getElementById('btn-unmute-stream');
+      const vol = Number(document.getElementById('slider-stream-vol').value) / 100;
+
+      videoEl.srcObject = stream;
+      videoEl.muted = false;
+      videoEl.volume = vol;
+      videoEl.classList.remove('hidden');
+      document.getElementById('demo-stream-canvas').classList.add('hidden');
+      document.getElementById('stream-idle-overlay').classList.add('hidden');
+      document.getElementById('stream-telemetry-bar').classList.remove('hidden');
+      unmuteBtn.classList.add('hidden');
+
+      const playPromise = videoEl.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => {
+          // iOS Safari autoplay policy: start muted and show 1-tap unmute button
+          videoEl.muted = true;
+          videoEl.play().catch(() => {});
+          unmuteBtn.classList.remove('hidden');
+          showToast('Chạm nút "Chạm để bật âm thanh Stream" để nghe tiếng phim/game!', 'info');
+        });
+      }
+
+      startStatsPolling(mediaCall, false);
+      showToast('Đã nhận luồng stream trực tiếp từ Anh!', 'success');
+    }
+
+    function clearRemoteScreen() {
+      stopStatsPolling();
+      remoteScreenStream = null;
+      state.isReceivingStream = false;
+      state.isBlurred = false;
+      if (screenCall) { try { screenCall.close(); } catch (e) {} screenCall = null; }
+      const videoEl = document.getElementById('screen-video');
+      videoEl.srcObject = null;
+      videoEl.classList.add('hidden');
+      videoEl.classList.remove('privacy-blurred');
+      document.getElementById('btn-unmute-stream').classList.add('hidden');
+      if (!state.isStreaming) {
+        document.getElementById('stream-idle-overlay').classList.remove('hidden');
+        document.getElementById('stream-telemetry-bar').classList.add('hidden');
+      }
+      state.presenceIdx = partnerConnected ? 0 : 3;
+      renderPresence();
+    }
+
+    function startStatsPolling(mediaCall, isSender) {
+      stopStatsPolling();
+      lastStatsBytes = 0;
+      lastStatsTime = 0;
+      if (!mediaCall || !mediaCall.peerConnection) return;
+
+      statsInterval = setInterval(async () => {
+        try {
+          const pc = mediaCall.peerConnection;
+          if (!pc || pc.connectionState === 'closed') return;
+          const stats = await pc.getStats();
+          let width = 0, height = 0, fps = 0, bytes = 0, rttMs = null;
+
+          stats.forEach(report => {
+            if (report.type === (isSender ? 'outbound-rtp' : 'inbound-rtp') && report.kind === 'video') {
+              width = report.frameWidth || width;
+              height = report.frameHeight || height;
+              fps = Math.round(report.framesPerSecond || fps);
+              bytes = (isSender ? report.bytesSent : report.bytesReceived) || bytes;
+            }
+            if (report.type === 'candidate-pair' && report.state === 'succeeded' && typeof report.currentRoundTripTime === 'number') {
+              rttMs = Math.round(report.currentRoundTripTime * 1000);
+            }
+          });
+
+          const now = Date.now();
+          let mbpsStr = '-- Mbps';
+          if (lastStatsTime && bytes >= lastStatsBytes) {
+            const dt = (now - lastStatsTime) / 1000;
+            if (dt > 0) {
+              const mbps = ((bytes - lastStatsBytes) * 8) / dt / 1e6;
+              mbpsStr = `${mbps.toFixed(1)} Mbps`;
+            }
+          }
+          lastStatsBytes = bytes;
+          lastStatsTime = now;
+
+          if (height > 0) {
+            document.getElementById('telemetry-res').textContent = `${height}p · ${fps || '--'} FPS`;
+          }
+          document.getElementById('telemetry-bitrate').textContent = `${mbpsStr} · ${rttMs !== null ? rttMs + ' ms' : '-- ms'}`;
+        } catch (e) {}
+      }, 2000);
+    }
+
+    function stopStatsPolling() {
+      if (statsInterval) { clearInterval(statsInterval); statsInterval = null; }
+    }
+
+    function updatePartnerVideoVisibility() {
+      const pv = document.getElementById('partner-video');
+      if (!pv) return;
+      const hasLiveVideo = remoteCallStream && remoteCallStream.getVideoTracks().some(t => t.readyState === 'live' && t.enabled) && state.partnerCamOn;
+      if (hasLiveVideo) {
+        pv.classList.remove('opacity-0');
+        pv.classList.add('opacity-100');
+      } else {
+        pv.classList.add('opacity-0');
+        pv.classList.remove('opacity-100');
+      }
+    }
+
+    function startAudioDuckingMonitor(voiceStream) {
+      stopAudioDuckingMonitor();
+      try {
+        if (!voiceStream || !voiceStream.getAudioTracks().length) return;
+        const ctx = ensureAudioCtx();
+        if (!ctx) return;
+        const src = ctx.createMediaStreamSource(voiceStream);
+        const analyser = ctx.createAnalyser();
+        analyser.fftSize = 256;
+        src.connect(analyser);
+        const data = new Uint8Array(analyser.frequencyBinCount);
+
+        function tick() {
+          if (!remoteCallStream) return;
+          const duckEnabled = document.getElementById('toggle-ducking').checked;
+          const screenEl = document.getElementById('screen-video');
+          const baseVol = Number(document.getElementById('slider-stream-vol').value) / 100;
+
+          if (duckEnabled && state.isReceivingStream && screenEl && !screenEl.muted) {
+            analyser.getByteFrequencyData(data);
+            let sum = 0;
+            for (let i = 0; i < data.length; i++) sum += data[i];
+            const avg = sum / data.length;
+            if (avg > 18) {
+              if (!isAudioDucked) {
+                isAudioDucked = true;
+                screenEl.volume = Math.max(0.05, baseVol * 0.35);
+              }
+              if (duckingGainRestoreTimer) clearTimeout(duckingGainRestoreTimer);
+              duckingGainRestoreTimer = setTimeout(() => {
+                isAudioDucked = false;
+                const v = Number(document.getElementById('slider-stream-vol').value) / 100;
+                screenEl.volume = v;
+              }, 650);
+            }
+          }
+          duckingAnimFrame = requestAnimationFrame(tick);
+        }
+        tick();
+      } catch (e) {}
+    }
+
+    function stopAudioDuckingMonitor() {
+      if (duckingAnimFrame) { cancelAnimationFrame(duckingAnimFrame); duckingAnimFrame = null; }
+      if (duckingGainRestoreTimer) { clearTimeout(duckingGainRestoreTimer); duckingGainRestoreTimer = null; }
+      isAudioDucked = false;
+    }
+
+    function updateGeneratedLinks() {
+      const cleanBase = (document.getElementById('input-base-url').value.trim() || state.baseUrl).split('?')[0];
+      state.baseUrl = cleanBase;
+      const hostLink = `${cleanBase}?role=host&room=${encodeURIComponent(state.roomId)}`;
+      const viewerLink = `${cleanBase}?role=viewer&room=${encodeURIComponent(state.roomId)}`;
+      document.getElementById('output-host-link').textContent = hostLink;
+      document.getElementById('output-viewer-link').textContent = viewerLink;
+      saveState();
+    }
+
+    // ==================== STREAMING & CINEMA TOOLS ====================
+    async function captureAndBroadcastScreen(isHotSwap = false) {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+        startDemoStream();
+        showToast('Trình duyệt hiện tại không hỗ trợ chia sẻ màn hình trực tiếp. Đã bật chế độ phát thử.', 'warn');
+        return;
+      }
+
+      const quality = document.getElementById('select-quality').value;
+      const captureAudio = document.getElementById('toggle-system-audio').checked;
+      const height = quality.startsWith('1440') ? 1440 : (quality.startsWith('1080') ? 1080 : 720);
+      const frameRate = quality.endsWith('60') ? 60 : 30;
+
+      try {
+        const newStream = await navigator.mediaDevices.getDisplayMedia({
+          video: { height: { ideal: height }, frameRate: { ideal: frameRate } },
+          audio: captureAudio ? {
+            echoCancellation: false,
+            noiseSuppression: false,
+            autoGainControl: false
+          } : false,
+          systemAudio: captureAudio ? 'include' : 'exclude',
+          selfBrowserSurface: 'exclude',
+          preferCurrentTab: false,
+          surfaceSwitching: 'include'
+        });
+
+        const oldStream = screenStream;
+        if (demoAnimFrame) { cancelAnimationFrame(demoAnimFrame); demoAnimFrame = null; }
+        screenStream = newStream;
+
+        const videoTrack = screenStream.getVideoTracks()[0];
+        if (videoTrack && 'contentHint' in videoTrack) {
+          videoTrack.contentHint = document.getElementById('select-content-mode').value;
+        }
+        videoTrack.onended = () => {
+          if (screenStream === newStream) stopAllStreams(true);
+        };
+
+        const videoEl = document.getElementById('screen-video');
+        videoEl.srcObject = screenStream;
+        videoEl.muted = true; // Host mutes local preview to prevent echo
+        videoEl.classList.remove('hidden');
+        videoEl.onresize = () => updateActiveSourceInspector();
+        document.getElementById('demo-stream-canvas').classList.add('hidden');
+        document.getElementById('stream-idle-overlay').classList.add('hidden');
+        document.getElementById('stream-telemetry-bar').classList.remove('hidden');
+
+        const hadAudio = oldStream ? oldStream.getAudioTracks().length > 0 : false;
+        const hasAudio = screenStream.getAudioTracks().length > 0;
+        if (oldStream && oldStream !== newStream) {
+          oldStream.getTracks().forEach(t => t.stop());
+        }
+
+        state.isStreaming = true;
+        state.isDemoStream = false;
+        updateStreamUI();
+        updateActiveSourceInspector();
+
+        if (partnerConnected) {
+          if (isHotSwap && screenCall && screenCall.peerConnection && hadAudio === hasAudio) {
+            // Seamless zero-interruption track hot-swap!
+            const senders = screenCall.peerConnection.getSenders();
+            const vSender = senders.find(s => s.track && s.track.kind === 'video');
+            if (vSender && videoTrack) await vSender.replaceTrack(videoTrack).catch(() => sendScreenToPartner());
+            if (hasAudio) {
+              const aSender = senders.find(s => s.track && s.track.kind === 'audio');
+              const aTrack = screenStream.getAudioTracks()[0];
+              if (aSender && aTrack) await aSender.replaceTrack(aTrack).catch(() => {});
+            }
+            tuneScreenSenderBitrate(screenCall);
+          } else {
+            sendScreenToPartner();
+          }
+          showToast(isHotSwap
+            ? 'Đã đổi nguồn stream trực tiếp trên màn hình người yêu!'
+            : `Đang phát màn hình ${height}p · ${frameRate} FPS trực tuyến cho người yêu!`, 'success');
+        } else {
+          showToast(`Đã bật nguồn ${height}p · ${frameRate} FPS. Khi người yêu mở Link 2, stream sẽ tự động truyền ngay!`, 'success');
+        }
+      } catch (err) {
+        if (!isHotSwap) {
+          showToast('Bạn đã hủy chọn màn hình hoặc quyền bị chặn. Nhớ tích "Chia sẻ âm thanh hệ thống" khi chọn màn hình cong nhé.', 'warn');
+        }
+      }
+    }
+
+    async function toggleScreenShare() {
+      if (state.isStreaming) {
+        stopAllStreams(true);
+        showToast('Đã dừng chia sẻ màn hình.', 'info');
+        return;
+      }
+      await captureAndBroadcastScreen(false);
+    }
+
+    async function switchStreamSource() {
+      await captureAndBroadcastScreen(state.isStreaming);
+    }
+
+    function startDemoStream() {
+      stopAllStreams(false);
+      state.isStreaming = true;
+      state.isDemoStream = true;
+
+      const canvas = document.getElementById('demo-stream-canvas');
+      canvas.classList.remove('hidden');
+      document.getElementById('screen-video').classList.add('hidden');
+      document.getElementById('stream-idle-overlay').classList.add('hidden');
+      document.getElementById('stream-telemetry-bar').classList.remove('hidden');
+      updateStreamUI();
+
+      const ctx = canvas.getContext('2d');
+      let tick = 0;
+
+      function renderFrame() {
+        if (!state.isDemoStream) return;
+        const rect = canvas.getBoundingClientRect();
+        if (canvas.width !== Math.floor(rect.width) || canvas.height !== Math.floor(rect.height)) {
+          canvas.width = Math.max(640, Math.floor(rect.width));
+          canvas.height = Math.max(360, Math.floor(rect.height));
+        }
+        const w = canvas.width;
+        const h = canvas.height;
+        tick += 0.025;
+
+        const grad = ctx.createLinearGradient(0, 0, w, h);
+        grad.addColorStop(0, '#161124');
+        grad.addColorStop(0.55, '#2b1930');
+        grad.addColorStop(1, '#121116');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+
+        for (let i = 0; i < 4; i++) {
+          const x = w * (0.2 + i * 0.2) + Math.sin(tick + i * 1.4) * 55;
+          const y = h * 0.45 + Math.cos(tick * 0.8 + i) * 35;
+          const r = 90 + Math.sin(tick + i) * 20;
+          const orb = ctx.createRadialGradient(x, y, 4, x, y, r);
+          orb.addColorStop(0, i % 2 === 0 ? 'rgba(244, 100, 123, 0.36)' : 'rgba(99, 102, 241, 0.28)');
+          orb.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = orb;
+          ctx.beginPath();
+          ctx.arc(x, y, r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.fillStyle = 'rgba(255,255,255,0.92)';
+        ctx.font = `700 ${Math.max(18, Math.floor(w * 0.028))}px Plus Jakarta Sans, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.fillText('Luồng phát trực tiếp từ PC · Đôi Ta Cinema', w / 2, h * 0.44);
+
+        ctx.fillStyle = 'rgba(210,202,220,0.82)';
+        ctx.font = `500 ${Math.max(13, Math.floor(w * 0.016))}px Plus Jakarta Sans, sans-serif`;
+        ctx.fillText('Âm thanh stereo đồng bộ · Độ trễ siêu thấp WebRTC', w / 2, h * 0.52);
+
+        const bars = 28, barW = 6, gap = 6;
+        const startX = (w - bars * (barW + gap)) / 2;
+        for (let b = 0; b < bars; b++) {
+          const amp = 10 + Math.abs(Math.sin(tick * 2.2 + b * 0.45)) * 34;
+          ctx.fillStyle = 'rgba(244, 100, 123, 0.78)';
+          ctx.fillRect(startX + b * (barW + gap), h * 0.68 - amp / 2, barW, amp);
+        }
+
+        demoAnimFrame = requestAnimationFrame(renderFrame);
+      }
+      renderFrame();
+
+      try {
+        if (typeof canvas.captureStream === 'function') {
+          screenStream = canvas.captureStream(30);
+          if (partnerConnected) sendScreenToPartner();
+        }
+      } catch (e) {}
+
+      updateActiveSourceInspector();
+      showToast('Đang phát thử luồng phim/game trực tuyến.', 'success');
+    }
+
+    function stopAllStreams(notifyPartner = true) {
+      stopStatsPolling();
+      if (screenCall) { try { screenCall.close(); } catch (e) {} screenCall = null; }
+      if (notifyPartner && state.isStreaming) sendSignal({ type: 'screen-stop' });
+      if (screenStream) { screenStream.getTracks().forEach(t => t.stop()); screenStream = null; }
+      if (demoAnimFrame) { cancelAnimationFrame(demoAnimFrame); demoAnimFrame = null; }
+      state.isStreaming = false;
+      state.isDemoStream = false;
+      state.isBlurred = false;
+
+      const videoEl = document.getElementById('screen-video');
+      const canvasEl = document.getElementById('demo-stream-canvas');
+      if (!state.isReceivingStream) {
+        videoEl.srcObject = null;
+        videoEl.classList.add('hidden');
+        videoEl.classList.remove('privacy-blurred');
+        document.getElementById('stream-idle-overlay').classList.remove('hidden');
+        document.getElementById('stream-telemetry-bar').classList.add('hidden');
+      }
+      canvasEl.classList.add('hidden');
+      canvasEl.classList.remove('privacy-blurred');
+      state.presenceIdx = partnerConnected ? 0 : 3;
+      renderPresence();
+      updateStreamUI();
+      updateActiveSourceInspector();
+    }
+
+    function updateStreamUI() {
+      const btnText = document.getElementById('btn-screen-text');
+      const btn = document.getElementById('btn-toggle-screen');
+      const quality = document.getElementById('select-quality').value;
+      const resText = quality.startsWith('1440') ? '1440p' : (quality.startsWith('1080') ? '1080p' : '720p');
+      const fpsText = quality.endsWith('60') ? '60 FPS' : '30 FPS';
+      document.getElementById('telemetry-res').textContent = `${resText} · ${fpsText}`;
+
+      if (state.isStreaming) {
+        btnText.textContent = 'Dừng Stream';
+        btn.classList.add('border-[#f4647b]', 'text-[#f4647b]');
+      } else {
+        btnText.textContent = 'Chia sẻ màn hình';
+        btn.classList.remove('border-[#f4647b]', 'text-[#f4647b]');
+      }
+    }
+
+    function togglePrivacyBlur() {
+      if (!state.isStreaming && !state.isReceivingStream) return;
+      state.isBlurred = !state.isBlurred;
+      document.getElementById('screen-video').classList.toggle('privacy-blurred', state.isBlurred);
+      document.getElementById('demo-stream-canvas').classList.toggle('privacy-blurred', state.isBlurred);
+      if (state.isStreaming) sendSignal({ type: 'privacy-blur', blurred: state.isBlurred });
+      updateActiveSourceInspector();
+      showToast(state.isBlurred ? 'Đã làm mờ nhanh màn hình stream (Boss Key).' : 'Đã bỏ làm mờ màn hình stream.', 'info');
+    }
+
+    function captureSnapshot() {
+      if (!state.isStreaming && !state.isReceivingStream) {
+        showToast('Hãy bật stream trước khi chụp ảnh kỷ niệm.', 'warn');
+        return;
+      }
+      const out = document.createElement('canvas');
+      out.width = 1280;
+      out.height = 720;
+      const ctx = out.getContext('2d');
+      const src = state.isDemoStream ? document.getElementById('demo-stream-canvas') : document.getElementById('screen-video');
+      ctx.drawImage(src, 0, 0, 1280, 720);
+      ctx.fillStyle = 'rgba(18,17,19,0.72)';
+      ctx.fillRect(24, 652, 340, 44);
+      ctx.fillStyle = '#f5f3f7';
+      ctx.font = '600 18px Plus Jakarta Sans, sans-serif';
+      const now = new Date();
+      ctx.fillText(`Đôi Ta Stream · ${now.toLocaleDateString('vi-VN')} ${now.toLocaleTimeString('vi-VN')}`, 38, 680);
+
+      const link = document.createElement('a');
+      link.download = `doi-ta-ky-niem-${Date.now()}.png`;
+      link.href = out.toDataURL('image/png');
+      link.click();
+      showToast('Đã lưu ảnh kỷ niệm khung hình đang xem!', 'success');
+    }
+
+    // ==================== PARTNER CAM & REAL 2-WAY CALLS ====================
+    function startPartnerCamCanvas() {
+      const canvas = document.getElementById('partner-cam-canvas');
+      const ctx = canvas.getContext('2d');
+      let t = 0;
+      function draw() {
+        t += 0.03;
+        canvas.width = 240;
+        canvas.height = 180;
+        const g = ctx.createLinearGradient(0, 0, 240, 180);
+        g.addColorStop(0, '#2d2233');
+        g.addColorStop(1, '#1a1620');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, 240, 180);
+
+        const pulse = state.inCall ? Math.sin(t * 2.5) * 6 : 0;
+        ctx.fillStyle = partnerConnected ? 'rgba(244, 100, 123, 0.22)' : 'rgba(113, 113, 122, 0.16)';
+        ctx.beginPath();
+        ctx.arc(120, 82, 42 + pulse, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = partnerConnected ? '#f4647b' : '#3f3b47';
+        ctx.beginPath();
+        ctx.arc(120, 82, 30, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '700 22px Plus Jakarta Sans, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(state.role === 'host' ? 'EM' : 'ANH', 120, 83);
+
+        partnerCamFrame = requestAnimationFrame(draw);
+      }
+      draw();
+    }
+
+    function buildAudioConstraints() {
+      const micId = document.getElementById('select-mic').value;
+      return {
+        deviceId: micId && micId !== 'default' && !micId.includes('mic') ? { exact: micId } : undefined,
+        echoCancellation: document.getElementById('toggle-aec').checked,
+        noiseSuppression: document.getElementById('toggle-ns').checked,
+        autoGainControl: document.getElementById('toggle-agc').checked
+      };
+    }
+
+    function buildVideoConstraints() {
+      const camId = document.getElementById('select-cam').value;
+      return camId && camId !== 'default' && !camId.includes('obs') && !camId.includes('cam-back')
+        ? { deviceId: { exact: camId }, width: { ideal: 640 }, height: { ideal: 480 } }
+        : { facingMode: state.facingMode, width: { ideal: 640 }, height: { ideal: 480 } };
+    }
+
+    async function acquireCallMedia(wantVideo) {
+      if (localStream) {
+        localStream.getTracks().forEach(t => t.stop());
+        localStream = null;
+      }
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showToast('Trình duyệt không hỗ trợ Mic/Camera (cần mở qua HTTPS).', 'warn');
+        localStream = createSilentAudioStream();
+        updateLocalCamUI(false);
+        return localStream;
+      }
+
+      try {
+        localStream = await navigator.mediaDevices.getUserMedia({
+          audio: buildAudioConstraints(),
+          video: wantVideo ? buildVideoConstraints() : false
+        });
+      } catch (err) {
+        if (wantVideo) {
+          // Fallback to audio-only if PC has no webcam or camera blocked
+          try {
+            localStream = await navigator.mediaDevices.getUserMedia({
+              audio: buildAudioConstraints(),
+              video: false
+            });
+            showToast('Không tìm thấy Camera, đã tự chuyển sang gọi bằng Micro (vẫn thấy cam đối phương).', 'warn');
+          } catch (err2) {
+            localStream = createSilentAudioStream();
+            showToast('Chưa cấp quyền Micro/Camera. Bạn vẫn nghe và thấy được đối phương.', 'warn');
+          }
+        } else {
+          localStream = createSilentAudioStream();
+          showToast('Chưa cấp quyền Micro. Bạn vẫn nghe được giọng đối phương.', 'warn');
+        }
+      }
+
+      localStream.getAudioTracks().forEach(t => { t.enabled = state.micOn; });
+      const hasVid = localStream.getVideoTracks().length > 0;
+      updateLocalCamUI(hasVid);
+      return localStream;
+    }
+
+    function updateLocalCamUI(camActive) {
+      const videoEl = document.getElementById('local-video');
+      const placeholder = document.getElementById('local-cam-placeholder');
+      const icon = document.getElementById('icon-cam');
+      state.camOn = !!camActive;
+
+      if (camActive && localStream && localStream.getVideoTracks().length) {
+        videoEl.srcObject = localStream;
+        videoEl.classList.remove('hidden');
+        placeholder.classList.add('hidden');
+        icon.setAttribute('data-lucide', 'video');
+      } else {
+        videoEl.srcObject = null;
+        videoEl.classList.add('hidden');
+        placeholder.classList.remove('hidden');
+        icon.setAttribute('data-lucide', 'video-off');
+      }
+      lucide.createIcons();
+    }
+
+    async function toggleCamera(forceState) {
+      const next = typeof forceState === 'boolean' ? forceState : !state.camOn;
+
+      if (!next) {
+        if (localStream) {
+          localStream.getVideoTracks().forEach(t => {
+            t.stop();
+            localStream.removeTrack(t);
+          });
+        }
+        updateLocalCamUI(false);
+        sendSignal({ type: 'cam-state', camOn: false });
+        return;
+      }
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showToast('Trình duyệt không hỗ trợ bật camera trong chế độ này.', 'warn');
+        return;
+      }
+
+      try {
+        const camStream = await navigator.mediaDevices.getUserMedia({ video: buildVideoConstraints(), audio: false });
+        const newVideoTrack = camStream.getVideoTracks()[0];
+
+        if (!localStream) {
+          localStream = new MediaStream();
+        } else {
+          localStream.getVideoTracks().forEach(t => {
+            t.stop();
+            localStream.removeTrack(t);
+          });
+        }
+        localStream.addTrack(newVideoTrack);
+        updateLocalCamUI(true);
+        sendSignal({ type: 'cam-state', camOn: true });
+
+        if (state.inCall && avCall && avCall.peerConnection) {
+          const videoSender = avCall.peerConnection.getSenders().find(s => s.track && s.track.kind === 'video');
+          if (videoSender) {
+            await videoSender.replaceTrack(newVideoTrack);
+          } else {
+            // Upgrade voice call to video call seamlessly
+            placeOutgoingAVCall(true);
+          }
+        }
+      } catch (e) {
+        showToast('Chưa được cấp quyền Camera hoặc máy không có webcam.', 'warn');
+      }
+    }
+
+    function setMicState(on) {
+      state.micOn = on;
+      if (localStream) {
+        localStream.getAudioTracks().forEach(t => { t.enabled = state.micOn; });
+      }
+      const icon = document.getElementById('icon-mic');
+      const dot = document.getElementById('local-mic-indicator');
+      const btn = document.getElementById('btn-toggle-mic');
+      if (state.micOn) {
+        icon.setAttribute('data-lucide', 'mic');
+        dot.style.backgroundColor = '#22c55e';
+        btn.classList.remove('bg-[#ef4444]', 'border-[#ef4444]');
+      } else {
+        icon.setAttribute('data-lucide', 'mic-off');
+        dot.style.backgroundColor = '#ef4444';
+        btn.classList.add('bg-[#ef4444]', 'border-[#ef4444]');
+      }
+      lucide.createIcons();
+    }
+
+    function attachRemotePartnerCall(stream) {
+      remoteCallStream = stream;
+      const pv = document.getElementById('partner-video');
+      pv.srcObject = stream;
+      pv.muted = false;
+      pv.volume = Number(document.getElementById('slider-voice-vol').value) / 100;
+      pv.play().catch(() => {});
+
+      const hasVideoTrack = stream.getVideoTracks().length > 0;
+      if (hasVideoTrack) state.partnerCamOn = true;
+      updatePartnerVideoVisibility();
+      startAudioDuckingMonitor(stream);
+    }
+
+    function placeOutgoingAVCall(isUpgrade = false) {
+      if (!peer || !partnerConnected || !partnerPeerId) return;
+      const streamToSend = localStream || createSilentAudioStream();
+      if (avCall) { try { avCall.close(); } catch (e) {} avCall = null; }
+      avCall = peer.call(partnerPeerId, streamToSend, {
+        metadata: { kind: 'call', callType: state.callType, upgrade: isUpgrade }
+      });
+      avCall.on('stream', (stream) => attachRemotePartnerCall(stream));
+      avCall.on('close', () => {
+        if (!isUpgrade && state.inCall) endCallLocally(false);
+      });
+    }
+
+    function handleIncomingMediaCall(mediaCall) {
+      if (avCall && avCall !== mediaCall) {
+        try { avCall.close(); } catch (e) {}
+      }
+      avCall = mediaCall;
+      const streamToSend = localStream || createSilentAudioStream();
+      mediaCall.answer(streamToSend);
+      mediaCall.on('stream', (stream) => attachRemotePartnerCall(stream));
+      mediaCall.on('close', () => {
+        if (avCall === mediaCall && state.inCall) endCallLocally(false);
+      });
+    }
+
+    function activateCallUI(type) {
+      const btn = document.getElementById('btn-call-video');
+      const btnText = document.getElementById('btn-call-video-text');
+      const timerEl = document.getElementById('active-call-timer');
+
+      state.inCall = true;
+      state.isRingingOutgoing = false;
+      state.callType = type;
+      state.callSeconds = 0;
+      timerEl.textContent = '00:00';
+      timerEl.classList.remove('hidden');
+      btn.className = 'btn-interactive inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#ef4444] hover:bg-[#dc2626] text-white font-semibold t-sm';
+      btnText.textContent = 'Kết thúc gọi';
+
+      if (activeCallInterval) clearInterval(activeCallInterval);
+      activeCallInterval = setInterval(() => {
+        state.callSeconds++;
+        const m = String(Math.floor(state.callSeconds / 60)).padStart(2, '0');
+        const s = String(state.callSeconds % 60).padStart(2, '0');
+        timerEl.textContent = `${m}:${s}`;
+      }, 1000);
+    }
+
+    function endCallLocally(notifyPartner = false) {
+      if (notifyPartner) {
+        sendSignal({ type: state.isRingingOutgoing ? 'call-cancel' : 'call-end' });
+      }
+      stopAudioDuckingMonitor();
+      if (avCall) { try { avCall.close(); } catch (e) {} avCall = null; }
+      if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
+      remoteCallStream = null;
+      state.inCall = false;
+      state.isRingingOutgoing = false;
+      state.partnerCamOn = false;
+      if (activeCallInterval) { clearInterval(activeCallInterval); activeCallInterval = null; }
+      state.callSeconds = 0;
+
+      const pv = document.getElementById('partner-video');
+      if (pv) pv.srcObject = null;
+      updatePartnerVideoVisibility();
+      updateLocalCamUI(false);
+
+      const btn = document.getElementById('btn-call-video');
+      const btnText = document.getElementById('btn-call-video-text');
+      const timerEl = document.getElementById('active-call-timer');
+      timerEl.classList.add('hidden');
+      btn.className = 'btn-interactive inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#22c55e] hover:bg-[#16a34a] text-white font-semibold t-sm';
+      btnText.textContent = 'Gọi Video';
+    }
+
+    async function startOrEndCall(type) {
+      if (state.inCall || state.isRingingOutgoing) {
+        endCallLocally(true);
+        showToast('Đã kết thúc cuộc gọi.', 'info');
+        return;
+      }
+
+      if (!partnerConnected) {
+        const partnerName = state.role === 'host' ? 'Người yêu' : 'Anh (PC)';
+        showToast(`${partnerName} chưa mở link phòng ${state.roomId}. Gửi link để hai người cùng vào phòng rồi bấm gọi nhé!`, 'warn');
+        return;
+      }
+
+      ensureAudioCtx();
+      state.callType = type;
+      await acquireCallMedia(type === 'video');
+
+      state.isRingingOutgoing = true;
+      const btn = document.getElementById('btn-call-video');
+      const btnText = document.getElementById('btn-call-video-text');
+      btn.className = 'btn-interactive inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#f59e0b] hover:bg-[#d97706] text-white font-semibold t-sm';
+      btnText.textContent = 'Đang gọi... (Hủy)';
+
+      sendSignal({ type: 'call-invite', callType: type, camOn: state.camOn });
+      showToast(
+        type === 'video'
+          ? 'Đang đổ chuông gọi Video sang máy đối phương...'
+          : 'Đang đổ chuông gọi Thoại sang máy đối phương...',
+        'success'
+      );
+    }
+
+    async function acceptIncomingCall() {
+      const isReal = !!pendingIncomingCall;
+      const callType = (pendingIncomingCall && pendingIncomingCall.callType) || 'video';
+      pendingIncomingCall = null;
+      closeIncomingCallModal();
+
+      if (!isReal) {
+        showToast('Đã thử nhận cuộc gọi mô phỏng thành công.', 'success');
+        return;
+      }
+
+      ensureAudioCtx();
+      await acquireCallMedia(callType === 'video');
+      activateCallUI(callType);
+      sendSignal({ type: 'call-accept', callType, camOn: state.camOn });
+      showToast('Đã kết nối cuộc gọi trực tuyến!', 'success');
+    }
+
+    // ==================== SLEEP TIMER & WAKE LOCK ====================
+    function setSleepTimer(minutes) {
+      if (sleepTimerInterval) { clearInterval(sleepTimerInterval); sleepTimerInterval = null; }
+      const badge = document.getElementById('sleep-timer-badge');
+      if (!minutes || minutes <= 0) {
+        state.sleepSecondsLeft = 0;
+        badge.classList.add('hidden');
+        return;
+      }
+      state.sleepSecondsLeft = minutes * 60;
+      badge.classList.remove('hidden');
+      updateSleepBadge();
+      showToast(`Đã hẹn giờ ngủ ${minutes} phút (tự ngắt stream & cuộc gọi).`, 'info');
+
+      sleepTimerInterval = setInterval(() => {
+        state.sleepSecondsLeft--;
+        updateSleepBadge();
+        if (state.sleepSecondsLeft <= 0) {
+          clearInterval(sleepTimerInterval);
+          sleepTimerInterval = null;
+          badge.classList.add('hidden');
+          document.getElementById('select-sleep-timer').value = '0';
+          if (state.isStreaming) stopAllStreams();
+          if (state.inCall) startOrEndCall(state.callType);
+          showToast('Đã hết hẹn giờ ngủ. Chúc hai đứa ngủ ngon!', 'success');
+        }
+      }, 1000);
+    }
+
+    function updateSleepBadge() {
+      const m = String(Math.floor(state.sleepSecondsLeft / 60)).padStart(2, '0');
+      const s = String(state.sleepSecondsLeft % 60).padStart(2, '0');
+      document.getElementById('sleep-timer-badge').textContent = `Ngủ: ${m}:${s}`;
+    }
+
+    async function toggleWakeLock(enable) {
+      if (!enable) {
+        if (wakeLockSentinel) {
+          await wakeLockSentinel.release().catch(() => {});
+          wakeLockSentinel = null;
+        }
+        showToast('Đã tắt chế độ giữ sáng màn hình.', 'info');
+        return;
+      }
+      if ('wakeLock' in navigator) {
+        try {
+          wakeLockSentinel = await navigator.wakeLock.request('screen');
+          showToast('Đã bật giữ sáng màn hình (Screen Wake Lock).', 'success');
+        } catch (e) {
+          showToast('Trình duyệt tạm giới hạn Wake Lock trong khung xem trước.', 'warn');
+        }
+      } else {
+        showToast('Thiết bị này tự quản lý thời gian sáng màn hình.', 'info');
+      }
+    }
+
+    // ==================== INCOMING CALL MODAL & NOTIFICATIONS ====================
+    function openIncomingCallModal(type = 'video') {
+      const modal = document.getElementById('incoming-call-modal');
+      const preset = state.selectedRingtone === 'custom'
+        ? { name: state.customRingtoneName || 'Nhạc chuông tải lên' }
+        : (RINGTONES.find(r => r.id === state.selectedRingtone) || RINGTONES[0]);
+
+      document.getElementById('incoming-call-subtitle').textContent =
+        type === 'video' ? 'Cuộc gọi Video đến · Đôi Ta Stream' : 'Cuộc gọi Thoại đến · Đôi Ta Stream';
+      document.getElementById('incoming-caller-name').textContent =
+        state.role === 'host' ? 'Hương Giang (iPhone)' : 'Anh (PC Stream)';
+      document.getElementById('incoming-caller-avatar').textContent =
+        state.role === 'host' ? 'HG' : 'HĐ';
+      document.getElementById('incoming-ringtone-label').textContent = `Nhạc chuông: ${preset.name}`;
+      document.getElementById('accept-call-icon').setAttribute('data-lucide', type === 'video' ? 'video' : 'phone');
+      lucide.createIcons();
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      startRingtoneLoop();
+      if (navigator.vibrate) navigator.vibrate([250, 150, 250]);
+      sendLocalNotification(
+        'Cuộc gọi đến từ Đôi Ta Stream',
+        `${state.role === 'host' ? 'Hương Giang' : 'Anh'} đang gọi ${type === 'video' ? 'Video' : 'Thoại'} cho bạn!`
+      );
+
+      let ringSec = 0;
+      const timerEl = document.getElementById('incoming-ring-timer');
+      timerEl.textContent = 'Đang đổ chuông... 00:00';
+      if (incomingTimerInterval) clearInterval(incomingTimerInterval);
+      incomingTimerInterval = setInterval(() => {
+        ringSec++;
+        const m = String(Math.floor(ringSec / 60)).padStart(2, '0');
+        const s = String(ringSec % 60).padStart(2, '0');
+        timerEl.textContent = `Đang đổ chuông... ${m}:${s}`;
+      }, 1000);
+    }
+
+    function closeIncomingCallModal() {
+      const modal = document.getElementById('incoming-call-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      stopRingtoneLoop();
+      if (incomingTimerInterval) { clearInterval(incomingTimerInterval); incomingTimerInterval = null; }
+    }
+
+    function updateNotificationStatus() {
+      const el = document.getElementById('notif-permission-status');
+      if (!('Notification' in window)) {
+        el.textContent = 'Trình duyệt hiện tại chưa bật API Notification (cần mở từ iOS Home Screen).';
+        return;
+      }
+      if (Notification.permission === 'granted') {
+        el.textContent = 'Đã cấp quyền · Sẵn sàng nhận thông báo gọi đến.';
+        el.className = 't-sm text-[#22c55e]';
+      } else if (Notification.permission === 'denied') {
+        el.textContent = 'Đang bị chặn · Hãy bật lại trong Cài đặt > Thông báo.';
+        el.className = 't-sm text-[#ef4444]';
+      } else {
+        el.textContent = 'Chưa cấp quyền · Bấm nút bên cạnh để cho phép.';
+      }
+    }
+
+    async function requestNotifPermission() {
+      if (!('Notification' in window)) {
+        showToast('Hãy thêm app ra Màn hình chính Safari iPhone để bật Web Push.', 'warn');
+        return;
+      }
+      try {
+        const res = await Notification.requestPermission();
+        updateNotificationStatus();
+        if (res === 'granted') {
+          showToast('Đã bật thông báo cuộc gọi đến thành công!', 'success');
+          sendLocalNotification('Đôi Ta Stream', 'Thông báo cuộc gọi đến đã sẵn sàng hoạt động.');
+        } else {
+          showToast('Bạn chưa cho phép thông báo.', 'warn');
+        }
+      } catch (e) {
+        showToast('Không thể yêu cầu quyền thông báo trong khung xem trước này.', 'warn');
+      }
+    }
+
+    function sendLocalNotification(title, body) {
+      if ('Notification' in window && Notification.permission === 'granted') {
+        try { new Notification(title, { body }); } catch (e) {}
+      }
+    }
+
+    // ==================== DEVICE ENUMERATION & MIC METER ====================
+    async function scanRealDevices() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) {
+        showToast('Trình duyệt không hỗ trợ quét thiết bị trực tiếp.', 'warn');
+        return;
+      }
+      try {
+        const temp = await navigator.mediaDevices.getUserMedia({ audio: true, video: false }).catch(() => null);
+        const devices = await navigator.mediaDevices.enumerateDevices();
+        if (temp) temp.getTracks().forEach(t => t.stop());
+
+        const mics = devices.filter(d => d.kind === 'audioinput');
+        const cams = devices.filter(d => d.kind === 'videoinput');
+        const spks = devices.filter(d => d.kind === 'audiooutput');
+
+        if (mics.length) document.getElementById('select-mic').innerHTML = mics.map((d, i) => `<option value="${d.deviceId}">${d.label || 'Micro ' + (i + 1)}</option>`).join('');
+        if (cams.length) document.getElementById('select-cam').innerHTML = cams.map((d, i) => `<option value="${d.deviceId}">${d.label || 'Camera ' + (i + 1)}</option>`).join('');
+        if (spks.length) document.getElementById('select-speaker').innerHTML = spks.map((d, i) => `<option value="${d.deviceId}">${d.label || 'Loa ' + (i + 1)}</option>`).join('');
+
+        showToast(`Đã quét thấy ${mics.length} Micro, ${cams.length} Camera, ${spks.length} Loa.`, 'success');
+      } catch (e) {
+        showToast('Không thể quét thiết bị thật do quyền trình duyệt.', 'warn');
+      }
+    }
+
+    async function toggleMicTest() {
+      const btn = document.getElementById('btn-test-mic');
+      const bar = document.getElementById('mic-meter-bar');
+      if (state.isTestingMic) {
+        state.isTestingMic = false;
+        if (micMeterFrame) cancelAnimationFrame(micMeterFrame);
+        if (micTestStream) micTestStream.getTracks().forEach(t => t.stop());
+        bar.style.width = '0%';
+        btn.textContent = 'Kiểm tra Mic';
+        return;
+      }
+
+      state.isTestingMic = true;
+      btn.textContent = 'Dừng đo Mic';
+
+      try {
+        const micId = document.getElementById('select-mic').value;
+        micTestStream = await navigator.mediaDevices.getUserMedia({
+          audio: {
+            deviceId: micId && micId !== 'default' && !micId.includes('mic') ? { exact: micId } : undefined,
+            echoCancellation: document.getElementById('toggle-aec').checked,
+            noiseSuppression: document.getElementById('toggle-ns').checked,
+            autoGainControl: document.getElementById('toggle-agc').checked
+          }
+        });
+        const ctx = ensureAudioCtx();
+        const src = ctx.createMediaStreamSource(micTestStream);
+        const analyser = ctx.createAnalyser();
+        analyser.fftSize = 256;
+        src.connect(analyser);
+        const data = new Uint8Array(analyser.frequencyBinCount);
+
+        function tick() {
+          if (!state.isTestingMic) return;
+          analyser.getByteFrequencyData(data);
+          const avg = data.reduce((a, b) => a + b, 0) / data.length;
+          bar.style.width = Math.min(100, Math.round(avg * 1.8)) + '%';
+          micMeterFrame = requestAnimationFrame(tick);
+        }
+        tick();
+      } catch (e) {
+        let t = 0;
+        function simTick() {
+          if (!state.isTestingMic) return;
+          t += 0.12;
+          bar.style.width = Math.round(22 + Math.abs(Math.sin(t) * Math.cos(t * 0.7)) * 62) + '%';
+          micMeterFrame = requestAnimationFrame(simTick);
+        }
+        simTick();
+        showToast('Đang chạy thanh đo mô phỏng (cấp quyền Micro khi mở trực tiếp trên HTTPS).', 'info');
+      }
+    }
+
+    // ==================== RINGTONE STUDIO UI ====================
+    function renderRingtoneList() {
+      const container = document.getElementById('ringtone-list');
+      const items = [...RINGTONES];
+      if (state.customRingtoneUrl) {
+        items.push({ id: 'custom', name: state.customRingtoneName || 'Nhạc chuông riêng của bạn', desc: 'File âm thanh tải lên từ máy' });
+      }
+
+      container.innerHTML = items.map(r => {
+        const selected = state.selectedRingtone === r.id;
+        return `
+          <button type="button" data-ringtone="${r.id}" class="ringtone-item btn-interactive w-full flex items-center justify-between p-3 rounded-xl border text-left ${selected ? 'bg-[#f4647b]/15 border-[#f4647b]' : 'bg-[#121113] border-[#312d36] hover:border-[#4b4554]'}">
+            <div>
+              <div class="t-sm font-semibold text-white">${r.name}</div>
+              <div class="text-xs text-[#a69fb0]">${r.desc}</div>
+            </div>
+            <span class="w-4 h-4 rounded-full border-2 flex items-center justify-center ${selected ? 'border-[#f4647b]' : 'border-[#524b5c]'}">
+              ${selected ? '<span class="w-2 h-2 rounded-full bg-[#f4647b]"></span>' : ''}
+            </span>
+          </button>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.ringtone-item').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedRingtone = btn.dataset.ringtone;
+          saveState();
+          renderRingtoneList();
+          if (state.isPreviewingRingtone) startRingtoneLoop();
+          else playRingtoneOnce(state.selectedRingtone, state.ringtoneVolume);
+        });
+      });
+    }
+
+    function updateRingtonePreviewBtn() {
+      const icon = document.getElementById('icon-ringtone-play');
+      const text = document.getElementById('text-ringtone-play');
+      if (state.isPreviewingRingtone) {
+        icon.setAttribute('data-lucide', 'square');
+        text.textContent = 'Dừng nghe';
+      } else {
+        icon.setAttribute('data-lucide', 'play');
+        text.textContent = 'Nghe thử';
+      }
+      lucide.createIcons();
+    }
+
+    // ==================== REACTIONS, CHAT & WATCHLIST ====================
+    function spawnReaction(emoji) {
+      const layer = document.getElementById('reaction-layer');
+      const el = document.createElement('span');
+      el.className = 'reaction-bubble';
+      el.textContent = emoji;
+      el.style.left = (15 + Math.random() * 68) + '%';
+      layer.appendChild(el);
+      setTimeout(() => el.remove(), 2250);
+    }
+
+    function appendChatMessage(sender, text, isSelf) {
+      const box = document.getElementById('chat-messages');
+      const wrap = document.createElement('div');
+      wrap.className = isSelf ? 'flex flex-col items-end' : 'flex flex-col items-start';
+      const now = new Date();
+      const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      wrap.innerHTML = `
+        <div class="${isSelf ? 'bg-[#f4647b] text-white rounded-tr-sm' : 'bg-[#242128] text-[#f5f3f7] rounded-tl-sm'} px-3 py-2 rounded-2xl t-sm max-w-[88%] break-words"></div>
+        <span class="text-xs text-[#a69fb0] mt-1 px-1">${sender} · ${time}</span>
+      `;
+      wrap.querySelector('div').textContent = text;
+      box.appendChild(wrap);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function renderWatchlist() {
+      const box = document.getElementById('watchlist-items');
+      box.innerHTML = state.watchlist.map(item => `
+        <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[#121113] border border-[#312d36]">
+          <label class="flex items-center gap-2.5 cursor-pointer min-w-0 flex-1">
+            <input type="checkbox" data-wid="${item.id}" ${item.done ? 'checked' : ''} class="accent-[#f4647b] w-4 h-4 shrink-0" />
+            <span class="t-sm truncate ${item.done ? 'line-through text-[#7c7486]' : 'text-[#f5f3f7]'}"></span>
+          </label>
+          <button type="button" data-wdel="${item.id}" class="text-[#a69fb0] hover:text-[#ef4444] p-1" aria-label="Xóa">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      `).join('');
+
+      state.watchlist.forEach((item, idx) => {
+        const span = box.querySelectorAll('span')[idx];
+        if (span) span.textContent = item.title;
+      });
+
+      box.querySelectorAll('input[data-wid]').forEach(cb => {
+        cb.addEventListener('change', () => {
+          const target = state.watchlist.find(x => x.id === Number(cb.dataset.wid));
+          if (target) {
+            target.done = cb.checked;
+            saveState();
+            renderWatchlist();
+            sendSignal({ type: 'watchlist-sync', watchlist: state.watchlist });
+          }
+        });
+      });
+      box.querySelectorAll('button[data-wdel]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.watchlist = state.watchlist.filter(x => x.id !== Number(btn.dataset.wdel));
+          saveState();
+          renderWatchlist();
+          sendSignal({ type: 'watchlist-sync', watchlist: state.watchlist });
+        });
+      });
+      lucide.createIcons();
+    }
+
+    // ==================== 100 FEATURES ROADMAP ====================
+    function renderRoadmap() {
+      const search = document.getElementById('roadmap-search').value.trim().toLowerCase();
+      const cat = document.getElementById('roadmap-cat-filter').value;
+      const grid = document.getElementById('roadmap-grid');
+
+      const filtered = FEATURES_100.filter(f => {
+        const matchCat = cat === 'all' || f.cat === cat;
+        const matchText = !search || f.title.toLowerCase().includes(search);
+        return matchCat && matchText;
+      });
+
+      const doneCount = FEATURES_100.filter(f => state.checkedFeatures[f.id]).length;
+      document.getElementById('roadmap-progress-text').textContent = `${doneCount} / 100`;
+      document.getElementById('roadmap-progress-bar').style.width = `${doneCount}%`;
+
+      grid.innerHTML = filtered.map(f => {
+        const checked = !!state.checkedFeatures[f.id];
+        return `
+          <label class="flex items-start gap-3 p-3.5 rounded-xl bg-[#121113] border ${checked ? 'border-[#22c55e]/40' : 'border-[#312d36]'} cursor-pointer hover:border-[#4b4554]">
+            <input type="checkbox" data-fid="${f.id}" ${checked ? 'checked' : ''} class="mt-1 accent-[#f4647b] w-4 h-4 shrink-0" />
+            <div class="min-w-0">
+              <div class="t-sm font-medium ${checked ? 'text-white' : 'text-[#d4cedb]'}">
+                <span class="text-[#f4647b] font-bold tabular mr-1">#${f.id}</span>${f.title}
+              </div>
+            </div>
+          </label>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+        cb.addEventListener('change', () => {
+          state.checkedFeatures[Number(cb.dataset.fid)] = cb.checked;
+          saveState();
+          renderRoadmap();
+        });
+      });
+    }
+
+    // ==================== PWA MANIFEST & SW SNIPPETS ====================
+    function initPWAConfigSnippets() {
+      const manifestObj = {
+        name: 'Đôi Ta Stream',
+        short_name: 'Đôi Ta',
+        start_url: './index.html?role=viewer&room=DUO-2909',
+        display: 'standalone',
+        background_color: '#121113',
+        theme_color: '#121113',
+        orientation: 'portrait',
+        icons: [
+          { src: './call-icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: './call-icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' }
+        ]
+      };
+      const manifestStr = JSON.stringify(manifestObj, null, 2);
+      document.getElementById('code-manifest').textContent = manifestStr;
+
+      try {
+        const blob = new Blob([manifestStr], { type: 'application/manifest+json' });
+        document.getElementById('dynamic-manifest').href = URL.createObjectURL(blob);
+      } catch (e) {}
+
+      const swCode = `self.addEventListener('push', (event) => {
+  const data = event.data ? event.data.json() : {};
+  event.waitUntil(
+    self.registration.showNotification(data.title || 'Đôi Ta Stream', {
+      body: data.body || 'Người yêu đang gọi video cho bạn!',
+      icon: './call-icon-192.png',
+      tag: 'incoming-call',
+      renotify: true,
+      data: { url: './index.html?role=viewer&room=DUO-2909' }
+    })
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil(clients.openWindow(event.notification.data.url || './'));
+});`;
+      document.getElementById('code-sw').textContent = swCode;
+    }
+
+    function copyTextFallback(text, label) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(`Đã sao chép ${label}.`, 'success'))
+          .catch(() => fallbackExecCopy(text, label));
+      } else {
+        fallbackExecCopy(text, label);
+      }
+    }
+
+    function fallbackExecCopy(text, label) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast(`Đã sao chép ${label}.`, 'success'); }
+      catch (e) { showToast('Không thể sao chép tự động, hãy bôi đen thủ công.', 'warn'); }
+      ta.remove();
+    }
+
+    // ==================== EVENT WIRING ====================
+    function wireEvents() {
+      document.querySelectorAll('.nav-tab, .nav-tab-mobile').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+      document.getElementById('btn-mobile-menu').addEventListener('click', () => {
+        document.getElementById('mobile-nav').classList.toggle('hidden');
+      });
+      document.querySelectorAll('.role-btn, .role-btn-mobile').forEach(btn => {
+        btn.addEventListener('click', () => setRole(btn.dataset.role, true));
+      });
+      document.getElementById('btn-cycle-presence').addEventListener('click', () => {
+        if (partnerConnected) {
+          const p = PRESENCE_STATES[state.presenceIdx];
+          showToast(`Đang kết nối P2P trực tuyến (${state.partnerDevice}) · Phòng ${state.roomId}`, 'success');
+        } else {
+          showToast('Đang thử kết nối lại với đối phương...', 'info');
+          initPeer();
+        }
+      });
+
+      // Streaming & Cinema
+      document.getElementById('btn-start-screen-hero').addEventListener('click', toggleScreenShare);
+      document.getElementById('btn-viewer-call-hero').addEventListener('click', () => startOrEndCall('video'));
+      document.getElementById('btn-unmute-stream').addEventListener('click', () => {
+        const videoEl = document.getElementById('screen-video');
+        videoEl.muted = false;
+        videoEl.volume = Number(document.getElementById('slider-stream-vol').value) / 100;
+        videoEl.play().catch(() => {});
+        document.getElementById('btn-unmute-stream').classList.add('hidden');
+        showToast('Đã bật âm thanh luồng stream!', 'success');
+      });
+      document.getElementById('btn-toggle-screen').addEventListener('click', toggleScreenShare);
+      document.getElementById('btn-start-demo-stream').addEventListener('click', startDemoStream);
+      document.getElementById('btn-privacy-blur').addEventListener('click', togglePrivacyBlur);
+      document.getElementById('btn-snapshot').addEventListener('click', captureSnapshot);
+      document.getElementById('btn-dim-lights').addEventListener('click', () => {
+        state.isDimmed = !state.isDimmed;
+        document.body.classList.toggle('cinema-dimmed', state.isDimmed);
+        showToast(state.isDimmed ? 'Đã tắt đèn rạp chiếu phim.' : 'Đã bật sáng giao diện.', 'info');
+      });
+      document.getElementById('select-quality').addEventListener('change', () => {
+        updateStreamUI();
+        if (state.isStreaming && screenCall) {
+          tuneScreenSenderBitrate(screenCall);
+          showToast('Đã cập nhật cấu hình chất lượng luồng phát.', 'info');
+        }
+      });
+      document.getElementById('select-content-mode').addEventListener('change', () => {
+        if (screenStream) {
+          const vt = screenStream.getVideoTracks()[0];
+          if (vt && 'contentHint' in vt) vt.contentHint = document.getElementById('select-content-mode').value;
+        }
+        if (state.isStreaming && screenCall) tuneScreenSenderBitrate(screenCall);
+      });
+
+      document.getElementById('btn-pip-layout').addEventListener('click', () => {
+        state.pipPosition = (state.pipPosition + 1) % 3;
+        const pip = document.getElementById('pip-overlay');
+        pip.classList.remove('bottom-3', 'right-3', 'left-3', 'top-14');
+        if (state.pipPosition === 0) pip.classList.add('bottom-3', 'right-3');
+        else if (state.pipPosition === 1) pip.classList.add('bottom-3', 'left-3');
+        else pip.classList.add('top-14', 'right-3');
+      });
+
+      document.getElementById('btn-fullscreen').addEventListener('click', () => {
+        const el = document.getElementById('cinema-container');
+        if (!document.fullscreenElement) {
+          el.requestFullscreen?.().catch(() => showToast('Xoay ngang iPhone để xem toàn màn hình.', 'info'));
+        } else {
+          document.exitFullscreen?.().catch(() => {});
+        }
+      });
+
+      // Calls & Media
+      document.getElementById('btn-call-video').addEventListener('click', () => startOrEndCall('video'));
+      document.getElementById('btn-call-voice').addEventListener('click', () => startOrEndCall('voice'));
+      document.getElementById('btn-toggle-mic').addEventListener('click', () => setMicState(!state.micOn));
+      document.getElementById('btn-toggle-cam').addEventListener('click', () => toggleCamera());
+      document.getElementById('btn-flip-cam').addEventListener('click', () => {
+        state.facingMode = state.facingMode === 'user' ? 'environment' : 'user';
+        if (state.camOn) toggleCamera(true);
+        showToast(state.facingMode === 'user' ? 'Đã chuyển sang Camera trước.' : 'Đã chuyển sang Camera sau.', 'info');
+      });
+      document.getElementById('btn-nudge').addEventListener('click', () => {
+        if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
+        ['❤️', '💖', '✨', '❤️'].forEach((em, idx) => setTimeout(() => spawnReaction(em), idx * 140));
+        sendSignal({ type: 'nudge' });
+        showToast(partnerConnected ? 'Đã gửi tín hiệu "Chạm nhẹ / Nhớ em" sang máy người yêu!' : 'Đã thả tim (đang chờ đối phương vào phòng).', 'success');
+      });
+
+      // Sleep timer, Wake Lock & Push-to-Talk
+      document.getElementById('select-sleep-timer').addEventListener('change', (e) => setSleepTimer(Number(e.target.value)));
+      document.getElementById('toggle-wakelock').addEventListener('change', (e) => toggleWakeLock(e.target.checked));
+      document.getElementById('toggle-ptt').addEventListener('change', (e) => {
+        state.pttEnabled = e.target.checked;
+        if (state.pttEnabled) {
+          setMicState(false);
+          showToast('Đã bật Push-to-Talk: Giữ phím Space để nói.', 'info');
+        } else {
+          setMicState(true);
+        }
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT')) return;
+        if (e.key === 'b' || e.key === 'B') togglePrivacyBlur();
+        if (state.pttEnabled && e.code === 'Space' && !e.repeat) {
+          e.preventDefault();
+          setMicState(true);
+        }
+      });
+      window.addEventListener('keyup', (e) => {
+        if (state.pttEnabled && e.code === 'Space') setMicState(false);
+      });
+
+      // Incoming call modal
+      document.getElementById('btn-simulate-incoming').addEventListener('click', () => {
+        pendingIncomingCall = null;
+        openIncomingCallModal('video');
+      });
+      document.getElementById('btn-decline-call').addEventListener('click', () => {
+        const wasReal = !!pendingIncomingCall;
+        pendingIncomingCall = null;
+        closeIncomingCallModal();
+        if (wasReal) sendSignal({ type: 'call-decline' });
+        showToast('Đã từ chối cuộc gọi.', 'info');
+      });
+      document.getElementById('btn-accept-call').addEventListener('click', () => acceptIncomingCall());
+      document.querySelectorAll('[data-quick-reply]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const msg = btn.dataset.quickReply;
+          const wasReal = !!pendingIncomingCall;
+          pendingIncomingCall = null;
+          closeIncomingCallModal();
+          appendChatMessage(state.role === 'host' ? 'Anh' : 'Em', msg, true);
+          if (wasReal) sendSignal({ type: 'call-decline', quickReply: msg });
+          else sendSignal({ type: 'chat', sender: state.role === 'host' ? 'Anh' : 'Em', text: msg });
+          showToast(`Đã gửi tin trả lời nhanh: "${msg}"`, 'success');
+        });
+      });
+
+      // Sliders
+      document.getElementById('slider-stream-vol').addEventListener('input', (e) => {
+        const v = Number(e.target.value);
+        document.getElementById('val-stream-vol').textContent = `${v}%`;
+        const sv = document.getElementById('screen-video');
+        if (sv && !state.isStreaming) sv.volume = v / 100;
+      });
+      document.getElementById('slider-voice-vol').addEventListener('input', (e) => {
+        const v = Number(e.target.value);
+        document.getElementById('val-voice-vol').textContent = `${v}%`;
+        const pv = document.getElementById('partner-video');
+        if (pv) pv.volume = v / 100;
+      });
+      document.getElementById('slider-ringtone-vol').addEventListener('input', (e) => {
+        state.ringtoneVolume = Number(e.target.value) / 100;
+        document.getElementById('val-ringtone-vol').textContent = `${e.target.value}%`;
+        saveState();
+      });
+
+      // Subtabs (Chat / Watchlist)
+      document.getElementById('subtab-chat').addEventListener('click', () => {
+        document.getElementById('panel-chat').classList.remove('hidden');
+        document.getElementById('panel-watchlist').classList.add('hidden');
+        document.getElementById('subtab-chat').className = 'btn-interactive px-3 py-1 rounded-md t-sm font-semibold bg-[#f4647b] text-white';
+        document.getElementById('subtab-watchlist').className = 'btn-interactive px-3 py-1 rounded-md t-sm font-medium text-[#a69fb0] hover:text-white';
+      });
+      document.getElementById('subtab-watchlist').addEventListener('click', () => {
+        document.getElementById('panel-chat').classList.add('hidden');
+        document.getElementById('panel-watchlist').classList.remove('hidden');
+        document.getElementById('subtab-watchlist').className = 'btn-interactive px-3 py-1 rounded-md t-sm font-semibold bg-[#f4647b] text-white';
+        document.getElementById('subtab-chat').className = 'btn-interactive px-3 py-1 rounded-md t-sm font-medium text-[#a69fb0] hover:text-white';
+      });
+
+      document.querySelectorAll('.emoji-btn').forEach(btn => btn.addEventListener('click', () => {
+        spawnReaction(btn.dataset.emoji);
+        sendSignal({ type: 'emoji', emoji: btn.dataset.emoji });
+      }));
+      document.getElementById('chat-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('chat-input');
+        const text = input.value.trim();
+        if (!text) return;
+        const sender = state.role === 'host' ? 'Anh' : 'Em';
+        appendChatMessage(sender, text, true);
+        sendSignal({ type: 'chat', sender, text });
+        input.value = '';
+      });
+      document.getElementById('watchlist-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('watchlist-input');
+        const title = input.value.trim();
+        if (!title) return;
+        state.watchlist.unshift({ id: Date.now(), title, done: false });
+        input.value = '';
+        saveState();
+        renderWatchlist();
+        sendSignal({ type: 'watchlist-sync', watchlist: state.watchlist });
+      });
+
+      // Devices & Ringtone
+      document.getElementById('btn-scan-devices').addEventListener('click', scanRealDevices);
+      document.getElementById('btn-test-mic').addEventListener('click', toggleMicTest);
+      document.getElementById('btn-test-speaker').addEventListener('click', playSpeakerTestChime);
+      document.getElementById('select-speaker').addEventListener('change', async (e) => {
+        const sinkId = e.target.value;
+        const targets = [document.getElementById('screen-video'), document.getElementById('partner-video')];
+        let applied = false;
+        for (const el of targets) {
+          if (el && typeof el.setSinkId === 'function' && sinkId !== 'default' && !sinkId.includes('-out')) {
+            try { await el.setSinkId(sinkId); applied = true; } catch (err) {}
+          }
+        }
+        showToast(applied ? 'Đã chuyển thiết bị âm thanh đầu ra thành công.' : 'Đã chọn thiết bị đầu ra âm thanh.', applied ? 'success' : 'info');
+      });
+
+      document.getElementById('btn-preview-ringtone').addEventListener('click', () => {
+        if (state.isPreviewingRingtone) stopRingtoneLoop();
+        else { state.isPreviewingRingtone = true; updateRingtonePreviewBtn(); startRingtoneLoop(); }
+      });
+      document.getElementById('input-custom-ringtone').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        if (state.customRingtoneUrl) URL.revokeObjectURL(state.customRingtoneUrl);
+        state.customRingtoneUrl = URL.createObjectURL(file);
+        state.customRingtoneName = file.name;
+        state.selectedRingtone = 'custom';
+        document.getElementById('custom-ringtone-filename').textContent = file.name;
+        renderRingtoneList();
+        playRingtoneOnce('custom', state.ringtoneVolume);
+        showToast(`Đã nạp nhạc chuông riêng: ${file.name}`, 'success');
+      });
+
+      document.getElementById('btn-enable-notif').addEventListener('click', requestNotifPermission);
+      document.getElementById('btn-save-room').addEventListener('click', () => {
+        const val = document.getElementById('input-room-id').value.trim().toUpperCase();
+        if (!val) return;
+        state.roomId = val;
+        document.getElementById('room-code-label').textContent = `Phòng ${val}`;
+        updateGeneratedLinks();
+        initPeer();
+        showToast(`Đã cập nhật & kết nối lại phòng riêng: ${val}`, 'success');
+      });
+
+      // 2 Links & PWA Copy
+      document.getElementById('input-base-url').addEventListener('input', updateGeneratedLinks);
+      document.getElementById('btn-copy-host-link').addEventListener('click', () => {
+        copyTextFallback(document.getElementById('output-host-link').textContent, 'Link 1 (PC Host)');
+      });
+      document.getElementById('btn-copy-viewer-link').addEventListener('click', () => {
+        copyTextFallback(document.getElementById('output-viewer-link').textContent, 'Link 2 (Gửi Người yêu mở Safari)');
+      });
+      document.getElementById('btn-copy-manifest').addEventListener('click', () => {
+        copyTextFallback(document.getElementById('code-manifest').textContent, 'manifest.json');
+      });
+      document.getElementById('btn-copy-sw').addEventListener('click', () => {
+        copyTextFallback(document.getElementById('code-sw').textContent, 'sw.js');
+      });
+
+      // Roadmap filters
+      document.getElementById('roadmap-search').addEventListener('input', renderRoadmap);
+      document.getElementById('roadmap-cat-filter').addEventListener('change', renderRoadmap);
+
+      // Live Update Banner controls
+      const btnApplyUpd = document.getElementById('btn-apply-live-update');
+      if (btnApplyUpd) btnApplyUpd.addEventListener('click', () => window.location.reload());
+      const btnDismissUpd = document.getElementById('btn-dismiss-live-update');
+      if (btnDismissUpd) btnDismissUpd.addEventListener('click', () => {
+        document.getElementById('live-update-banner').classList.add('hidden');
+      });
+
+      // Dual-Monitor Vertical Studio & Source Controls
+      const btnLayoutMode = document.getElementById('btn-layout-mode');
+      if (btnLayoutMode) {
+        btnLayoutMode.addEventListener('click', () => {
+          const order = ['auto', 'vertical', 'landscape'];
+          layoutModePref = order[(order.indexOf(layoutModePref) + 1) % order.length];
+          applyLayoutMode();
+          saveAllPreferences();
+          const labels = {
+            auto: 'Bố cục tự động theo chiều màn hình',
+            vertical: 'Chế độ Màn hình dọc (Control Deck)',
+            landscape: 'Chế độ Màn hình ngang'
+          };
+          showToast(`Đã chuyển: ${labels[layoutModePref]}`, 'info');
+        });
+      }
+      window.addEventListener('resize', applyLayoutMode);
+
+      const btnSwitchSrc = document.getElementById('btn-switch-source');
+      if (btnSwitchSrc) btnSwitchSrc.addEventListener('click', switchStreamSource);
+      const btnFixPortrait = document.getElementById('btn-fix-portrait-capture');
+      if (btnFixPortrait) btnFixPortrait.addEventListener('click', switchStreamSource);
+      const btnQuickHide = document.getElementById('btn-quick-hide-stream');
+      if (btnQuickHide) btnQuickHide.addEventListener('click', togglePrivacyBlur);
+      const btnOpenDevQuick = document.getElementById('btn-open-devices-quick');
+      if (btnOpenDevQuick) btnOpenDevQuick.addEventListener('click', () => switchTab('devices'));
+      const toggleSticky = document.getElementById('toggle-sticky-preview');
+      if (toggleSticky) toggleSticky.addEventListener('change', () => { applyLayoutMode(); saveAllPreferences(); });
+
+      // Persist UI settings locally so auto-updates keep user preferences
+      const prefIds = ['select-quality', 'select-content-mode', 'toggle-system-audio', 'toggle-ducking', 'toggle-sticky-preview', 'toggle-aec', 'toggle-ns', 'toggle-agc', 'slider-stream-vol', 'slider-voice-vol'];
+      prefIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const ev = (el.type === 'range') ? 'change' : 'change';
+        el.addEventListener(ev, saveAllPreferences);
+      });
+    }
+
+    // ==================== LIVE AUTO-UPDATE & SETTINGS PERSISTENCE ====================
+    const PREFS_KEY = 'doi_ta_stream_prefs_v1';
+    let currentAppVersion = null;
+    let liveUpdateTimer = null;
+
+    function saveAllPreferences() {
+      try {
+        const prefs = {
+          layoutModePref,
+          stickyPreview: document.getElementById('toggle-sticky-preview')?.checked,
+          quality: document.getElementById('select-quality')?.value,
+          contentMode: document.getElementById('select-content-mode')?.value,
+          systemAudio: document.getElementById('toggle-system-audio')?.checked,
+          ducking: document.getElementById('toggle-ducking')?.checked,
+          aec: document.getElementById('toggle-aec')?.checked,
+          ns: document.getElementById('toggle-ns')?.checked,
+          agc: document.getElementById('toggle-agc')?.checked,
+          streamVol: document.getElementById('slider-stream-vol')?.value,
+          voiceVol: document.getElementById('slider-voice-vol')?.value
+        };
+        localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+      } catch (e) {}
+    }
+
+    function restoreAllPreferences() {
+      try {
+        const raw = localStorage.getItem(PREFS_KEY);
+        if (!raw) return;
+        const prefs = JSON.parse(raw);
+        if (prefs.layoutModePref && ['auto', 'vertical', 'landscape'].includes(prefs.layoutModePref)) {
+          layoutModePref = prefs.layoutModePref;
+        }
+        if (typeof prefs.stickyPreview === 'boolean' && document.getElementById('toggle-sticky-preview')) {
+          document.getElementById('toggle-sticky-preview').checked = prefs.stickyPreview;
+        }
+        if (prefs.quality && document.getElementById('select-quality')) document.getElementById('select-quality').value = prefs.quality;
+        if (prefs.contentMode && document.getElementById('select-content-mode')) document.getElementById('select-content-mode').value = prefs.contentMode;
+        if (typeof prefs.systemAudio === 'boolean') document.getElementById('toggle-system-audio').checked = prefs.systemAudio;
+        if (typeof prefs.ducking === 'boolean') document.getElementById('toggle-ducking').checked = prefs.ducking;
+        if (typeof prefs.aec === 'boolean') document.getElementById('toggle-aec').checked = prefs.aec;
+        if (typeof prefs.ns === 'boolean') document.getElementById('toggle-ns').checked = prefs.ns;
+        if (typeof prefs.agc === 'boolean') document.getElementById('toggle-agc').checked = prefs.agc;
+        if (prefs.streamVol) {
+          document.getElementById('slider-stream-vol').value = prefs.streamVol;
+          document.getElementById('val-stream-vol').textContent = `${prefs.streamVol}%`;
+        }
+        if (prefs.voiceVol) {
+          document.getElementById('slider-voice-vol').value = prefs.voiceVol;
+          document.getElementById('val-voice-vol').textContent = `${prefs.voiceVol}%`;
+        }
+      } catch (e) {}
+    }
+
+    function startLiveAutoUpdater() {
+      if (window.location.protocol !== 'https:' && window.location.protocol !== 'http:') return;
+      if (liveUpdateTimer) clearInterval(liveUpdateTimer);
+
+      const fetchLatestVersion = async () => {
+        // Works on both permanent static hosting (GitHub Pages / Netlify via version.json) and local server (/api/version)
+        for (const url of [`./version.json?t=${Date.now()}`, `./api/version?t=${Date.now()}`]) {
+          try {
+            const res = await fetch(url, { cache: 'no-store' });
+            if (res.ok) {
+              const data = await res.json();
+              if (data && data.version) return data.version;
+            }
+          } catch (e) {}
+        }
+        return null;
+      };
+
+      const checkVersion = async () => {
+        try {
+          const ver = await fetchLatestVersion();
+          if (!ver) return;
+
+          if (currentAppVersion === null) {
+            currentAppVersion = ver;
+            return;
+          }
+
+          if (ver !== currentAppVersion) {
+            currentAppVersion = ver;
+            const busy = state.isStreaming || state.isReceivingStream || state.inCall || state.isRingingOutgoing;
+            if (!busy) {
+              showToast('Đã có cập nhật mới — đang tự tải lại app ngay...', 'success');
+              setTimeout(() => window.location.reload(), 900);
+            } else {
+              const banner = document.getElementById('live-update-banner');
+              if (banner) banner.classList.remove('hidden');
+            }
+          }
+        } catch (e) {}
+      };
+
+      checkVersion();
+      liveUpdateTimer = setInterval(checkVersion, 12000);
+    }
+
+    // ==================== BOOTSTRAP ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      restoreAllPreferences();
+      document.getElementById('input-room-id').value = state.roomId;
+      document.getElementById('input-base-url').value = state.baseUrl;
+      document.getElementById('room-code-label').textContent = `Phòng ${state.roomId}`;
+      document.getElementById('slider-ringtone-vol').value = Math.round(state.ringtoneVolume * 100);
+      document.getElementById('val-ringtone-vol').textContent = `${Math.round(state.ringtoneVolume * 100)}%`;
+
+      setRole(state.role, false);
+      renderPresence();
+      renderRingtoneList();
+      renderWatchlist();
+      renderRoadmap();
+      updateGeneratedLinks();
+      initPWAConfigSnippets();
+      updateNotificationStatus();
+      startPartnerCamCanvas();
+      wireEvents();
+      lucide.createIcons();
+      initPeer();
+      startLiveAutoUpdater();
+
+      window.addEventListener('pagehide', () => {
+        sendSignal({ type: 'bye' });
+        if (peer && !peer.destroyed) { try { peer.destroy(); } catch (e) {} }
+      });
+      window.addEventListener('beforeunload', () => {
+        sendSignal({ type: 'bye' });
+        if (peer && !peer.destroyed) { try { peer.destroy(); } catch (e) {} }
+      });
+    });
+  </script>
+
+  <script>
+    if ('serviceWorker' in navigator && location.protocol === 'https:') {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>
