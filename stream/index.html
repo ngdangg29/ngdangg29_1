@@ -177,8 +177,10 @@
       bottom: 0.75rem;
       right: 0.75rem;
       z-index: 25;
-      width: 7.5rem;
+      width: 7.5rem !important;
     }
+    .callwin-hidden { display: none !important; }
+    #partner-cam-box, #local-cam-box { transition: width 180ms cubic-bezier(0.22, 1, 0.36, 1); }
 
     @media (prefers-reduced-motion: reduce) {
       .pulse-ring, .reaction-bubble, .live-dot-pulse { animation: none !important; }
@@ -350,6 +352,8 @@
           <div id="cinema-container" class="relative w-full aspect-video bg-[#0b0a0d] rounded-2xl overflow-hidden border border-[#312d36] shadow-2xl">
             <video id="screen-video" class="w-full h-full object-contain hidden" autoplay playsinline></video>
             <canvas id="demo-stream-canvas" class="w-full h-full block hidden"></canvas>
+            <!-- 4G / CGNAT WSS Screen Relay frame (shown only when WebRTC P2P stream is blocked) -->
+            <img id="screen-relay-img" alt="Màn hình stream" class="absolute inset-0 w-full h-full object-contain bg-black hidden z-10 pointer-events-none" />
 
             <!-- iOS Safari One-Tap Unmute Overlay -->
             <button type="button" id="btn-unmute-stream" class="hidden absolute bottom-20 left-1/2 -translate-x-1/2 z-30 btn-interactive inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#f4647b] hover:bg-[#ff7a8f] text-white font-semibold t-sm shadow-2xl border border-white/20">
@@ -441,6 +445,12 @@
               </div>
             </div>
 
+            <!-- Restore pill when call window is hidden during gaming -->
+            <button type="button" id="btn-show-callwin" class="hidden absolute bottom-3 right-3 z-30 btn-interactive inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#121113]/85 hover:bg-[#242128] backdrop-blur-md border border-white/15 text-white text-xs font-semibold shadow-xl" title="Hiện lại khung gọi (phím C)">
+              <i data-lucide="video" class="w-3.5 h-3.5 text-[#22c55e]"></i>
+              <span>Hiện khung gọi</span>
+            </button>
+
             <div id="reaction-layer" class="absolute inset-0 pointer-events-none overflow-hidden z-20"></div>
             <div id="danmaku-layer" class="absolute inset-0 pointer-events-none overflow-hidden z-20"></div>
             <canvas id="laser-canvas" class="absolute inset-0 w-full h-full pointer-events-none z-30"></canvas>
@@ -526,6 +536,38 @@
                 <i data-lucide="bell-ring" class="w-4 h-4"></i>
                 <span>Thử thông báo gọi đến</span>
               </button>
+            </div>
+
+            <!-- Call Window Controls (resize / hide / floating PiP while gaming) -->
+            <div id="callwin-controls" class="w-full pt-2.5 mt-1 border-t border-[#312d36] flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-[#a69fb0] font-medium mr-0.5">Khung gọi:</span>
+                <button type="button" id="btn-callwin-smaller" class="btn-interactive inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#242128] hover:bg-[#312d36] text-[#f5f3f7] border border-[#312d36]" title="Thu nhỏ khung gọi (phím -)">
+                  <i data-lucide="zoom-out" class="w-3.5 h-3.5"></i>
+                  <span>Thu nhỏ</span>
+                </button>
+                <span id="callwin-size-label" class="tabular px-2 py-1 rounded-lg bg-[#121113] border border-[#312d36] text-[#f5f3f7] font-semibold min-w-[4.5rem] text-center">Vừa</span>
+                <button type="button" id="btn-callwin-bigger" class="btn-interactive inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#242128] hover:bg-[#312d36] text-[#f5f3f7] border border-[#312d36]" title="Phóng to khung gọi (phím +)">
+                  <i data-lucide="zoom-in" class="w-3.5 h-3.5"></i>
+                  <span>Phóng to</span>
+                </button>
+                <button type="button" id="btn-callwin-hide" class="btn-interactive inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#242128] hover:bg-[#312d36] text-[#f5f3f7] border border-[#312d36]" title="Tắt / Hiện khung gọi, cuộc gọi vẫn tiếp tục (phím C)">
+                  <i data-lucide="eye-off" class="w-3.5 h-3.5 text-[#f59e0b]" id="icon-callwin-hide"></i>
+                  <span id="text-callwin-hide">Tắt khung gọi</span>
+                </button>
+                <button type="button" id="btn-callwin-float" class="btn-interactive inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#242128] hover:bg-[#312d36] text-[#f5f3f7] border border-[#312d36]" title="Cửa sổ nổi luôn trên cùng, kéo sang màn hình game (phím P)">
+                  <i data-lucide="picture-in-picture-2" class="w-3.5 h-3.5 text-[#f4647b]"></i>
+                  <span id="text-callwin-float">Cửa sổ nổi</span>
+                </button>
+                <button type="button" id="btn-callwin-selfcam" class="btn-interactive inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#242128] hover:bg-[#312d36] text-[#f5f3f7] border border-[#312d36]" title="Ẩn / Hiện khung cam của mình">
+                  <i data-lucide="user-x" class="w-3.5 h-3.5" id="icon-callwin-selfcam"></i>
+                  <span id="text-callwin-selfcam">Ẩn cam mình</span>
+                </button>
+              </div>
+              <label class="inline-flex items-center gap-2 cursor-pointer text-[#f5f3f7]">
+                <input type="checkbox" id="toggle-auto-min-callwin" checked class="accent-[#f4647b] w-4 h-4" />
+                <span>Tự thu nhỏ khi stream game</span>
+              </label>
             </div>
 
             <!-- Live Call Audio Diagnostics & Mic Level Bar (visible during active call) -->
@@ -1371,6 +1413,45 @@
     let partnerCamFrame = null;
     let micMeterFrame = null;
 
+    // Screen share 4G/CGNAT WSS Relay state (host sender + viewer receiver)
+    const FORCE_RELAY_TEST = (() => { try { return new URLSearchParams(window.location.search).get('relaytest') === '1'; } catch (e) { return false; } })();
+    let screenRetryCount = 0;
+    let screenRelayRequested = false;
+    let screenWebrtcOk = false;
+    let screenRelayTimer = null;
+    let screenRelayCanvas = null;
+    let screenRelayCtx = null;
+    let screenRelayMaxW = 800;
+    let screenRelayAudioProc = null;
+    let screenRelayAudioSrc = null;
+    let screenRelayAudioSink = null;
+    let screenRelayAudioClone = null;
+    let screenWebrtcConnected = false;
+    let screenIceTimer = null;
+    let lastScreenRelayRequestAt = 0;
+    let lastScreenOkSentAt = 0;
+    let screenRelayOutGain = null;
+    let screenRelayNextPlay = 0;
+    let screenRelayBytes = 0;
+    let screenRelayStatAt = 0;
+    let screenRelayToastShown = false;
+
+    // Call window (PiP overlay) layout state
+    const CALLWIN_SIZES = [
+      { key: 'XS', label: 'Siêu nhỏ', px: 96 },
+      { key: 'S', label: 'Nhỏ', px: 128 },
+      { key: 'M', label: 'Vừa', px: 160 },
+      { key: 'L', label: 'Lớn', px: 240 },
+      { key: 'XL', label: 'Rất lớn', px: 340 }
+    ];
+    let callWinSizeIdx = 2;
+    let callWinHidden = false;
+    let hideSelfCam = false;
+    let floatPipCanvas = null;
+    let floatPipCtx = null;
+    let floatPipTimer = null;
+    let floatPipVideo = null;
+
     // ==================== PERSISTENCE & URL PARAMS ====================
     function loadState() {
       try {
@@ -1825,6 +1906,7 @@
     function closeScreenPC() {
       stopStatsPolling();
       pendingScreenIce = [];
+      if (screenIceTimer) { clearTimeout(screenIceTimer); screenIceTimer = null; }
       if (pcScreen) {
         try { pcScreen.ontrack = null; pcScreen.onicecandidate = null; pcScreen.oniceconnectionstatechange = null; pcScreen.close(); } catch (e) {}
         pcScreen = null;
@@ -1892,6 +1974,10 @@
         if (state.isRingingOutgoing) {
           setTimeout(() => sendSignal({ type: 'call-invite', callType: state.callType, camOn: state.camOn }), 350);
         }
+        // Fresh partner session: reset screen relay negotiation (partner will request relay again if needed)
+        screenRelayRequested = false;
+        screenWebrtcOk = false;
+        stopScreenRelay();
         // If our camera is already ON when partner joins/reloads, sync cam state & start relay if needed
         if (state.camOn) {
           partnerConfirmedWebrtcCam = false;
@@ -1911,6 +1997,7 @@
       state.presenceIdx = 3;
       state.partnerCamOn = false;
       stopWssCamRelay();
+      stopScreenRelay();
       clearPartnerRelayImage();
       setPartnerCamSpotlight(false, false);
       updatePartnerVideoVisibility();
@@ -2141,6 +2228,7 @@
         case 'privacy-blur':
           state.isBlurred = !!msg.blurred;
           document.getElementById('screen-video').classList.toggle('privacy-blurred', state.isBlurred);
+          document.getElementById('screen-relay-img')?.classList.toggle('privacy-blurred', state.isBlurred);
           showToast(state.isBlurred ? 'Anh vừa tạm làm mờ màn hình stream.' : 'Màn hình stream đã hiển thị lại.', 'info');
           break;
         case 'watchlist-sync':
@@ -2173,6 +2261,27 @@
         case 'screen-stop':
           clearRemoteScreen();
           showToast('Anh đã dừng chia sẻ màn hình.', 'info');
+          break;
+        case 'screen-frame':
+          handleIncomingScreenFrame(msg);
+          break;
+        case 'screen-pcm':
+          handleIncomingScreenPcm(msg);
+          break;
+        case 'screen-relay-request':
+          if (state.isStreaming && screenStream) {
+            screenRelayRequested = true;
+            screenWebrtcOk = false;
+            startScreenRelay();
+            if (!screenRelayToastShown) {
+              screenRelayToastShown = true;
+              showToast('Mạng của người yêu chặn P2P — đã tự bật Relay 4G để stream vẫn hiện hình & tiếng!', 'info');
+            }
+          }
+          break;
+        case 'screen-webrtc-ok':
+          screenWebrtcOk = true;
+          stopScreenRelay();
           break;
         case 'cam-state':
           state.partnerCamOn = !!msg.camOn;
@@ -2331,8 +2440,10 @@
       } catch (e) {}
     }
 
-    async function sendScreenToPartner() {
+    async function sendScreenToPartner(isRetry = false) {
       if (!mqttConnected || !screenStream) return;
+      if (!isRetry) screenRetryCount = 0;
+      screenWebrtcOk = false;
       closeScreenPC();
 
       const pc = new RTCPeerConnection({ iceServers: getEffectiveIceServers(), iceCandidatePoolSize: 4 });
@@ -2352,10 +2463,16 @@
 
       pc.oniceconnectionstatechange = () => {
         if (pcScreen !== pc) return;
-        if (pc.iceConnectionState === 'failed' && state.isStreaming && partnerConnected) {
+        const st = pc.iceConnectionState;
+        if (st === 'connected' || st === 'completed') {
+          screenRetryCount = 0;
+        } else if (st === 'failed' && state.isStreaming && partnerConnected && screenRetryCount < 3) {
+          // Limited back-off retries (no endless offer loop); WSS Relay keeps the picture alive meanwhile
+          screenRetryCount++;
+          const delay = 2000 * screenRetryCount;
           setTimeout(() => {
-            if (pcScreen === pc && state.isStreaming) sendScreenToPartner();
-          }, 1500);
+            if (pcScreen === pc && state.isStreaming) sendScreenToPartner(true);
+          }, delay);
         }
       };
 
@@ -2375,8 +2492,33 @@
       if (!sdp) return;
       closeScreenPC();
 
+      // Test hook (?relaytest=1): simulate strict 4G CGNAT by skipping WebRTC and forcing WSS Relay
+      if (FORCE_RELAY_TEST) {
+        requestScreenRelay(true);
+        return;
+      }
+
       const pc = new RTCPeerConnection({ iceServers: getEffectiveIceServers(), iceCandidatePoolSize: 4 });
       pcScreen = pc;
+      screenWebrtcConnected = false;
+
+      pc.oniceconnectionstatechange = () => {
+        if (pcScreen !== pc) return;
+        const st = pc.iceConnectionState;
+        if (st === 'connected' || st === 'completed') {
+          screenWebrtcConnected = true;
+          if (screenIceTimer) { clearTimeout(screenIceTimer); screenIceTimer = null; }
+          confirmViewerScreenWebrtc(pc);
+        } else if (st === 'failed' || st === 'disconnected') {
+          screenWebrtcConnected = false;
+          requestScreenRelay(true);
+        }
+      };
+      // If WebRTC P2P screen doesn't connect within 7s (strict 4G CGNAT), request WSS Relay automatically
+      screenIceTimer = setTimeout(() => {
+        screenIceTimer = null;
+        if (pcScreen === pc && !screenWebrtcConnected) requestScreenRelay(true);
+      }, 7000);
       const incomingStream = new MediaStream();
       let attached = false;
 
@@ -2413,6 +2555,7 @@
       state.isReceivingStream = true;
       state.presenceIdx = 1;
       setPartnerCamSpotlight(false, false);
+      onStreamStartedCallWin();
       renderPresence();
 
       const videoEl = document.getElementById('screen-video');
@@ -2449,6 +2592,9 @@
       remoteScreenStream = null;
       state.isReceivingStream = false;
       state.isBlurred = false;
+      screenWebrtcConnected = false;
+      screenRelayNextPlay = 0;
+      hideScreenRelayImage();
       const videoEl = document.getElementById('screen-video');
       videoEl.srcObject = null;
       videoEl.classList.add('hidden');
@@ -2460,6 +2606,199 @@
       }
       state.presenceIdx = partnerConnected ? 0 : 3;
       renderPresence();
+    }
+
+    // ==================== SCREEN SHARE 4G/CGNAT WSS RELAY (PICTURE + GAME AUDIO) ====================
+    function hideScreenRelayImage() {
+      const img = document.getElementById('screen-relay-img');
+      if (img) {
+        img.classList.add('hidden');
+        img.removeAttribute('src');
+      }
+    }
+
+    function requestScreenRelay(force = false) {
+      const now = Date.now();
+      if (!force && now - lastScreenRelayRequestAt < 4000) return;
+      if (now - lastScreenRelayRequestAt < 1500) return;
+      lastScreenRelayRequestAt = now;
+      sendSignal({ type: 'screen-relay-request' });
+    }
+
+    function confirmViewerScreenWebrtc(pc) {
+      setTimeout(() => {
+        if (pcScreen !== pc) return;
+        const v = document.getElementById('screen-video');
+        if (v && v.videoWidth > 0 && state.isReceivingStream) {
+          lastScreenOkSentAt = Date.now();
+          sendSignal({ type: 'screen-webrtc-ok' });
+          hideScreenRelayImage();
+        } else {
+          requestScreenRelay(true);
+        }
+      }, 1500);
+    }
+
+    function shouldRunScreenRelay() {
+      return !!(state.isStreaming && screenStream && partnerConnected && mqttConnected && screenRelayRequested && !screenWebrtcOk);
+    }
+
+    function startScreenRelay() {
+      if (screenRelayTimer || !shouldRunScreenRelay()) return;
+      if (!screenRelayCanvas) {
+        screenRelayCanvas = document.createElement('canvas');
+        screenRelayCtx = screenRelayCanvas.getContext('2d');
+      }
+      screenRelayMaxW = 800;
+
+      const sendFrame = () => {
+        if (!shouldRunScreenRelay()) { stopScreenRelay(); return; }
+        const src = state.isDemoStream ? document.getElementById('demo-stream-canvas') : document.getElementById('screen-video');
+        if (!src) return;
+        const sw = src.videoWidth || src.width || 0;
+        const sh = src.videoHeight || src.height || 0;
+        if (!sw || !sh) return;
+        try {
+          const scale = Math.min(1, screenRelayMaxW / sw, (screenRelayMaxW * 0.75) / sh);
+          const w = Math.max(160, Math.round(sw * scale));
+          const h = Math.max(90, Math.round(sh * scale));
+          screenRelayCanvas.width = w;
+          screenRelayCanvas.height = h;
+          screenRelayCtx.filter = state.isBlurred ? 'blur(24px) brightness(0.45)' : 'none';
+          screenRelayCtx.drawImage(src, 0, 0, w, h);
+          screenRelayCtx.filter = 'none';
+          let data = screenRelayCanvas.toDataURL('image/jpeg', 0.5);
+          if (data.length > 70000) {
+            data = screenRelayCanvas.toDataURL('image/jpeg', 0.34);
+            if (data.length > 70000) screenRelayMaxW = Math.max(480, screenRelayMaxW - 160);
+          } else if (data.length < 32000 && screenRelayMaxW < 960) {
+            screenRelayMaxW += 80;
+          }
+          sendSignal({ type: 'screen-frame', data, w, h });
+        } catch (e) {}
+      };
+
+      setTimeout(sendFrame, 60);
+      screenRelayTimer = setInterval(sendFrame, 300);
+      startScreenAudioRelay();
+    }
+
+    function startScreenAudioRelay() {
+      if (screenRelayAudioProc || !screenStream) return;
+      const at = screenStream.getAudioTracks()[0];
+      if (!at) return;
+      const ctx = ensureAudioCtx();
+      if (!ctx) return;
+      try {
+        screenRelayAudioClone = new MediaStream([at.clone()]);
+        screenRelayAudioSrc = ctx.createMediaStreamSource(screenRelayAudioClone);
+        const targetSR = 16000;
+        const ratio = ctx.sampleRate / targetSR;
+        screenRelayAudioProc = ctx.createScriptProcessor(4096, 2, 1);
+        screenRelayAudioSink = ctx.createGain();
+        screenRelayAudioSink.gain.value = 0;
+        let accum = [];
+        const chunkLen = 3200; // 200ms @ 16kHz mu-law
+        screenRelayAudioProc.onaudioprocess = (e) => {
+          if (!screenRelayTimer || !mqttConnected) return;
+          const ch0 = e.inputBuffer.getChannelData(0);
+          const ch1 = e.inputBuffer.numberOfChannels > 1 ? e.inputBuffer.getChannelData(1) : ch0;
+          for (let i = 0; i < ch0.length; i += ratio) {
+            const idx = Math.floor(i);
+            accum.push(linearToMuLaw((ch0[idx] + ch1[idx]) * 0.5));
+          }
+          if (accum.length >= chunkLen) {
+            const slice = new Uint8Array(accum.splice(0, chunkLen));
+            sendSignal({ type: 'screen-pcm', sr: targetSR, data: bytesToBase64(slice) });
+          }
+        };
+        screenRelayAudioSrc.connect(screenRelayAudioProc);
+        screenRelayAudioProc.connect(screenRelayAudioSink);
+        screenRelayAudioSink.connect(ctx.destination);
+      } catch (e) {}
+    }
+
+    function stopScreenRelay() {
+      if (screenRelayTimer) { clearInterval(screenRelayTimer); screenRelayTimer = null; }
+      if (screenRelayAudioProc) { try { screenRelayAudioProc.disconnect(); screenRelayAudioProc.onaudioprocess = null; } catch (e) {} screenRelayAudioProc = null; }
+      if (screenRelayAudioSrc) { try { screenRelayAudioSrc.disconnect(); } catch (e) {} screenRelayAudioSrc = null; }
+      if (screenRelayAudioSink) { try { screenRelayAudioSink.disconnect(); } catch (e) {} screenRelayAudioSink = null; }
+      if (screenRelayAudioClone) { screenRelayAudioClone.getTracks().forEach(t => t.stop()); screenRelayAudioClone = null; }
+    }
+
+    function ensureRelayReceivingUI() {
+      if (!state.isReceivingStream) {
+        state.isReceivingStream = true;
+        state.presenceIdx = 1;
+        renderPresence();
+        setPartnerCamSpotlight(false, false);
+        onStreamStartedCallWin();
+        showToast('Đang nhận stream qua Relay 4G (mạng chặn P2P) — hình & tiếng vẫn hiện!', 'info');
+      }
+      document.getElementById('stream-idle-overlay').classList.add('hidden');
+      document.getElementById('stream-telemetry-bar').classList.remove('hidden');
+    }
+
+    function handleIncomingScreenFrame(msg) {
+      if (!msg || typeof msg.data !== 'string' || !msg.data.startsWith('data:image/')) return;
+      const v = document.getElementById('screen-video');
+      if (!FORCE_RELAY_TEST && screenWebrtcConnected && v && v.videoWidth > 0 && v.srcObject) {
+        // WebRTC screen already playing live — tell host to stop relay
+        if (Date.now() - lastScreenOkSentAt > 3000) {
+          lastScreenOkSentAt = Date.now();
+          sendSignal({ type: 'screen-webrtc-ok' });
+        }
+        hideScreenRelayImage();
+        return;
+      }
+      ensureRelayReceivingUI();
+      const img = document.getElementById('screen-relay-img');
+      if (!img) return;
+      img.src = msg.data;
+      img.classList.remove('hidden');
+      img.classList.toggle('privacy-blurred', state.isBlurred);
+
+      const now = Date.now();
+      screenRelayBytes += msg.data.length;
+      if (!screenRelayStatAt) screenRelayStatAt = now;
+      if (now - screenRelayStatAt >= 2000) {
+        const kbps = Math.round((screenRelayBytes * 8) / ((now - screenRelayStatAt) / 1000) / 1000);
+        document.getElementById('telemetry-bitrate').textContent = `Relay 4G · ${kbps} kbps`;
+        screenRelayBytes = 0;
+        screenRelayStatAt = now;
+      }
+      if (msg.h) document.getElementById('telemetry-res').textContent = `${msg.h}p · Relay 4G`;
+    }
+
+    function handleIncomingScreenPcm(msg) {
+      if (!msg || !msg.data) return;
+      const v = document.getElementById('screen-video');
+      if (!FORCE_RELAY_TEST && screenWebrtcConnected && v && v.videoWidth > 0 && v.srcObject) return;
+      try {
+        const ctx = ensureAudioCtx();
+        if (!ctx) return;
+        if (ctx.state === 'suspended') {
+          ctx.resume().catch(() => {});
+          document.getElementById('btn-unmute-stream')?.classList.remove('hidden');
+        }
+        if (!screenRelayOutGain) {
+          screenRelayOutGain = ctx.createGain();
+          screenRelayOutGain.connect(ctx.destination);
+        }
+        screenRelayOutGain.gain.value = Number(document.getElementById('slider-stream-vol')?.value || 80) / 100;
+        const sr = msg.sr || 16000;
+        const u8 = base64ToBytes(msg.data);
+        const buf = ctx.createBuffer(1, u8.length, sr);
+        const ch = buf.getChannelData(0);
+        for (let i = 0; i < u8.length; i++) ch[i] = muLawToLinear(u8[i]);
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        src.connect(screenRelayOutGain);
+        const now = ctx.currentTime;
+        if (screenRelayNextPlay < now || screenRelayNextPlay > now + 0.8) screenRelayNextPlay = now + 0.08;
+        src.start(screenRelayNextPlay);
+        screenRelayNextPlay += buf.duration;
+      } catch (e) {}
     }
 
     function startStatsPolling(pc, isSender) {
@@ -2556,6 +2895,11 @@
       else if (next) userManuallyCollapsedSpotlight = false;
 
       if (pip) pip.classList.toggle('spotlight-partner', next);
+      const sizeLabel = document.getElementById('callwin-size-label');
+      if (sizeLabel) {
+        const sz = CALLWIN_SIZES[callWinSizeIdx] || CALLWIN_SIZES[2];
+        sizeLabel.textContent = next ? 'Toàn khung' : sz.label;
+      }
       if (icon) {
         icon.setAttribute('data-lucide', next ? 'minimize-2' : 'maximize-2');
         lucide.createIcons();
@@ -2645,6 +2989,187 @@
 
       if ((webrtcLive || relayLive) && !state.isStreaming && !state.isReceivingStream && !partnerCamSpotlight && !userManuallyCollapsedSpotlight) {
         setPartnerCamSpotlight(true, false);
+      }
+    }
+
+    // ==================== CALL WINDOW CONTROLS (RESIZE / HIDE / FLOATING PIP) ====================
+    function applyCallWindowLayout() {
+      const pip = document.getElementById('pip-overlay');
+      const partnerBox = document.getElementById('partner-cam-box');
+      const localBox = document.getElementById('local-cam-box');
+      const showBtn = document.getElementById('btn-show-callwin');
+      const sz = CALLWIN_SIZES[callWinSizeIdx] || CALLWIN_SIZES[2];
+      if (partnerBox) partnerBox.style.width = `min(${sz.px}px, 42vw)`;
+      if (localBox) localBox.style.width = `min(${Math.max(80, Math.round(sz.px * 0.72))}px, 32vw)`;
+      if (pip) pip.classList.toggle('callwin-hidden', callWinHidden);
+      if (localBox) localBox.classList.toggle('callwin-hidden', hideSelfCam);
+      if (showBtn) showBtn.classList.toggle('hidden', !callWinHidden);
+
+      const sizeLabel = document.getElementById('callwin-size-label');
+      if (sizeLabel) sizeLabel.textContent = partnerCamSpotlight ? 'Toàn khung' : sz.label;
+      const hideText = document.getElementById('text-callwin-hide');
+      const hideIcon = document.getElementById('icon-callwin-hide');
+      if (hideText) hideText.textContent = callWinHidden ? 'Hiện khung gọi' : 'Tắt khung gọi';
+      if (hideIcon) hideIcon.setAttribute('data-lucide', callWinHidden ? 'eye' : 'eye-off');
+      const selfText = document.getElementById('text-callwin-selfcam');
+      const selfIcon = document.getElementById('icon-callwin-selfcam');
+      if (selfText) selfText.textContent = hideSelfCam ? 'Hiện cam mình' : 'Ẩn cam mình';
+      if (selfIcon) selfIcon.setAttribute('data-lucide', hideSelfCam ? 'user' : 'user-x');
+      const floatText = document.getElementById('text-callwin-float');
+      if (floatText) floatText.textContent = document.pictureInPictureElement ? 'Tắt cửa sổ nổi' : 'Cửa sổ nổi';
+      lucide.createIcons();
+    }
+
+    function changeCallWinSize(delta, notify = true) {
+      if (callWinHidden) callWinHidden = false;
+      if (delta < 0 && partnerCamSpotlight) {
+        setPartnerCamSpotlight(false, true);
+      } else if (delta > 0 && callWinSizeIdx >= CALLWIN_SIZES.length - 1) {
+        setPartnerCamSpotlight(true, true);
+      } else {
+        callWinSizeIdx = Math.max(0, Math.min(CALLWIN_SIZES.length - 1, callWinSizeIdx + delta));
+      }
+      applyCallWindowLayout();
+      saveAllPreferences();
+      if (notify) {
+        const label = partnerCamSpotlight ? 'Toàn khung (Spotlight)' : CALLWIN_SIZES[callWinSizeIdx].label;
+        showToast(`Khung gọi: ${label}`, 'info');
+      }
+    }
+
+    function toggleCallWindowHidden(force) {
+      callWinHidden = typeof force === 'boolean' ? force : !callWinHidden;
+      if (callWinHidden && partnerCamSpotlight) setPartnerCamSpotlight(false, false);
+      applyCallWindowLayout();
+      saveAllPreferences();
+      showToast(callWinHidden
+        ? 'Đã tắt khung gọi — cuộc gọi & tiếng vẫn chạy bình thường. Bấm "Hiện khung gọi" (phím C) để mở lại.'
+        : 'Đã hiện lại khung gọi.', 'info');
+    }
+
+    function toggleSelfCamPreview() {
+      hideSelfCam = !hideSelfCam;
+      applyCallWindowLayout();
+      saveAllPreferences();
+      showToast(hideSelfCam ? 'Đã ẩn khung cam của bạn (người yêu vẫn thấy bạn nếu cam đang bật).' : 'Đã hiện lại khung cam của bạn.', 'info');
+    }
+
+    function onStreamStartedCallWin() {
+      const auto = document.getElementById('toggle-auto-min-callwin');
+      if (!auto || !auto.checked) return;
+      if (callWinSizeIdx > 1) callWinSizeIdx = 1;
+      applyCallWindowLayout();
+    }
+
+    function drawFloatPipFrame() {
+      if (!floatPipCtx) return;
+      const W = floatPipCanvas.width, H = floatPipCanvas.height;
+      const ctx = floatPipCtx;
+      const pv = document.getElementById('partner-video');
+      const img = document.getElementById('partner-relay-img');
+      ctx.fillStyle = '#0b0a0d';
+      ctx.fillRect(0, 0, W, H);
+      let drawn = false;
+      const drawFit = (src, sw, sh) => {
+        const s = Math.min(W / sw, H / sh);
+        const dw = sw * s, dh = sh * s;
+        ctx.drawImage(src, (W - dw) / 2, (H - dh) / 2, dw, dh);
+      };
+      try {
+        if (hasActiveWebrtcPartnerVideo()) { drawFit(pv, pv.videoWidth, pv.videoHeight); drawn = true; }
+        else if (hasFreshRelayPartnerVideo() && img.naturalWidth > 0) { drawFit(img, img.naturalWidth, img.naturalHeight); drawn = true; }
+      } catch (e) {}
+      if (!drawn) {
+        ctx.fillStyle = '#f4647b';
+        ctx.beginPath();
+        ctx.arc(W / 2, H / 2 - 18, 40, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '700 26px Plus Jakarta Sans, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(state.role === 'host' ? 'EM' : 'ANH', W / 2, H / 2 - 17);
+        ctx.font = '500 16px Plus Jakarta Sans, sans-serif';
+        ctx.fillStyle = '#d4cedb';
+        ctx.fillText(state.inCall ? 'Đang gọi · chờ camera...' : 'Chưa bật camera', W / 2, H / 2 + 48);
+      }
+      const lv = document.getElementById('local-video');
+      if (state.camOn && lv && lv.videoWidth > 0) {
+        try {
+          const iw = Math.round(W * 0.28), ih = Math.round(iw * lv.videoHeight / lv.videoWidth);
+          ctx.drawImage(lv, W - iw - 10, H - ih - 10, iw, ih);
+          ctx.strokeStyle = 'rgba(244,100,123,0.8)';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(W - iw - 10, H - ih - 10, iw, ih);
+        } catch (e) {}
+      }
+      if (state.inCall) {
+        const m = String(Math.floor(state.callSeconds / 60)).padStart(2, '0');
+        const s = String(state.callSeconds % 60).padStart(2, '0');
+        ctx.fillStyle = 'rgba(18,17,19,0.75)';
+        ctx.fillRect(10, 10, 92, 26);
+        ctx.fillStyle = '#22c55e';
+        ctx.font = '700 14px Plus Jakarta Sans, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`● ${m}:${s}`, 20, 23);
+      }
+    }
+
+    function stopFloatPipCompositor() {
+      if (floatPipTimer) { clearInterval(floatPipTimer); floatPipTimer = null; }
+      if (floatPipVideo && floatPipVideo.srcObject) {
+        try { floatPipVideo.srcObject.getTracks().forEach(t => t.stop()); } catch (e) {}
+        floatPipVideo.srcObject = null;
+      }
+      applyCallWindowLayout();
+    }
+
+    async function toggleFloatingCallWindow() {
+      try {
+        if (document.pictureInPictureElement) {
+          await document.exitPictureInPicture();
+          stopFloatPipCompositor();
+          return;
+        }
+        if (!document.pictureInPictureEnabled) {
+          showToast('Trình duyệt này chưa hỗ trợ Cửa sổ nổi (Picture-in-Picture). Hãy dùng Chrome/Edge trên PC.', 'warn');
+          return;
+        }
+        if (!floatPipVideo) {
+          floatPipVideo = document.createElement('video');
+          floatPipVideo.muted = true;
+          floatPipVideo.playsInline = true;
+          floatPipVideo.setAttribute('playsinline', '');
+          floatPipVideo.style.cssText = 'position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:0.01;pointer-events:none;';
+          document.body.appendChild(floatPipVideo);
+          floatPipVideo.addEventListener('leavepictureinpicture', () => stopFloatPipCompositor());
+          floatPipVideo.addEventListener('enterpictureinpicture', () => applyCallWindowLayout());
+        }
+        if (!floatPipCanvas) {
+          floatPipCanvas = document.createElement('canvas');
+          floatPipCanvas.width = 480;
+          floatPipCanvas.height = 360;
+          floatPipCtx = floatPipCanvas.getContext('2d');
+        }
+        drawFloatPipFrame();
+        if (floatPipTimer) clearInterval(floatPipTimer);
+        floatPipTimer = setInterval(drawFloatPipFrame, 66);
+        floatPipVideo.srcObject = floatPipCanvas.captureStream(15);
+        await floatPipVideo.play().catch(() => {});
+        if (floatPipVideo.readyState < 1) {
+          await new Promise(res => {
+            const done = () => { floatPipVideo.removeEventListener('loadedmetadata', done); res(); };
+            floatPipVideo.addEventListener('loadedmetadata', done);
+            setTimeout(done, 1500);
+          });
+        }
+        await floatPipVideo.requestPictureInPicture();
+        applyCallWindowLayout();
+        showToast('Đã bật Cửa sổ nổi — kéo sang màn hình cong để vừa chơi game vừa nhìn người yêu!', 'success');
+      } catch (e) {
+        stopFloatPipCompositor();
+        showToast('Chưa bật được Cửa sổ nổi. Hãy bấm lại nút hoặc dùng Chrome/Edge trên PC.', 'warn');
       }
     }
 
@@ -2757,6 +3282,7 @@
         state.isStreaming = true;
         state.isDemoStream = false;
         setPartnerCamSpotlight(false, false);
+        onStreamStartedCallWin();
         updateStreamUI();
         updateActiveSourceInspector();
 
@@ -2806,6 +3332,7 @@
       state.isStreaming = true;
       state.isDemoStream = true;
       setPartnerCamSpotlight(false, false);
+      onStreamStartedCallWin();
 
       const canvas = document.getElementById('demo-stream-canvas');
       canvas.classList.remove('hidden');
@@ -2881,6 +3408,11 @@
     }
 
     function stopAllStreams(notifyPartner = true) {
+      stopScreenRelay();
+      screenRelayRequested = false;
+      screenWebrtcOk = false;
+      screenRetryCount = 0;
+      screenRelayToastShown = false;
       closeScreenPC();
       if (notifyPartner && state.isStreaming) sendSignal({ type: 'screen-stop' });
       if (screenStream) { screenStream.getTracks().forEach(t => t.stop()); screenStream = null; }
@@ -2928,6 +3460,7 @@
       state.isBlurred = !state.isBlurred;
       document.getElementById('screen-video').classList.toggle('privacy-blurred', state.isBlurred);
       document.getElementById('demo-stream-canvas').classList.toggle('privacy-blurred', state.isBlurred);
+      document.getElementById('screen-relay-img')?.classList.toggle('privacy-blurred', state.isBlurred);
       if (state.isStreaming) sendSignal({ type: 'privacy-blur', blurred: state.isBlurred });
       updateActiveSourceInspector();
       showToast(state.isBlurred ? 'Đã làm mờ nhanh màn hình stream (Boss Key).' : 'Đã bỏ làm mờ màn hình stream.', 'info');
@@ -4529,6 +5062,7 @@ self.addEventListener('notificationclick', (event) => {
       document.getElementById('btn-start-screen-hero').addEventListener('click', toggleScreenShare);
       document.getElementById('btn-viewer-call-hero').addEventListener('click', () => startOrEndCall('video'));
       document.getElementById('btn-unmute-stream').addEventListener('click', () => {
+        ensureAudioCtx();
         const videoEl = document.getElementById('screen-video');
         videoEl.muted = false;
         videoEl.volume = Number(document.getElementById('slider-stream-vol').value) / 100;
@@ -4610,10 +5144,22 @@ self.addEventListener('notificationclick', (event) => {
         if (state.camOn) toggleCamera(true);
         showToast(state.facingMode === 'user' ? 'Đã chuyển sang Camera trước.' : 'Đã chuyển sang Camera sau.', 'info');
       });
-      document.getElementById('partner-cam-box')?.addEventListener('click', () => togglePartnerCamSpotlight());
+      document.getElementById('partner-cam-box')?.addEventListener('click', () => { togglePartnerCamSpotlight(); applyCallWindowLayout(); });
+      document.getElementById('btn-callwin-smaller')?.addEventListener('click', () => changeCallWinSize(-1, true));
+      document.getElementById('btn-callwin-bigger')?.addEventListener('click', () => changeCallWinSize(1, true));
+      document.getElementById('btn-callwin-hide')?.addEventListener('click', () => toggleCallWindowHidden());
+      document.getElementById('btn-show-callwin')?.addEventListener('click', () => toggleCallWindowHidden(false));
+      document.getElementById('btn-callwin-float')?.addEventListener('click', () => toggleFloatingCallWindow());
+      document.getElementById('btn-callwin-selfcam')?.addEventListener('click', () => toggleSelfCamPreview());
+      document.getElementById('toggle-auto-min-callwin')?.addEventListener('change', (e) => {
+        saveAllPreferences();
+        if (e.target.checked && (state.isStreaming || state.isReceivingStream)) onStreamStartedCallWin();
+        showToast(e.target.checked ? 'Đã bật tự thu nhỏ khung gọi khi stream game.' : 'Đã tắt tự thu nhỏ khung gọi.', 'info');
+      });
       document.getElementById('btn-expand-partner-cam')?.addEventListener('click', (e) => {
         e.stopPropagation();
         togglePartnerCamSpotlight();
+        applyCallWindowLayout();
       });
       document.getElementById('btn-nudge').addEventListener('click', () => {
         safeVibrate([120, 60, 120]);
@@ -4641,6 +5187,10 @@ self.addEventListener('notificationclick', (event) => {
       window.addEventListener('keydown', (e) => {
         if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT')) return;
         if (e.key === 'b' || e.key === 'B') togglePrivacyBlur();
+        if (e.key === 'c' || e.key === 'C') toggleCallWindowHidden();
+        if (e.key === '-' || e.key === '_') changeCallWinSize(-1, true);
+        if (e.key === '=' || e.key === '+') changeCallWinSize(1, true);
+        if (e.key === 'p' || e.key === 'P') toggleFloatingCallWindow();
         if (state.pttEnabled && e.code === 'Space' && !e.repeat) {
           e.preventDefault();
           setMicState(true);
@@ -4682,6 +5232,7 @@ self.addEventListener('notificationclick', (event) => {
         document.getElementById('val-stream-vol').textContent = `${v}%`;
         const sv = document.getElementById('screen-video');
         if (sv && !state.isStreaming) sv.volume = v / 100;
+        if (screenRelayOutGain) screenRelayOutGain.gain.value = v / 100;
       });
       document.getElementById('slider-voice-vol').addEventListener('input', (e) => {
         const v = Number(e.target.value);
@@ -5187,7 +5738,11 @@ self.addEventListener('notificationclick', (event) => {
           voiceVol: document.getElementById('slider-voice-vol')?.value,
           selectedMicId: state.selectedMicId || 'default',
           selectedSpeakerId: state.selectedSpeakerId || 'default',
-          selectedCamId: state.selectedCamId || 'default'
+          selectedCamId: state.selectedCamId || 'default',
+          callWinSizeIdx,
+          callWinHidden,
+          hideSelfCam,
+          autoMinCallWin: document.getElementById('toggle-auto-min-callwin')?.checked
         };
         localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
       } catch (e) {}
@@ -5222,6 +5777,12 @@ self.addEventListener('notificationclick', (event) => {
         if (prefs.selectedMicId) state.selectedMicId = prefs.selectedMicId;
         if (prefs.selectedSpeakerId) state.selectedSpeakerId = prefs.selectedSpeakerId;
         if (prefs.selectedCamId) state.selectedCamId = prefs.selectedCamId;
+        if (typeof prefs.callWinSizeIdx === 'number' && prefs.callWinSizeIdx >= 0 && prefs.callWinSizeIdx < CALLWIN_SIZES.length) callWinSizeIdx = prefs.callWinSizeIdx;
+        if (typeof prefs.callWinHidden === 'boolean') callWinHidden = prefs.callWinHidden;
+        if (typeof prefs.hideSelfCam === 'boolean') hideSelfCam = prefs.hideSelfCam;
+        if (typeof prefs.autoMinCallWin === 'boolean' && document.getElementById('toggle-auto-min-callwin')) {
+          document.getElementById('toggle-auto-min-callwin').checked = prefs.autoMinCallWin;
+        }
       } catch (e) {}
     }
 
@@ -5313,7 +5874,10 @@ self.addEventListener('notificationclick', (event) => {
       toggleCamera,
       updatePartnerVideoVisibility,
       evaluateWssCamRelay,
-      setPartnerCamSpotlight
+      setPartnerCamSpotlight,
+      changeCallWinSize,
+      toggleCallWindowHidden,
+      toggleFloatingCallWindow
     };
 
     // ==================== BOOTSTRAP ====================
@@ -5337,6 +5901,7 @@ self.addEventListener('notificationclick', (event) => {
       updateNotificationStatus();
       startPartnerCamCanvas();
       wireEvents();
+      applyCallWindowLayout();
       lucide.createIcons();
       scanRealDevices(false, true);
       initPeer();
