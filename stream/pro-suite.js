@@ -2159,6 +2159,12 @@
     },
     renderRoadmap,
     onChat: (sender, text, isSelf) => spawnDanmaku(text, sender, isSelf),
+    onMicTrackChanged: (newTrack) => {
+      micRawAudioTrack = newTrack;
+      if (proState.micDspPreset !== 'natural' || proState.micBoostPct !== 100) {
+        applyLocalMicDsp();
+      }
+    },
     onStats: (st) => {
       proState.lastStats = st;
       proState.sparkPoints.push({ mbps: st.mbps || 0, rtt: st.rttMs || 0 });
