@@ -18,7 +18,12 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
-  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+  <script>
+    if (typeof window.mqtt === 'undefined') {
+      document.write('<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"><\/script>');
+    }
+  </script>
 
   <style>
     :root {
@@ -589,12 +594,13 @@
             </div>
           </div>
 
-          <!-- Quick Emoji Reactions + Couple Chat + Watchlist Switcher -->
+          <!-- Quick Emoji Reactions + Couple Chat + Watchlist + Synced Music Switcher -->
           <div class="bg-[#1b191d] border border-[#312d36] rounded-2xl p-4 flex flex-col">
-            <div class="flex items-center justify-between mb-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
               <div class="flex items-center gap-1 bg-[#121113] p-0.5 rounded-lg border border-[#312d36]">
-                <button type="button" id="subtab-chat" class="btn-interactive px-3 py-1 rounded-md t-sm font-semibold bg-[#f4647b] text-white">Nhắn nhanh</button>
-                <button type="button" id="subtab-watchlist" class="btn-interactive px-3 py-1 rounded-md t-sm font-medium text-[#a69fb0] hover:text-white">Phim xem chung</button>
+                <button type="button" id="subtab-chat" class="btn-interactive px-2.5 py-1 rounded-md t-sm font-semibold bg-[#f4647b] text-white">Nhắn nhanh</button>
+                <button type="button" id="subtab-music" class="btn-interactive px-2.5 py-1 rounded-md t-sm font-medium text-[#a69fb0] hover:text-white">Nhạc chung</button>
+                <button type="button" id="subtab-watchlist" class="btn-interactive px-2.5 py-1 rounded-md t-sm font-medium text-[#a69fb0] hover:text-white">Phim chung</button>
               </div>
               <span class="t-sm text-[#a69fb0] tabular" id="room-code-label">Phòng DUO-2909</span>
             </div>
@@ -622,6 +628,37 @@
                 <input type="text" id="chat-input" placeholder="Nhắn cho người yêu..." autocomplete="off" class="flex-1 bg-[#121113] border border-[#312d36] rounded-xl px-3.5 py-2 t-sm text-white placeholder-[#7c7486] focus:border-[#f4647b] outline-none" />
                 <button type="submit" class="btn-interactive p-2.5 rounded-xl bg-[#f4647b] hover:bg-[#ff7a8f] text-white" aria-label="Gửi tin nhắn">
                   <i data-lucide="send" class="w-4 h-4"></i>
+                </button>
+              </form>
+            </div>
+
+            <!-- Synced Couple Music Panel -->
+            <div id="panel-music" class="hidden space-y-3">
+              <div class="p-3 rounded-xl bg-[#121113] border border-[#312d36] flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <div class="t-sm font-semibold text-white truncate" id="music-now-title">Lo-Fi Đêm Khuya</div>
+                  <div class="text-xs text-[#a69fb0]" id="music-sync-status">Đồng bộ nhạc trực tuyến giữa hai máy</div>
+                </div>
+                <button type="button" id="btn-music-toggle" class="btn-interactive inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#f4647b] hover:bg-[#ff7a8f] text-white font-semibold t-sm shrink-0">
+                  <i data-lucide="play" class="w-4 h-4" id="icon-music-toggle"></i>
+                  <span id="text-music-toggle">Phát chung</span>
+                </button>
+              </div>
+
+              <div id="music-track-list" class="grid grid-cols-2 gap-2"></div>
+
+              <div class="flex flex-col gap-1.5">
+                <div class="flex items-center justify-between">
+                  <label for="slider-music-vol" class="text-xs text-[#a69fb0]">Âm lượng nhạc nền chung</label>
+                  <span id="val-music-vol" class="text-xs text-white tabular">45%</span>
+                </div>
+                <input type="range" id="slider-music-vol" min="0" max="100" value="45" class="w-full" />
+              </div>
+
+              <form id="music-url-form" class="flex items-center gap-2 pt-2 border-t border-[#312d36]">
+                <input type="url" id="music-url-input" placeholder="Hoặc dán link MP3/Audio phát chung..." autocomplete="off" class="flex-1 bg-[#121113] border border-[#312d36] rounded-xl px-3 py-1.5 text-xs text-white placeholder-[#7c7486] focus:border-[#f4647b] outline-none" />
+                <button type="submit" class="btn-interactive px-3 py-1.5 rounded-xl bg-[#242128] hover:bg-[#312d36] text-white font-medium text-xs border border-[#312d36]">
+                  Phát URL
                 </button>
               </form>
             </div>
@@ -1074,7 +1111,10 @@
       { urls: 'stun:stun.l.google.com:19302' },
       { urls: 'stun:stun1.l.google.com:19302' },
       { urls: 'stun:stun2.l.google.com:19302' },
+      { urls: 'stun:stun3.l.google.com:19302' },
+      { urls: 'stun:stun4.l.google.com:19302' },
       { urls: 'stun:stun.cloudflare.com:3478' },
+      { urls: 'stun:global.stun.twilio.com:3478' },
       {
         urls: 'turn:openrelay.metered.ca:80',
         username: 'openrelayproject',
@@ -1090,6 +1130,11 @@
         username: 'openrelayproject',
         credential: 'openrelayproject'
       }
+    ];
+
+    const MQTT_BROKERS = [
+      { name: 'EMQX WSS', url: 'wss://broker.emqx.io:8084/mqtt' },
+      { name: 'HiveMQ WSS', url: 'wss://broker.hivemq.com:8884/mqtt' }
     ];
 
     const DEFAULT_WATCHLIST = [
@@ -1131,16 +1176,22 @@
       checkedFeatures: {}
     };
 
-    let peer = null;
-    let dataConn = null;
-    let screenCall = null;
-    let avCall = null;
-    let partnerPeerId = null;
+    let mqttClient = null;
+    let mqttConnected = false;
+    let mqttBrokerIdx = 0;
+    let mqttConnectTimeout = null;
+    let myClientId = 'dt_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now().toString(36);
+    let partnerClientId = null;
     let partnerConnected = false;
-    let peerConnectLoop = null;
-    let peerRetryTimer = null;
-    let peerRetryCount = 0;
-    let pingInterval = null;
+    let lastPartnerSeenAt = 0;
+    let heartbeatInterval = null;
+    let partnerWatchdogInterval = null;
+
+    let pcScreen = null;
+    let pcCall = null;
+    let pendingScreenIce = [];
+    let pendingCallIce = [];
+
     let statsInterval = null;
     let lastStatsBytes = 0;
     let lastStatsTime = 0;
@@ -1503,8 +1554,8 @@
         pillDot.style.backgroundColor = p.color;
         if (partnerConnected) {
           pillText.textContent = `Đã kết nối trực tuyến với ${partnerName} (${state.partnerDevice})`;
-        } else if (peer && peer.open) {
-          pillText.textContent = `Phòng ${state.roomId} sẵn sàng · Đang chờ ${partnerName} mở link...`;
+        } else if (mqttConnected) {
+          pillText.textContent = `Phòng ${state.roomId} đã kết nối · Đang chờ ${partnerName} mở link...`;
         } else {
           pillText.textContent = `Đang kết nối máy chủ phòng ${state.roomId}...`;
         }
@@ -1525,19 +1576,42 @@
       return (state.roomId || 'DUO-2909').toLowerCase().replace(/[^a-z0-9-]/g, '') || 'duo-2909';
     }
 
-    function getHostPeerId() {
-      return `doitastream-${getCleanRoomId()}-host`;
-    }
-
-    function getViewerBasePeerId() {
-      return `doitastream-${getCleanRoomId()}-viewer`;
+    function getRoomBaseTopic() {
+      return `doitastream/v4/${getCleanRoomId()}`;
     }
 
     function sendSignal(payload) {
-      if (dataConn && dataConn.open) {
-        try { dataConn.send(payload); return true; } catch (e) {}
+      if (mqttClient && mqttConnected) {
+        try {
+          const envelope = {
+            ...payload,
+            fromRole: state.role,
+            fromClientId: myClientId,
+            ts: Date.now()
+          };
+          mqttClient.publish(`${getRoomBaseTopic()}/signal`, JSON.stringify(envelope), { qos: 0, retain: false });
+          return true;
+        } catch (e) {}
       }
       return false;
+    }
+
+    function publishPresence(online) {
+      if (mqttClient && mqttConnected) {
+        try {
+          const body = {
+            online: !!online,
+            role: state.role,
+            clientId: myClientId,
+            device: detectDeviceLabel(),
+            isStreaming: state.isStreaming,
+            inCall: state.inCall,
+            camOn: state.camOn,
+            ts: Date.now()
+          };
+          mqttClient.publish(`${getRoomBaseTopic()}/presence/${state.role}`, JSON.stringify(body), { qos: 0, retain: true });
+        } catch (e) {}
+      }
     }
 
     function createSilentAudioStream() {
@@ -1553,211 +1627,295 @@
       return dst.stream;
     }
 
-    // ==================== REAL-TIME PEERJS / WEBRTC ENGINE ====================
-    function cleanupPeer() {
-      if (peerConnectLoop) { clearInterval(peerConnectLoop); peerConnectLoop = null; }
-      if (peerRetryTimer) { clearTimeout(peerRetryTimer); peerRetryTimer = null; }
-      if (pingInterval) { clearInterval(pingInterval); pingInterval = null; }
+    // ==================== DUAL-WSS MQTT SIGNALING + NATIVE WEBRTC ENGINE ====================
+    function closeScreenPC() {
       stopStatsPolling();
-      if (screenCall) { try { screenCall.close(); } catch (e) {} screenCall = null; }
-      if (avCall) { try { avCall.close(); } catch (e) {} avCall = null; }
-      if (dataConn) { try { dataConn.close(); } catch (e) {} dataConn = null; }
-      if (peer) { try { peer.destroy(); } catch (e) {} peer = null; }
+      pendingScreenIce = [];
+      if (pcScreen) {
+        try { pcScreen.ontrack = null; pcScreen.onicecandidate = null; pcScreen.oniceconnectionstatechange = null; pcScreen.close(); } catch (e) {}
+        pcScreen = null;
+      }
+    }
+
+    function closeCallPC() {
+      pendingCallIce = [];
+      if (pcCall) {
+        try { pcCall.ontrack = null; pcCall.onicecandidate = null; pcCall.oniceconnectionstatechange = null; pcCall.close(); } catch (e) {}
+        pcCall = null;
+      }
+    }
+
+    function cleanupPeer() {
+      if (mqttConnectTimeout) { clearTimeout(mqttConnectTimeout); mqttConnectTimeout = null; }
+      if (heartbeatInterval) { clearInterval(heartbeatInterval); heartbeatInterval = null; }
+      if (partnerWatchdogInterval) { clearInterval(partnerWatchdogInterval); partnerWatchdogInterval = null; }
+      closeScreenPC();
+      closeCallPC();
+      if (mqttClient) {
+        try {
+          if (mqttConnected) publishPresence(false);
+          mqttClient.end(true);
+        } catch (e) {}
+        mqttClient = null;
+      }
+      mqttConnected = false;
       partnerConnected = false;
-      partnerPeerId = null;
+      partnerClientId = null;
+      lastPartnerSeenAt = 0;
       state.presenceIdx = 2;
       renderPresence();
     }
 
-    function initPeer(customViewerSuffix = '') {
+    function markPartnerOnline(clientId, deviceLabel, extra = {}) {
+      const wasConnected = partnerConnected;
+      const isNewSession = clientId && clientId !== partnerClientId;
+      partnerClientId = clientId || partnerClientId;
+      partnerConnected = true;
+      lastPartnerSeenAt = Date.now();
+      if (deviceLabel) state.partnerDevice = deviceLabel;
+      if (typeof extra.camOn === 'boolean') {
+        state.partnerCamOn = extra.camOn;
+        updatePartnerVideoVisibility();
+      }
+      state.presenceIdx = (state.isStreaming || state.isReceivingStream) ? 1 : 0;
+      renderPresence();
+
+      if (!wasConnected || isNewSession) {
+        const partnerName = state.role === 'host' ? 'Người yêu' : 'Anh (PC)';
+        if (!wasConnected) {
+          showToast(`${partnerName} đã vào phòng trực tuyến!`, 'success');
+          appendSystemMessage(`${partnerName} (${state.partnerDevice}) đã kết nối vào phòng ${state.roomId}.`);
+        }
+        // If Host is already streaming when Viewer joins/reloads, push screen stream automatically
+        if (state.role === 'host' && state.isStreaming && screenStream) {
+          setTimeout(() => sendScreenToPartner(), 500);
+        }
+        // If we are currently ringing outgoing call and partner just opened the link, re-send call invite
+        if (state.isRingingOutgoing) {
+          setTimeout(() => sendSignal({ type: 'call-invite', callType: state.callType, camOn: state.camOn }), 350);
+        }
+      }
+    }
+
+    function markPartnerOffline(reasonMsg) {
+      if (!partnerConnected) return;
+      partnerConnected = false;
+      partnerClientId = null;
+      state.presenceIdx = 3;
+      state.partnerCamOn = false;
+      updatePartnerVideoVisibility();
+      renderPresence();
+      if (state.isReceivingStream) clearRemoteScreen();
+      if (state.inCall) endCallLocally(false);
+      closeIncomingCallModal();
+      if (reasonMsg) appendSystemMessage(reasonMsg);
+    }
+
+    function initPeer(brokerIndexOverride) {
       cleanupPeer();
-      if (typeof Peer === 'undefined') {
-        showToast('Không tải được thư viện PeerJS. Kiểm tra kết nối mạng.', 'warn');
+      if (typeof window.mqtt === 'undefined') {
+        showToast('Không tải được thư viện kết nối mạng. Kiểm tra kết nối Internet rồi tải lại.', 'warn');
         state.presenceIdx = 3;
         renderPresence();
         return;
       }
 
-      const desiredId = state.role === 'host'
-        ? getHostPeerId()
-        : (customViewerSuffix ? `${getViewerBasePeerId()}-${customViewerSuffix}` : getViewerBasePeerId());
+      if (typeof brokerIndexOverride === 'number') {
+        mqttBrokerIdx = brokerIndexOverride % MQTT_BROKERS.length;
+      }
+      myClientId = `dt_${state.role}_${Math.random().toString(36).slice(2, 10)}_${Date.now().toString(36)}`;
+      const broker = MQTT_BROKERS[mqttBrokerIdx];
+      const baseTopic = getRoomBaseTopic();
+      const myPresenceTopic = `${baseTopic}/presence/${state.role}`;
+      const partnerRole = state.role === 'host' ? 'viewer' : 'host';
+      const partnerPresenceTopic = `${baseTopic}/presence/${partnerRole}`;
+      const signalTopic = `${baseTopic}/signal`;
 
       state.presenceIdx = 2;
       renderPresence();
 
-      peer = new Peer(desiredId, {
-        debug: 1,
-        config: { iceServers: ICE_SERVERS, iceCandidatePoolSize: 4 }
-      });
-
-      peer.on('open', () => {
-        peerRetryCount = 0;
-        renderPresence();
-        startPartnerDiscovery();
-      });
-
-      peer.on('connection', (conn) => {
-        const remoteRoom = conn.metadata && conn.metadata.room;
-        if (remoteRoom && remoteRoom !== getCleanRoomId()) {
-          conn.close();
-          return;
-        }
-        setupDataConn(conn);
-      });
-
-      peer.on('call', (mediaCall) => {
-        const kind = mediaCall.metadata && mediaCall.metadata.kind;
-        if (kind === 'screen') {
-          if (screenCall && screenCall !== mediaCall) {
-            try { screenCall.close(); } catch (e) {}
-          }
-          screenCall = mediaCall;
-          mediaCall.answer();
-          mediaCall.on('stream', (stream) => attachRemoteScreen(stream, mediaCall));
-          mediaCall.on('close', () => {
-            if (screenCall === mediaCall) clearRemoteScreen();
-          });
-          mediaCall.on('error', () => {
-            if (screenCall === mediaCall) clearRemoteScreen();
-          });
-        } else {
-          handleIncomingMediaCall(mediaCall);
+      const client = window.mqtt.connect(broker.url, {
+        clientId: myClientId,
+        clean: true,
+        keepalive: 25,
+        reconnectPeriod: 3000,
+        connectTimeout: 8000,
+        will: {
+          topic: myPresenceTopic,
+          payload: JSON.stringify({ online: false, role: state.role, clientId: myClientId, ts: Date.now() }),
+          qos: 0,
+          retain: true
         }
       });
+      mqttClient = client;
 
-      peer.on('disconnected', () => {
-        if (peer && !peer.destroyed) {
-          try { peer.reconnect(); } catch (e) {}
+      // Failover to backup WSS broker if primary doesn't connect in 7 seconds
+      mqttConnectTimeout = setTimeout(() => {
+        if (mqttClient === client && !mqttConnected) {
+          initPeer((mqttBrokerIdx + 1) % MQTT_BROKERS.length);
         }
-      });
+      }, 7000);
 
-      peer.on('error', (err) => {
-        if (!err) return;
-        if (err.type === 'unavailable-id') {
-          if (state.role === 'viewer' && !customViewerSuffix) {
-            const rnd = Math.random().toString(36).slice(2, 6);
-            initPeer(rnd);
-          } else if (state.role === 'host' && peerRetryCount < 10) {
-            peerRetryCount++;
-            const pillText = document.getElementById('p2p-pill-text');
-            if (pillText) pillText.textContent = `Đang khôi phục phiên phòng (${peerRetryCount}/10)...`;
-            peerRetryTimer = setTimeout(() => initPeer(), 2500);
-          } else {
-            showToast('Phòng Host đang mở ở một tab khác. Hãy đóng tab cũ hoặc đổi mã phòng.', 'warn');
-          }
-        } else if (err.type === 'peer-unavailable') {
-          // Partner not online yet; discovery loop will keep retrying silently
-        } else if (err.type === 'network' || err.type === 'server-error') {
-          state.presenceIdx = 3;
-          renderPresence();
-          peerRetryTimer = setTimeout(() => initPeer(customViewerSuffix), 4000);
-        }
-      });
-    }
-
-    function startPartnerDiscovery() {
-      if (peerConnectLoop) clearInterval(peerConnectLoop);
-      const tryConnect = () => {
-        if (!peer || peer.destroyed || !peer.open || partnerConnected) return;
-        const targetId = state.role === 'host' ? getViewerBasePeerId() : getHostPeerId();
-        try {
-          const conn = peer.connect(targetId, {
-            reliable: true,
-            metadata: { role: state.role, room: getCleanRoomId(), device: detectDeviceLabel() }
-          });
-          setupDataConn(conn);
-        } catch (e) {}
-      };
-      tryConnect();
-      peerConnectLoop = setInterval(tryConnect, 3000);
-    }
-
-    function setupDataConn(conn) {
-      conn.on('open', () => {
-        if (dataConn && dataConn !== conn && dataConn.open) {
-          try { dataConn.close(); } catch (e) {}
-        }
-        dataConn = conn;
-        partnerPeerId = conn.peer;
-        partnerConnected = true;
-        state.partnerDevice = (conn.metadata && conn.metadata.device) || (state.role === 'host' ? 'Thiết bị người yêu' : 'PC Host');
-        state.presenceIdx = (state.isStreaming || state.isReceivingStream) ? 1 : 0;
+      client.on('connect', () => {
+        if (mqttClient !== client) return;
+        if (mqttConnectTimeout) { clearTimeout(mqttConnectTimeout); mqttConnectTimeout = null; }
+        mqttConnected = true;
         renderPresence();
 
-        const partnerName = state.role === 'host' ? 'Người yêu' : 'Anh (PC)';
-        showToast(`${partnerName} đã vào phòng trực tuyến!`, 'success');
-        appendSystemMessage(`${partnerName} (${state.partnerDevice}) đã kết nối vào phòng ${state.roomId}.`);
-
-        sendSignal({
-          type: 'hello',
-          role: state.role,
-          device: detectDeviceLabel(),
-          isStreaming: state.isStreaming,
-          inCall: state.inCall,
-          camOn: state.camOn,
-          watchlist: state.role === 'host' ? state.watchlist : null
+        client.subscribe([signalTopic, partnerPresenceTopic], { qos: 0 }, () => {
+          publishPresence(true);
+          sendSignal({
+            type: 'who-is-there',
+            device: detectDeviceLabel(),
+            isStreaming: state.isStreaming,
+            inCall: state.inCall,
+            camOn: state.camOn,
+            watchlist: state.role === 'host' ? state.watchlist : null
+          });
         });
 
-        // If Host is already streaming when Viewer joins, push screen stream immediately!
-        if (state.role === 'host' && state.isStreaming && screenStream) {
-          setTimeout(() => sendScreenToPartner(), 600);
-        }
+        if (heartbeatInterval) clearInterval(heartbeatInterval);
+        heartbeatInterval = setInterval(() => {
+          if (!mqttConnected) return;
+          sendSignal({
+            type: 'heartbeat',
+            device: detectDeviceLabel(),
+            isStreaming: state.isStreaming,
+            inCall: state.inCall,
+            camOn: state.camOn
+          });
+        }, 4000);
 
-        if (pingInterval) clearInterval(pingInterval);
-        pingInterval = setInterval(() => {
-          sendSignal({ type: 'ping', ts: Date.now() });
-        }, 5000);
+        if (partnerWatchdogInterval) clearInterval(partnerWatchdogInterval);
+        partnerWatchdogInterval = setInterval(() => {
+          if (partnerConnected && lastPartnerSeenAt > 0 && (Date.now() - lastPartnerSeenAt) > 16000) {
+            markPartnerOffline('Đối phương tạm mất kết nối. Đang tự động chờ kết nối lại...');
+          }
+        }, 4000);
       });
 
-      conn.on('data', (msg) => {
+      client.on('message', (topic, payloadBuf) => {
+        if (mqttClient !== client) return;
+        let msg = null;
+        try { msg = JSON.parse(payloadBuf.toString()); } catch (e) { return; }
         if (!msg || typeof msg !== 'object') return;
-        handleSignalMessage(msg);
-      });
 
-      conn.on('close', () => {
-        if (dataConn === conn) {
-          dataConn = null;
-          partnerConnected = false;
-          state.presenceIdx = 3;
-          state.partnerCamOn = false;
-          updatePartnerVideoVisibility();
-          renderPresence();
-          if (state.isReceivingStream) clearRemoteScreen();
-          if (state.inCall || state.isRingingOutgoing) endCallLocally(false);
-          closeIncomingCallModal();
-          appendSystemMessage('Đối phương tạm mất kết nối. Đang tự động kết nối lại...');
+        if (topic === partnerPresenceTopic) {
+          if (msg.online && msg.clientId && msg.clientId !== myClientId) {
+            // Verify retained presence with an immediate handshake ping
+            sendSignal({
+              type: 'who-is-there',
+              device: detectDeviceLabel(),
+              isStreaming: state.isStreaming,
+              inCall: state.inCall,
+              camOn: state.camOn,
+              watchlist: state.role === 'host' ? state.watchlist : null
+            });
+            // If fresh (< 30s), show online right away without waiting
+            if (msg.ts && Math.abs(Date.now() - msg.ts) < 30000) {
+              markPartnerOnline(msg.clientId, msg.device, msg);
+            }
+          } else if (msg.online === false && (!partnerClientId || msg.clientId === partnerClientId)) {
+            markPartnerOffline('Đối phương vừa thoát khỏi phòng.');
+          }
+          return;
+        }
+
+        if (topic === signalTopic) {
+          if (msg.fromClientId === myClientId) return;
+          if (msg.fromRole === state.role) return; // Ignore same-role duplicate tab
+          handleSignalMessage(msg);
         }
       });
 
-      conn.on('error', () => {
-        if (dataConn === conn && !conn.open) {
-          dataConn = null;
-          partnerConnected = false;
+      client.on('offline', () => {
+        if (mqttClient !== client) return;
+        mqttConnected = false;
+        state.presenceIdx = 2;
+        renderPresence();
+      });
+
+      client.on('error', () => {
+        if (mqttClient !== client) return;
+        if (!mqttConnected) {
+          if (mqttConnectTimeout) { clearTimeout(mqttConnectTimeout); mqttConnectTimeout = null; }
+          initPeer((mqttBrokerIdx + 1) % MQTT_BROKERS.length);
         }
       });
     }
 
-    function handleSignalMessage(msg) {
+    async function flushIceQueue(pc, queue) {
+      while (queue.length && pc && pc.remoteDescription) {
+        const cand = queue.shift();
+        try { await pc.addIceCandidate(new RTCIceCandidate(cand)); } catch (e) {}
+      }
+    }
+
+    async function handleSignalMessage(msg) {
       const partnerName = state.role === 'host' ? 'Người yêu' : 'Anh (PC)';
+
+      // Any non-bye signal from the opposite role confirms they are LIVE right now!
+      if (msg.type !== 'bye') {
+        markPartnerOnline(msg.fromClientId, msg.device, msg);
+      }
+
       switch (msg.type) {
-        case 'hello':
-          if (msg.device) state.partnerDevice = msg.device;
-          if (typeof msg.camOn === 'boolean') {
-            state.partnerCamOn = msg.camOn;
-            updatePartnerVideoVisibility();
-          }
+        case 'who-is-there':
+          sendSignal({
+            type: 'hello',
+            device: detectDeviceLabel(),
+            isStreaming: state.isStreaming,
+            inCall: state.inCall,
+            camOn: state.camOn,
+            watchlist: state.role === 'host' ? state.watchlist : null,
+            roomSettings: state.role === 'host' ? collectRoomSettings() : null,
+            musicState: state.role === 'host' ? collectMusicState() : null
+          });
           if (Array.isArray(msg.watchlist) && state.role === 'viewer') {
             state.watchlist = msg.watchlist;
             saveState();
             renderWatchlist();
           }
-          renderPresence();
           break;
-        case 'ping':
-          sendSignal({ type: 'pong', ts: msg.ts });
+        case 'hello':
+          if (Array.isArray(msg.watchlist) && state.role === 'viewer') {
+            state.watchlist = msg.watchlist;
+            saveState();
+            renderWatchlist();
+          }
+          if (msg.roomSettings && state.role === 'viewer') {
+            applyRemoteRoomSettings(msg.roomSettings, false);
+          }
+          if (msg.musicState && state.role === 'viewer') {
+            applyRemoteMusicState(msg.musicState, false);
+          }
+          break;
+        case 'settings-sync':
+          applyRemoteRoomSettings(msg.roomSettings || msg, true);
+          break;
+        case 'ringtone-sync':
+          if (msg.ringtoneId && msg.ringtoneId !== 'custom') {
+            state.selectedRingtone = msg.ringtoneId;
+            if (typeof msg.volume === 'number') {
+              state.ringtoneVolume = msg.volume;
+              document.getElementById('slider-ringtone-vol').value = Math.round(msg.volume * 100);
+              document.getElementById('val-ringtone-vol').textContent = `${Math.round(msg.volume * 100)}%`;
+            }
+            saveState();
+            renderRingtoneList();
+            const rt = RINGTONES.find(r => r.id === msg.ringtoneId);
+            if (rt) showToast(`${partnerName} đã đồng bộ nhạc chuông: ${rt.name}`, 'info');
+          }
+          break;
+        case 'music-sync':
+          applyRemoteMusicState(msg, true);
+          break;
+        case 'heartbeat':
           break;
         case 'bye':
-          if (dataConn) { try { dataConn.close(); } catch (e) {} }
+          if (!partnerClientId || msg.fromClientId === partnerClientId) {
+            markPartnerOffline(`${partnerName} vừa đóng trang.`);
+          }
           break;
         case 'chat':
           appendChatMessage(msg.sender || partnerName, msg.text, false);
@@ -1780,6 +1938,26 @@
             state.watchlist = msg.watchlist;
             saveState();
             renderWatchlist();
+          }
+          break;
+        case 'screen-offer':
+          await handleIncomingScreenOffer(msg.sdp);
+          break;
+        case 'screen-answer':
+          if (pcScreen && msg.sdp) {
+            try {
+              await pcScreen.setRemoteDescription(new RTCSessionDescription(msg.sdp));
+              await flushIceQueue(pcScreen, pendingScreenIce);
+            } catch (e) {}
+          }
+          break;
+        case 'screen-ice':
+          if (msg.candidate) {
+            if (pcScreen && pcScreen.remoteDescription) {
+              try { await pcScreen.addIceCandidate(new RTCIceCandidate(msg.candidate)); } catch (e) {}
+            } else {
+              pendingScreenIce.push(msg.candidate);
+            }
           }
           break;
         case 'screen-stop':
@@ -1818,7 +1996,27 @@
               state.partnerCamOn = msg.camOn;
               updatePartnerVideoVisibility();
             }
-            placeOutgoingAVCall(false);
+            await placeOutgoingAVCall(false);
+          }
+          break;
+        case 'call-offer':
+          await handleIncomingCallOffer(msg.sdp);
+          break;
+        case 'call-answer':
+          if (pcCall && msg.sdp) {
+            try {
+              await pcCall.setRemoteDescription(new RTCSessionDescription(msg.sdp));
+              await flushIceQueue(pcCall, pendingCallIce);
+            } catch (e) {}
+          }
+          break;
+        case 'call-ice':
+          if (msg.candidate) {
+            if (pcCall && pcCall.remoteDescription) {
+              try { await pcCall.addIceCandidate(new RTCIceCandidate(msg.candidate)); } catch (e) {}
+            } else {
+              pendingCallIce.push(msg.candidate);
+            }
           }
           break;
         case 'call-end':
@@ -1841,9 +2039,8 @@
       box.scrollTop = box.scrollHeight;
     }
 
-    function tuneScreenSenderBitrate(mediaCall) {
+    function tuneScreenSenderBitrate(pc) {
       try {
-        const pc = mediaCall && mediaCall.peerConnection;
         if (!pc) return;
         const quality = document.getElementById('select-quality').value;
         const mode = document.getElementById('select-content-mode').value;
@@ -1868,21 +2065,79 @@
       } catch (e) {}
     }
 
-    function sendScreenToPartner() {
-      if (!peer || !partnerConnected || !partnerPeerId || !screenStream) return;
-      if (screenCall) { try { screenCall.close(); } catch (e) {} screenCall = null; }
-      const quality = document.getElementById('select-quality').value;
-      const mode = document.getElementById('select-content-mode').value;
-      screenCall = peer.call(partnerPeerId, screenStream, {
-        metadata: { kind: 'screen', quality, mode }
-      });
-      setTimeout(() => tuneScreenSenderBitrate(screenCall), 800);
-      startStatsPolling(screenCall, true);
-      state.presenceIdx = 1;
-      renderPresence();
+    async function sendScreenToPartner() {
+      if (!mqttConnected || !screenStream) return;
+      closeScreenPC();
+
+      const pc = new RTCPeerConnection({ iceServers: ICE_SERVERS, iceCandidatePoolSize: 4 });
+      pcScreen = pc;
+
+      screenStream.getTracks().forEach(track => pc.addTrack(track, screenStream));
+
+      pc.onicecandidate = (ev) => {
+        if (ev.candidate) {
+          sendSignal({ type: 'screen-ice', candidate: ev.candidate.toJSON ? ev.candidate.toJSON() : ev.candidate });
+        }
+      };
+
+      pc.oniceconnectionstatechange = () => {
+        if (pcScreen !== pc) return;
+        if (pc.iceConnectionState === 'failed' && state.isStreaming && partnerConnected) {
+          setTimeout(() => {
+            if (pcScreen === pc && state.isStreaming) sendScreenToPartner();
+          }, 1500);
+        }
+      };
+
+      try {
+        const offer = await pc.createOffer();
+        await pc.setLocalDescription(offer);
+        sendSignal({ type: 'screen-offer', sdp: pc.localDescription });
+        setTimeout(() => tuneScreenSenderBitrate(pc), 700);
+        startStatsPolling(pc, true);
+        state.presenceIdx = 1;
+        renderPresence();
+      } catch (e) {}
     }
 
-    function attachRemoteScreen(stream, mediaCall) {
+    async function handleIncomingScreenOffer(sdp) {
+      if (!sdp) return;
+      closeScreenPC();
+
+      const pc = new RTCPeerConnection({ iceServers: ICE_SERVERS, iceCandidatePoolSize: 4 });
+      pcScreen = pc;
+      const incomingStream = new MediaStream();
+      let attached = false;
+
+      pc.ontrack = (ev) => {
+        const stream = (ev.streams && ev.streams[0]) ? ev.streams[0] : incomingStream;
+        if (!ev.streams || !ev.streams[0]) {
+          if (!incomingStream.getTracks().some(t => t.id === ev.track.id)) {
+            incomingStream.addTrack(ev.track);
+          }
+        }
+        if (!attached) {
+          attached = true;
+          attachRemoteScreen(stream, pc);
+        }
+      };
+
+      pc.onicecandidate = (ev) => {
+        if (ev.candidate) {
+          sendSignal({ type: 'screen-ice', candidate: ev.candidate.toJSON ? ev.candidate.toJSON() : ev.candidate });
+        }
+      };
+
+      try {
+        await pc.setRemoteDescription(new RTCSessionDescription(sdp));
+        await flushIceQueue(pc, pendingScreenIce);
+        const answer = await pc.createAnswer();
+        await pc.setLocalDescription(answer);
+        sendSignal({ type: 'screen-answer', sdp: pc.localDescription });
+      } catch (e) {}
+    }
+
+    function attachRemoteScreen(stream, pc) {
       remoteScreenStream = stream;
       state.isReceivingStream = true;
       state.presenceIdx = 1;
@@ -1912,16 +2167,15 @@
         });
       }
 
-      startStatsPolling(mediaCall, false);
+      startStatsPolling(pc, false);
       showToast('Đã nhận luồng stream trực tiếp từ Anh!', 'success');
     }
 
     function clearRemoteScreen() {
-      stopStatsPolling();
+      closeScreenPC();
       remoteScreenStream = null;
       state.isReceivingStream = false;
       state.isBlurred = false;
-      if (screenCall) { try { screenCall.close(); } catch (e) {} screenCall = null; }
       const videoEl = document.getElementById('screen-video');
       videoEl.srcObject = null;
       videoEl.classList.add('hidden');
@@ -1935,15 +2189,14 @@
       renderPresence();
     }
 
-    function startStatsPolling(mediaCall, isSender) {
+    function startStatsPolling(pc, isSender) {
       stopStatsPolling();
       lastStatsBytes = 0;
       lastStatsTime = 0;
-      if (!mediaCall || !mediaCall.peerConnection) return;
+      if (!pc) return;
 
       statsInterval = setInterval(async () => {
         try {
-          const pc = mediaCall.peerConnection;
           if (!pc || pc.connectionState === 'closed') return;
           const stats = await pc.getStats();
           let width = 0, height = 0, fps = 0, bytes = 0, rttMs = null;
@@ -2115,9 +2368,9 @@
         updateActiveSourceInspector();
 
         if (partnerConnected) {
-          if (isHotSwap && screenCall && screenCall.peerConnection && hadAudio === hasAudio) {
+          if (isHotSwap && pcScreen && hadAudio === hasAudio) {
             // Seamless zero-interruption track hot-swap!
-            const senders = screenCall.peerConnection.getSenders();
+            const senders = pcScreen.getSenders();
             const vSender = senders.find(s => s.track && s.track.kind === 'video');
             if (vSender && videoTrack) await vSender.replaceTrack(videoTrack).catch(() => sendScreenToPartner());
             if (hasAudio) {
@@ -2125,7 +2378,7 @@
               const aTrack = screenStream.getAudioTracks()[0];
               if (aSender && aTrack) await aSender.replaceTrack(aTrack).catch(() => {});
             }
-            tuneScreenSenderBitrate(screenCall);
+            tuneScreenSenderBitrate(pcScreen);
           } else {
             sendScreenToPartner();
           }
@@ -2234,8 +2487,7 @@
     }
 
     function stopAllStreams(notifyPartner = true) {
-      stopStatsPolling();
-      if (screenCall) { try { screenCall.close(); } catch (e) {} screenCall = null; }
+      closeScreenPC();
       if (notifyPartner && state.isStreaming) sendSignal({ type: 'screen-stop' });
       if (screenStream) { screenStream.getTracks().forEach(t => t.stop()); screenStream = null; }
       if (demoAnimFrame) { cancelAnimationFrame(demoAnimFrame); demoAnimFrame = null; }
@@ -2465,13 +2717,13 @@
         updateLocalCamUI(true);
         sendSignal({ type: 'cam-state', camOn: true });
 
-        if (state.inCall && avCall && avCall.peerConnection) {
-          const videoSender = avCall.peerConnection.getSenders().find(s => s.track && s.track.kind === 'video');
+        if (state.inCall && pcCall) {
+          const videoSender = pcCall.getSenders().find(s => s.track && s.track.kind === 'video');
           if (videoSender) {
             await videoSender.replaceTrack(newVideoTrack);
           } else {
             // Upgrade voice call to video call seamlessly
-            placeOutgoingAVCall(true);
+            await placeOutgoingAVCall(true);
           }
         }
       } catch (e) {
@@ -2513,30 +2765,86 @@
       startAudioDuckingMonitor(stream);
     }
 
-    function placeOutgoingAVCall(isUpgrade = false) {
-      if (!peer || !partnerConnected || !partnerPeerId) return;
+    async function placeOutgoingAVCall(isUpgrade = false) {
+      if (!mqttConnected) return;
       const streamToSend = localStream || createSilentAudioStream();
-      if (avCall) { try { avCall.close(); } catch (e) {} avCall = null; }
-      avCall = peer.call(partnerPeerId, streamToSend, {
-        metadata: { kind: 'call', callType: state.callType, upgrade: isUpgrade }
-      });
-      avCall.on('stream', (stream) => attachRemotePartnerCall(stream));
-      avCall.on('close', () => {
-        if (!isUpgrade && state.inCall) endCallLocally(false);
-      });
+      closeCallPC();
+
+      const pc = new RTCPeerConnection({ iceServers: ICE_SERVERS, iceCandidatePoolSize: 4 });
+      pcCall = pc;
+      const incomingStream = new MediaStream();
+      let attached = false;
+
+      streamToSend.getTracks().forEach(track => pc.addTrack(track, streamToSend));
+
+      pc.ontrack = (ev) => {
+        const stream = (ev.streams && ev.streams[0]) ? ev.streams[0] : incomingStream;
+        if (!ev.streams || !ev.streams[0]) {
+          if (!incomingStream.getTracks().some(t => t.id === ev.track.id)) {
+            incomingStream.addTrack(ev.track);
+          }
+        }
+        if (!attached) {
+          attached = true;
+          attachRemotePartnerCall(stream);
+        } else {
+          attachRemotePartnerCall(stream);
+        }
+      };
+
+      pc.onicecandidate = (ev) => {
+        if (ev.candidate) {
+          sendSignal({ type: 'call-ice', candidate: ev.candidate.toJSON ? ev.candidate.toJSON() : ev.candidate });
+        }
+      };
+
+      try {
+        const offer = await pc.createOffer({ offerToReceiveAudio: true, offerToReceiveVideo: true });
+        await pc.setLocalDescription(offer);
+        sendSignal({ type: 'call-offer', sdp: pc.localDescription, upgrade: isUpgrade });
+      } catch (e) {}
     }
 
-    function handleIncomingMediaCall(mediaCall) {
-      if (avCall && avCall !== mediaCall) {
-        try { avCall.close(); } catch (e) {}
-      }
-      avCall = mediaCall;
+    async function handleIncomingCallOffer(sdp) {
+      if (!sdp) return;
+      closeCallPC();
+
+      const pc = new RTCPeerConnection({ iceServers: ICE_SERVERS, iceCandidatePoolSize: 4 });
+      pcCall = pc;
+      const incomingStream = new MediaStream();
+      let attached = false;
+
       const streamToSend = localStream || createSilentAudioStream();
-      mediaCall.answer(streamToSend);
-      mediaCall.on('stream', (stream) => attachRemotePartnerCall(stream));
-      mediaCall.on('close', () => {
-        if (avCall === mediaCall && state.inCall) endCallLocally(false);
-      });
+      streamToSend.getTracks().forEach(track => pc.addTrack(track, streamToSend));
+
+      pc.ontrack = (ev) => {
+        const stream = (ev.streams && ev.streams[0]) ? ev.streams[0] : incomingStream;
+        if (!ev.streams || !ev.streams[0]) {
+          if (!incomingStream.getTracks().some(t => t.id === ev.track.id)) {
+            incomingStream.addTrack(ev.track);
+          }
+        }
+        if (!attached) {
+          attached = true;
+          attachRemotePartnerCall(stream);
+        } else {
+          attachRemotePartnerCall(stream);
+        }
+      };
+
+      pc.onicecandidate = (ev) => {
+        if (ev.candidate) {
+          sendSignal({ type: 'call-ice', candidate: ev.candidate.toJSON ? ev.candidate.toJSON() : ev.candidate });
+        }
+      };
+
+      try {
+        await pc.setRemoteDescription(new RTCSessionDescription(sdp));
+        await flushIceQueue(pc, pendingCallIce);
+        const answer = await pc.createAnswer();
+        await pc.setLocalDescription(answer);
+        sendSignal({ type: 'call-answer', sdp: pc.localDescription });
+      } catch (e) {}
     }
 
     function activateCallUI(type) {
@@ -2567,7 +2875,7 @@
         sendSignal({ type: state.isRingingOutgoing ? 'call-cancel' : 'call-end' });
       }
       stopAudioDuckingMonitor();
-      if (avCall) { try { avCall.close(); } catch (e) {} avCall = null; }
+      closeCallPC();
       if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
       remoteCallStream = null;
       state.inCall = false;
@@ -2596,9 +2904,9 @@
         return;
       }
 
-      if (!partnerConnected) {
-        const partnerName = state.role === 'host' ? 'Người yêu' : 'Anh (PC)';
-        showToast(`${partnerName} chưa mở link phòng ${state.roomId}. Gửi link để hai người cùng vào phòng rồi bấm gọi nhé!`, 'warn');
+      if (!mqttConnected) {
+        showToast('Đang kết nối lại máy chủ phòng, hãy bấm gọi lại sau 2 giây nhé!', 'warn');
+        initPeer();
         return;
       }
 
@@ -2613,10 +2921,11 @@
       btnText.textContent = 'Đang gọi... (Hủy)';
 
       sendSignal({ type: 'call-invite', callType: type, camOn: state.camOn });
+      const partnerName = state.role === 'host' ? 'Người yêu' : 'Anh (PC)';
       showToast(
-        type === 'video'
-          ? 'Đang đổ chuông gọi Video sang máy đối phương...'
-          : 'Đang đổ chuông gọi Thoại sang máy đối phương...',
+        partnerConnected
+          ? (type === 'video' ? `Đang đổ chuông gọi Video cho ${partnerName}...` : `Đang đổ chuông gọi Thoại cho ${partnerName}...`)
+          : `Đang gửi tín hiệu gọi vào phòng ${state.roomId}... (${partnerName} mở link sẽ đổ chuông ngay!)`,
         'success'
       );
     }
@@ -2890,6 +3199,9 @@
           state.selectedRingtone = btn.dataset.ringtone;
           saveState();
           renderRingtoneList();
+          if (state.selectedRingtone !== 'custom') {
+            sendSignal({ type: 'ringtone-sync', ringtoneId: state.selectedRingtone, volume: state.ringtoneVolume });
+          }
           if (state.isPreviewingRingtone) startRingtoneLoop();
           else playRingtoneOnce(state.selectedRingtone, state.ringtoneVolume);
         });
@@ -3118,21 +3430,41 @@ self.addEventListener('notificationclick', (event) => {
       document.getElementById('btn-dim-lights').addEventListener('click', () => {
         state.isDimmed = !state.isDimmed;
         document.body.classList.toggle('cinema-dimmed', state.isDimmed);
+        if (state.role === 'host') broadcastRoomSettings();
         showToast(state.isDimmed ? 'Đã tắt đèn rạp chiếu phim.' : 'Đã bật sáng giao diện.', 'info');
       });
-      document.getElementById('select-quality').addEventListener('change', () => {
+      document.getElementById('select-quality').addEventListener('change', async () => {
         updateStreamUI();
-        if (state.isStreaming && screenCall) {
-          tuneScreenSenderBitrate(screenCall);
-          showToast('Đã cập nhật cấu hình chất lượng luồng phát.', 'info');
+        saveAllPreferences();
+        const q = document.getElementById('select-quality').value;
+        const height = q.startsWith('1440') ? 1440 : (q.startsWith('1080') ? 1080 : 720);
+        const frameRate = q.endsWith('60') ? 60 : 30;
+        if (screenStream && !state.isDemoStream) {
+          const vt = screenStream.getVideoTracks()[0];
+          if (vt && typeof vt.applyConstraints === 'function') {
+            await vt.applyConstraints({ height: { ideal: height }, frameRate: { ideal: frameRate } }).catch(() => {});
+          }
+        }
+        if (state.isStreaming && pcScreen) {
+          tuneScreenSenderBitrate(pcScreen);
+        }
+        if (state.role === 'host') {
+          broadcastRoomSettings();
+          showToast(`Đã cập nhật & đồng bộ chất lượng ${height}p · ${frameRate} FPS sang máy người yêu.`, 'success');
         }
       });
       document.getElementById('select-content-mode').addEventListener('change', () => {
+        saveAllPreferences();
         if (screenStream) {
           const vt = screenStream.getVideoTracks()[0];
           if (vt && 'contentHint' in vt) vt.contentHint = document.getElementById('select-content-mode').value;
         }
-        if (state.isStreaming && screenCall) tuneScreenSenderBitrate(screenCall);
+        if (state.isStreaming && pcScreen) tuneScreenSenderBitrate(pcScreen);
+        if (state.role === 'host') broadcastRoomSettings();
+      });
+      document.getElementById('toggle-ducking').addEventListener('change', () => {
+        saveAllPreferences();
+        if (state.role === 'host') broadcastRoomSettings();
       });
 
       document.getElementById('btn-pip-layout').addEventListener('click', () => {
@@ -3171,7 +3503,10 @@ self.addEventListener('notificationclick', (event) => {
       });
 
       // Sleep timer, Wake Lock & Push-to-Talk
-      document.getElementById('select-sleep-timer').addEventListener('change', (e) => setSleepTimer(Number(e.target.value)));
+      document.getElementById('select-sleep-timer').addEventListener('change', (e) => {
+        setSleepTimer(Number(e.target.value));
+        if (state.role === 'host') broadcastRoomSettings();
+      });
       document.getElementById('toggle-wakelock').addEventListener('change', (e) => toggleWakeLock(e.target.checked));
       document.getElementById('toggle-ptt').addEventListener('change', (e) => {
         state.pttEnabled = e.target.checked;
@@ -3239,19 +3574,50 @@ self.addEventListener('notificationclick', (event) => {
         document.getElementById('val-ringtone-vol').textContent = `${e.target.value}%`;
         saveState();
       });
-
-      // Subtabs (Chat / Watchlist)
-      document.getElementById('subtab-chat').addEventListener('click', () => {
-        document.getElementById('panel-chat').classList.remove('hidden');
-        document.getElementById('panel-watchlist').classList.add('hidden');
-        document.getElementById('subtab-chat').className = 'btn-interactive px-3 py-1 rounded-md t-sm font-semibold bg-[#f4647b] text-white';
-        document.getElementById('subtab-watchlist').className = 'btn-interactive px-3 py-1 rounded-md t-sm font-medium text-[#a69fb0] hover:text-white';
+      document.getElementById('slider-ringtone-vol').addEventListener('change', () => {
+        if (state.selectedRingtone !== 'custom') {
+          sendSignal({ type: 'ringtone-sync', ringtoneId: state.selectedRingtone, volume: state.ringtoneVolume });
+        }
       });
-      document.getElementById('subtab-watchlist').addEventListener('click', () => {
-        document.getElementById('panel-chat').classList.add('hidden');
-        document.getElementById('panel-watchlist').classList.remove('hidden');
-        document.getElementById('subtab-watchlist').className = 'btn-interactive px-3 py-1 rounded-md t-sm font-semibold bg-[#f4647b] text-white';
-        document.getElementById('subtab-chat').className = 'btn-interactive px-3 py-1 rounded-md t-sm font-medium text-[#a69fb0] hover:text-white';
+
+      // Subtabs (Chat / Synced Music / Watchlist)
+      function switchSideSubtab(name) {
+        const tabs = [
+          { id: 'chat', btn: 'subtab-chat', panel: 'panel-chat' },
+          { id: 'music', btn: 'subtab-music', panel: 'panel-music' },
+          { id: 'watchlist', btn: 'subtab-watchlist', panel: 'panel-watchlist' }
+        ];
+        tabs.forEach(t => {
+          const active = t.id === name;
+          document.getElementById(t.panel).classList.toggle('hidden', !active);
+          document.getElementById(t.btn).className = active
+            ? 'btn-interactive px-2.5 py-1 rounded-md t-sm font-semibold bg-[#f4647b] text-white'
+            : 'btn-interactive px-2.5 py-1 rounded-md t-sm font-medium text-[#a69fb0] hover:text-white';
+        });
+      }
+      document.getElementById('subtab-chat').addEventListener('click', () => switchSideSubtab('chat'));
+      document.getElementById('subtab-music').addEventListener('click', () => switchSideSubtab('music'));
+      document.getElementById('subtab-watchlist').addEventListener('click', () => switchSideSubtab('watchlist'));
+
+      // Synced Couple Music controls
+      document.getElementById('btn-music-toggle').addEventListener('click', () => {
+        toggleCoupleMusic(!musicState.playing, true);
+      });
+      document.getElementById('slider-music-vol').addEventListener('input', (e) => {
+        musicState.volume = Number(e.target.value) / 100;
+        document.getElementById('val-music-vol').textContent = `${e.target.value}%`;
+        updateCoupleMusicVolume();
+      });
+      document.getElementById('slider-music-vol').addEventListener('change', () => {
+        broadcastMusicState();
+      });
+      document.getElementById('music-url-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const url = document.getElementById('music-url-input').value.trim();
+        if (!url) return;
+        musicState.trackId = 'custom-url';
+        musicState.customUrl = url;
+        toggleCoupleMusic(true, true);
       });
 
       document.querySelectorAll('.emoji-btn').forEach(btn => btn.addEventListener('click', () => {
@@ -3390,6 +3756,236 @@ self.addEventListener('notificationclick', (event) => {
       });
     }
 
+    // ==================== SYNCED ROOM SETTINGS & COUPLE MUSIC ====================
+    const COUPLE_MUSIC_TRACKS = [
+      { id: 'lofi-night', name: 'Lo-Fi Đêm Khuya', desc: 'Hợp âm ấm nhẹ nhàng', chords: [[261.63, 329.63, 392.00, 493.88], [220.00, 261.63, 329.63, 392.00], [174.61, 220.00, 261.63, 329.63], [196.00, 246.94, 293.66, 392.00]], tempoMs: 2600 },
+      { id: 'moonlight-piano', name: 'Piano Ánh Trăng', desc: 'Giai điệu chậm thư giãn', chords: [[293.66, 349.23, 440.00, 523.25], [220.00, 261.63, 329.63, 440.00], [233.08, 293.66, 349.23, 440.00], [196.00, 246.94, 293.66, 392.00]], tempoMs: 3000 },
+      { id: 'rain-chill', name: 'Mưa Đêm Chill', desc: 'Êm dịu lúc trò chuyện', chords: [[246.94, 293.66, 369.99, 440.00], [196.00, 246.94, 293.66, 369.99], [164.81, 196.00, 246.94, 293.66], [220.00, 277.18, 329.63, 440.00]], tempoMs: 3200 },
+      { id: 'couple-melody', name: 'Giai Điệu Đôi Ta', desc: 'Ngọt ngào xem phim chung', chords: [[329.63, 392.00, 493.88, 587.33], [261.63, 329.63, 392.00, 493.88], [220.00, 261.63, 329.63, 392.00], [246.94, 293.66, 369.99, 493.88]], tempoMs: 2400 }
+    ];
+
+    const musicState = {
+      playing: false,
+      trackId: 'lofi-night',
+      customUrl: '',
+      volume: 0.45,
+      chordIdx: 0
+    };
+    let musicLoopTimer = null;
+    let musicMasterGain = null;
+    let musicHtmlAudio = null;
+
+    function collectRoomSettings() {
+      return {
+        quality: document.getElementById('select-quality')?.value || '1080p60',
+        contentMode: document.getElementById('select-content-mode')?.value || 'motion',
+        ducking: !!document.getElementById('toggle-ducking')?.checked,
+        sleepMinutes: Number(document.getElementById('select-sleep-timer')?.value || 0),
+        dimmed: !!state.isDimmed,
+        ringtoneId: state.selectedRingtone !== 'custom' ? state.selectedRingtone : 'heartbeat',
+        ringtoneVol: state.ringtoneVolume
+      };
+    }
+
+    function broadcastRoomSettings() {
+      sendSignal({ type: 'settings-sync', roomSettings: collectRoomSettings() });
+    }
+
+    function applyRemoteRoomSettings(rs, notify = false) {
+      if (!rs || typeof rs !== 'object') return;
+      const qEl = document.getElementById('select-quality');
+      const mEl = document.getElementById('select-content-mode');
+      const dEl = document.getElementById('toggle-ducking');
+      const sEl = document.getElementById('select-sleep-timer');
+      let changedQuality = false;
+
+      if (rs.quality && qEl && qEl.value !== rs.quality) {
+        qEl.value = rs.quality;
+        changedQuality = true;
+      }
+      if (rs.contentMode && mEl) mEl.value = rs.contentMode;
+      if (typeof rs.ducking === 'boolean' && dEl) dEl.checked = rs.ducking;
+      if (typeof rs.dimmed === 'boolean') {
+        state.isDimmed = rs.dimmed;
+        document.body.classList.toggle('cinema-dimmed', state.isDimmed);
+      }
+      if (typeof rs.sleepMinutes === 'number' && sEl && Number(sEl.value) !== rs.sleepMinutes) {
+        sEl.value = String(rs.sleepMinutes);
+        setSleepTimer(rs.sleepMinutes);
+      }
+      if (rs.ringtoneId && rs.ringtoneId !== 'custom') {
+        state.selectedRingtone = rs.ringtoneId;
+        if (typeof rs.ringtoneVol === 'number') {
+          state.ringtoneVolume = rs.ringtoneVol;
+          document.getElementById('slider-ringtone-vol').value = Math.round(rs.ringtoneVol * 100);
+          document.getElementById('val-ringtone-vol').textContent = `${Math.round(rs.ringtoneVol * 100)}%`;
+        }
+        renderRingtoneList();
+      }
+      updateStreamUI();
+      saveAllPreferences();
+      if (notify && changedQuality) {
+        const label = qEl.options[qEl.selectedIndex]?.text || rs.quality;
+        showToast(`Anh đã đồng bộ chất lượng stream: ${label}`, 'success');
+      }
+    }
+
+    function collectMusicState() {
+      return {
+        playing: musicState.playing,
+        trackId: musicState.trackId,
+        customUrl: musicState.customUrl,
+        volume: musicState.volume,
+        position: musicHtmlAudio ? musicHtmlAudio.currentTime : 0
+      };
+    }
+
+    function broadcastMusicState() {
+      sendSignal({ type: 'music-sync', ...collectMusicState() });
+    }
+
+    function renderMusicTrackList() {
+      const box = document.getElementById('music-track-list');
+      if (!box) return;
+      box.innerHTML = COUPLE_MUSIC_TRACKS.map(t => {
+        const active = musicState.trackId === t.id;
+        return `
+          <button type="button" data-mtrack="${t.id}" class="music-track-btn btn-interactive p-2.5 rounded-xl border text-left ${active ? 'bg-[#f4647b]/15 border-[#f4647b]' : 'bg-[#121113] border-[#312d36] hover:border-[#4b4554]'}">
+            <div class="text-xs font-semibold text-white truncate">${t.name}</div>
+            <div class="text-[11px] text-[#a69fb0] truncate">${t.desc}</div>
+          </button>
+        `;
+      }).join('');
+
+      box.querySelectorAll('.music-track-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          musicState.trackId = btn.dataset.mtrack;
+          musicState.customUrl = '';
+          renderMusicTrackList();
+          toggleCoupleMusic(true, true);
+        });
+      });
+
+      const titleEl = document.getElementById('music-now-title');
+      if (titleEl) {
+        if (musicState.trackId === 'custom-url' && musicState.customUrl) {
+          titleEl.textContent = 'Nhạc từ Link chung';
+        } else {
+          const found = COUPLE_MUSIC_TRACKS.find(t => t.id === musicState.trackId) || COUPLE_MUSIC_TRACKS[0];
+          titleEl.textContent = found.name;
+        }
+      }
+    }
+
+    function updateCoupleMusicVolume() {
+      if (musicMasterGain && audioCtx) {
+        musicMasterGain.gain.setTargetAtTime(Math.max(0.0001, musicState.volume * 0.16), audioCtx.currentTime, 0.08);
+      }
+      if (musicHtmlAudio) musicHtmlAudio.volume = musicState.volume;
+    }
+
+    function stopCoupleMusicEngine() {
+      if (musicLoopTimer) { clearInterval(musicLoopTimer); musicLoopTimer = null; }
+      if (musicHtmlAudio) { try { musicHtmlAudio.pause(); } catch (e) {} }
+    }
+
+    function playSynthChordStep(track) {
+      const ctx = ensureAudioCtx();
+      if (!ctx) return;
+      if (!musicMasterGain) {
+        musicMasterGain = ctx.createGain();
+        musicMasterGain.gain.value = Math.max(0.0001, musicState.volume * 0.16);
+        musicMasterGain.connect(ctx.destination);
+      }
+      const chord = track.chords[musicState.chordIdx % track.chords.length];
+      musicState.chordIdx++;
+      const now = ctx.currentTime;
+      const dur = track.tempoMs / 1000;
+
+      chord.forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = i === 0 ? 'triangle' : 'sine';
+        osc.frequency.setValueAtTime(freq, now + i * 0.07);
+        g.gain.setValueAtTime(0.0001, now + i * 0.07);
+        g.gain.exponentialRampToValueAtTime(0.28 / chord.length, now + i * 0.07 + 0.18);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        osc.connect(g);
+        g.connect(musicMasterGain);
+        osc.start(now + i * 0.07);
+        osc.stop(now + dur + 0.05);
+      });
+    }
+
+    function updateCoupleMusicUI() {
+      const icon = document.getElementById('icon-music-toggle');
+      const text = document.getElementById('text-music-toggle');
+      const status = document.getElementById('music-sync-status');
+      if (icon && text) {
+        icon.setAttribute('data-lucide', musicState.playing ? 'pause' : 'play');
+        text.textContent = musicState.playing ? 'Tạm dừng' : 'Phát chung';
+        lucide.createIcons();
+      }
+      if (status) {
+        status.textContent = musicState.playing
+          ? (partnerConnected ? '🎵 Đang phát đồng bộ trên cả 2 máy' : '🎵 Đang phát (sẽ đồng bộ ngay khi đối phương vào)')
+          : 'Đồng bộ nhạc trực tuyến giữa hai máy';
+      }
+      renderMusicTrackList();
+    }
+
+    function toggleCoupleMusic(play, shouldBroadcast = true, startPosition = 0) {
+      stopCoupleMusicEngine();
+      musicState.playing = !!play;
+
+      if (musicState.playing) {
+        if (musicState.trackId === 'custom-url' && musicState.customUrl) {
+          if (!musicHtmlAudio) musicHtmlAudio = new Audio();
+          if (musicHtmlAudio.src !== musicState.customUrl) musicHtmlAudio.src = musicState.customUrl;
+          musicHtmlAudio.loop = true;
+          musicHtmlAudio.volume = musicState.volume;
+          if (startPosition > 0 && isFinite(startPosition)) {
+            try { musicHtmlAudio.currentTime = startPosition; } catch (e) {}
+          }
+          musicHtmlAudio.play().catch(() => {
+            showToast('Chạm nút "Phát chung" ở mục Nhạc chung để bật tiếng trên iPhone nhé!', 'info');
+          });
+        } else {
+          const track = COUPLE_MUSIC_TRACKS.find(t => t.id === musicState.trackId) || COUPLE_MUSIC_TRACKS[0];
+          musicState.chordIdx = 0;
+          playSynthChordStep(track);
+          musicLoopTimer = setInterval(() => {
+            if (musicState.playing) playSynthChordStep(track);
+          }, track.tempoMs);
+        }
+      }
+
+      updateCoupleMusicUI();
+      if (shouldBroadcast) broadcastMusicState();
+    }
+
+    function applyRemoteMusicState(ms, notify = false) {
+      if (!ms || typeof ms !== 'object') return;
+      if (ms.trackId) musicState.trackId = ms.trackId;
+      if (typeof ms.customUrl === 'string') musicState.customUrl = ms.customUrl;
+      if (typeof ms.volume === 'number') {
+        musicState.volume = ms.volume;
+        const sl = document.getElementById('slider-music-vol');
+        const vl = document.getElementById('val-music-vol');
+        if (sl) sl.value = Math.round(ms.volume * 100);
+        if (vl) vl.textContent = `${Math.round(ms.volume * 100)}%`;
+        updateCoupleMusicVolume();
+      }
+      toggleCoupleMusic(!!ms.playing, false, ms.position || 0);
+      if (notify) {
+        const partnerName = state.role === 'host' ? 'Người yêu' : 'Anh';
+        const trackName = musicState.trackId === 'custom-url'
+          ? 'nhạc từ link chung'
+          : ((COUPLE_MUSIC_TRACKS.find(t => t.id === musicState.trackId) || COUPLE_MUSIC_TRACKS[0]).name);
+        showToast(ms.playing ? `🎵 ${partnerName} đã bật phát chung: ${trackName}` : `${partnerName} đã tạm dừng nhạc chung.`, 'info');
+      }
+    }
+
     // ==================== LIVE AUTO-UPDATE & SETTINGS PERSISTENCE ====================
     const PREFS_KEY = 'doi_ta_stream_prefs_v1';
     let currentAppVersion = null;
@@ -3502,6 +4098,7 @@ self.addEventListener('notificationclick', (event) => {
       setRole(state.role, false);
       renderPresence();
       renderRingtoneList();
+      renderMusicTrackList();
       renderWatchlist();
       renderRoadmap();
       updateGeneratedLinks();
@@ -3513,13 +4110,32 @@ self.addEventListener('notificationclick', (event) => {
       initPeer();
       startLiveAutoUpdater();
 
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) {
+          if (!mqttConnected || !mqttClient) {
+            initPeer();
+          } else {
+            publishPresence(true);
+            sendSignal({
+              type: 'who-is-there',
+              device: detectDeviceLabel(),
+              isStreaming: state.isStreaming,
+              inCall: state.inCall,
+              camOn: state.camOn
+            });
+          }
+        }
+      });
+
       window.addEventListener('pagehide', () => {
+        publishPresence(false);
         sendSignal({ type: 'bye' });
-        if (peer && !peer.destroyed) { try { peer.destroy(); } catch (e) {} }
+        if (mqttClient) { try { mqttClient.end(true); } catch (e) {} }
       });
       window.addEventListener('beforeunload', () => {
+        publishPresence(false);
         sendSignal({ type: 'bye' });
-        if (peer && !peer.destroyed) { try { peer.destroy(); } catch (e) {} }
+        if (mqttClient) { try { mqttClient.end(true); } catch (e) {} }
       });
     });
   </script>
