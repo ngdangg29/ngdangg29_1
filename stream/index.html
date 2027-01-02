@@ -153,6 +153,33 @@
     }
     .live-dot-pulse { animation: liveDotPulse 1.4s ease-in-out infinite; }
 
+    /* Partner Camera Spotlight Mode (Expand partner cam to fill cinema stage) */
+    #pip-overlay.spotlight-partner {
+      inset: 0 !important;
+      width: 100%;
+      height: 100%;
+      gap: 0;
+    }
+    #pip-overlay.spotlight-partner #partner-cam-box {
+      width: 100% !important;
+      height: 100% !important;
+      aspect-ratio: auto !important;
+      border-radius: 0 !important;
+      border: none !important;
+      background: #0b0a0d;
+    }
+    #pip-overlay.spotlight-partner #partner-video,
+    #pip-overlay.spotlight-partner #partner-relay-img {
+      object-fit: contain !important;
+    }
+    #pip-overlay.spotlight-partner #local-cam-box {
+      position: absolute;
+      bottom: 0.75rem;
+      right: 0.75rem;
+      z-index: 25;
+      width: 7.5rem;
+    }
+
     @media (prefers-reduced-motion: reduce) {
       .pulse-ring, .reaction-bubble, .live-dot-pulse { animation: none !important; }
       .btn-interactive { transition: none !important; }
@@ -387,10 +414,15 @@
 
             <!-- Floating Dual Video Call PiP Overlay -->
             <div id="pip-overlay" class="absolute bottom-3 right-3 z-20 flex gap-2.5">
-              <div id="partner-cam-box" class="relative w-28 sm:w-40 aspect-[4/3] rounded-xl overflow-hidden bg-[#1e1b22] border border-white/15 shadow-xl">
+              <div id="partner-cam-box" class="relative w-28 sm:w-40 aspect-[4/3] rounded-xl overflow-hidden bg-[#1e1b22] border border-white/15 shadow-xl cursor-pointer" title="Bấm để phóng to / thu nhỏ camera người yêu">
                 <canvas id="partner-cam-canvas" class="w-full h-full block"></canvas>
+                <img id="partner-relay-img" alt="Camera người yêu" class="absolute inset-0 w-full h-full object-cover hidden pointer-events-none" />
                 <video id="partner-video" class="absolute inset-0 w-full h-full object-cover opacity-0 pointer-events-none transition-opacity duration-200" autoplay playsinline muted></video>
-                <div class="absolute bottom-1.5 left-2 right-2 flex items-center justify-between z-10">
+                <span id="partner-cam-mode-badge" class="hidden absolute top-1.5 left-1.5 z-10 px-1.5 py-0.5 rounded-md bg-[#121113]/80 border border-white/15 text-[10px] font-semibold text-[#22c55e] pointer-events-none">LIVE</span>
+                <button type="button" id="btn-expand-partner-cam" class="btn-interactive absolute top-1.5 right-1.5 z-20 p-1 rounded-md bg-[#121113]/80 hover:bg-[#f4647b] text-white border border-white/15" title="Phóng to / Thu nhỏ camera người yêu" aria-label="Phóng to hoặc thu nhỏ camera người yêu">
+                  <i data-lucide="maximize-2" class="w-3 h-3" id="icon-expand-partner-cam"></i>
+                </button>
+                <div class="absolute bottom-1.5 left-2 right-2 flex items-center justify-between z-10 pointer-events-none">
                   <span class="t-sm font-semibold text-white drop-shadow" id="partner-cam-label">Người yêu</span>
                   <span id="partner-call-state-dot" class="w-2 h-2 rounded-full bg-[#71717a]"></span>
                 </div>
@@ -510,10 +542,16 @@
                   </div>
                 </div>
               </div>
-              <button type="button" id="btn-retry-call-audio" class="btn-interactive inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#242128] hover:bg-[#312d36] text-[#f5f3f7] border border-[#312d36]">
-                <i data-lucide="volume-2" class="w-3.5 h-3.5 text-[#22c55e]"></i>
-                <span>Bật / Nối lại tiếng</span>
-              </button>
+              <div class="flex items-center gap-2">
+                <button type="button" id="btn-retry-call-cam" class="btn-interactive inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#242128] hover:bg-[#312d36] text-[#f5f3f7] border border-[#312d36]">
+                  <i data-lucide="video" class="w-3.5 h-3.5 text-[#f4647b]"></i>
+                  <span>Tải lại Cam</span>
+                </button>
+                <button type="button" id="btn-retry-call-audio" class="btn-interactive inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#242128] hover:bg-[#312d36] text-[#f5f3f7] border border-[#312d36]">
+                  <i data-lucide="volume-2" class="w-3.5 h-3.5 text-[#22c55e]"></i>
+                  <span>Bật / Nối lại tiếng</span>
+                </button>
+              </div>
             </div>
           </div>
 
@@ -1795,6 +1833,8 @@
 
     function closeCallPC() {
       pendingCallIce = [];
+      lastPartnerAudioTrackIds = '';
+      lastPartnerVideoTrackIds = '';
       if (pcCall) {
         try { pcCall.ontrack = null; pcCall.onicecandidate = null; pcCall.oniceconnectionstatechange = null; pcCall.close(); } catch (e) {}
         pcCall = null;
@@ -1831,6 +1871,8 @@
       if (deviceLabel) state.partnerDevice = deviceLabel;
       if (typeof extra.camOn === 'boolean') {
         state.partnerCamOn = extra.camOn;
+        if (extra.camOn) schedulePartnerCamHealthCheck();
+        else clearPartnerRelayImage();
         updatePartnerVideoVisibility();
       }
       state.presenceIdx = (state.isStreaming || state.isReceivingStream) ? 1 : 0;
@@ -1850,6 +1892,15 @@
         if (state.isRingingOutgoing) {
           setTimeout(() => sendSignal({ type: 'call-invite', callType: state.callType, camOn: state.camOn }), 350);
         }
+        // If our camera is already ON when partner joins/reloads, sync cam state & start relay if needed
+        if (state.camOn) {
+          partnerConfirmedWebrtcCam = false;
+          partnerRequestedCamRelay = false;
+          setTimeout(() => {
+            sendSignal({ type: 'cam-state', camOn: true });
+            evaluateWssCamRelay();
+          }, 400);
+        }
       }
     }
 
@@ -1859,6 +1910,9 @@
       partnerClientId = null;
       state.presenceIdx = 3;
       state.partnerCamOn = false;
+      stopWssCamRelay();
+      clearPartnerRelayImage();
+      setPartnerCamSpotlight(false, false);
       updatePartnerVideoVisibility();
       renderPresence();
       if (state.isReceivingStream) clearRemoteScreen();
@@ -2122,7 +2176,30 @@
           break;
         case 'cam-state':
           state.partnerCamOn = !!msg.camOn;
+          if (state.partnerCamOn) schedulePartnerCamHealthCheck();
+          else clearPartnerRelayImage();
           updatePartnerVideoVisibility();
+          break;
+        case 'cam-frame':
+          handleIncomingCamFrame(msg);
+          break;
+        case 'cam-request-relay':
+          if (state.camOn) {
+            partnerRequestedCamRelay = true;
+            partnerConfirmedWebrtcCam = false;
+            evaluateWssCamRelay();
+            if (state.inCall && pcCall && localStream && localStream.getVideoTracks().length) {
+              const vt = getVideoTransceiver(pcCall);
+              if (vt && vt.sender) {
+                vt.sender.replaceTrack(localStream.getVideoTracks()[0]).catch(() => {});
+              }
+            }
+          }
+          break;
+        case 'cam-webrtc-ok':
+          partnerConfirmedWebrtcCam = true;
+          partnerRequestedCamRelay = false;
+          evaluateWssCamRelay();
           break;
         case 'call-invite':
           pendingIncomingCall = { callType: msg.callType || 'video' };
@@ -2150,15 +2227,29 @@
             activateCallUI(msg.callType || state.callType);
             if (typeof msg.camOn === 'boolean') {
               state.partnerCamOn = msg.camOn;
+              if (msg.camOn) schedulePartnerCamHealthCheck();
+              else clearPartnerRelayImage();
               updatePartnerVideoVisibility();
             }
             await placeOutgoingAVCall(false);
           }
           break;
         case 'call-offer':
-          await handleIncomingCallOffer(msg.sdp);
+          if (typeof msg.camOn === 'boolean') {
+            state.partnerCamOn = msg.camOn;
+            if (msg.camOn) schedulePartnerCamHealthCheck();
+            else clearPartnerRelayImage();
+            updatePartnerVideoVisibility();
+          }
+          await handleIncomingCallOffer(msg.sdp, !!msg.upgrade);
           break;
         case 'call-answer':
+          if (typeof msg.camOn === 'boolean') {
+            state.partnerCamOn = msg.camOn;
+            if (msg.camOn) schedulePartnerCamHealthCheck();
+            else clearPartnerRelayImage();
+            updatePartnerVideoVisibility();
+          }
           if (pcCall && msg.sdp) {
             try {
               await pcCall.setRemoteDescription(new RTCSessionDescription(msg.sdp));
@@ -2321,6 +2412,7 @@
       remoteScreenStream = stream;
       state.isReceivingStream = true;
       state.presenceIdx = 1;
+      setPartnerCamSpotlight(false, false);
       renderPresence();
 
       const videoEl = document.getElementById('screen-video');
@@ -2435,16 +2527,124 @@
       if (statsInterval) { clearInterval(statsInterval); statsInterval = null; }
     }
 
+    function getVideoTransceiver(pc) {
+      if (!pc || typeof pc.getTransceivers !== 'function') return null;
+      return pc.getTransceivers().find(t =>
+        (t.receiver && t.receiver.track && t.receiver.track.kind === 'video') ||
+        (t.sender && t.sender.track && t.sender.track.kind === 'video')
+      ) || null;
+    }
+
+    function hasActiveWebrtcPartnerVideo() {
+      const pv = document.getElementById('partner-video');
+      if (!pv || !pv.srcObject || typeof pv.srcObject.getVideoTracks !== 'function') return false;
+      if (pv.videoWidth <= 0 || pv.videoHeight <= 0 || pv.readyState < 2) return false;
+      return pv.srcObject.getVideoTracks().some(t => t.readyState === 'live' && !t.muted);
+    }
+
+    function hasFreshRelayPartnerVideo() {
+      const img = document.getElementById('partner-relay-img');
+      return !!(img && img.getAttribute('src') && partnerRelayFrameAt > 0 && (Date.now() - partnerRelayFrameAt) < 10000);
+    }
+
+    function setPartnerCamSpotlight(on, isUserAction = false) {
+      const pip = document.getElementById('pip-overlay');
+      const icon = document.getElementById('icon-expand-partner-cam');
+      const next = !!on;
+      partnerCamSpotlight = next;
+      if (isUserAction) userManuallyCollapsedSpotlight = !next;
+      else if (next) userManuallyCollapsedSpotlight = false;
+
+      if (pip) pip.classList.toggle('spotlight-partner', next);
+      if (icon) {
+        icon.setAttribute('data-lucide', next ? 'minimize-2' : 'maximize-2');
+        lucide.createIcons();
+      }
+    }
+
+    function togglePartnerCamSpotlight() {
+      setPartnerCamSpotlight(!partnerCamSpotlight, true);
+    }
+
+    function clearPartnerRelayImage() {
+      partnerRelayFrameAt = 0;
+      if (partnerCamCheckTimer) { clearTimeout(partnerCamCheckTimer); partnerCamCheckTimer = null; }
+      const img = document.getElementById('partner-relay-img');
+      if (img) {
+        img.classList.add('hidden');
+        img.removeAttribute('src');
+      }
+    }
+
+    function schedulePartnerCamHealthCheck() {
+      if (!state.partnerCamOn || !partnerConnected) return;
+      if (hasActiveWebrtcPartnerVideo() || hasFreshRelayPartnerVideo()) return;
+      if (partnerCamCheckTimer) return;
+      partnerCamCheckTimer = setTimeout(() => {
+        partnerCamCheckTimer = null;
+        if (state.partnerCamOn && partnerConnected && !hasActiveWebrtcPartnerVideo()) {
+          const pv = document.getElementById('partner-video');
+          if (pv && pv.srcObject) pv.play().catch(() => {});
+          sendSignal({ type: 'cam-request-relay' });
+        }
+      }, 2200);
+    }
+
     function updatePartnerVideoVisibility() {
       const pv = document.getElementById('partner-video');
+      const img = document.getElementById('partner-relay-img');
+      const badge = document.getElementById('partner-cam-mode-badge');
       if (!pv) return;
-      const hasLiveVideo = remoteCallStream && remoteCallStream.getVideoTracks().some(t => t.readyState === 'live' && t.enabled) && state.partnerCamOn;
-      if (hasLiveVideo) {
+
+      const webrtcLive = state.partnerCamOn && hasActiveWebrtcPartnerVideo();
+      const webrtcTrackUnmuted = state.partnerCamOn && remoteCallStream && remoteCallStream.getVideoTracks().some(t => t.readyState === 'live' && t.enabled && !t.muted);
+      const relayLive = state.partnerCamOn && !webrtcLive && hasFreshRelayPartnerVideo();
+
+      if (webrtcLive || webrtcTrackUnmuted) {
         pv.classList.remove('opacity-0');
         pv.classList.add('opacity-100');
+        if (img) img.classList.add('hidden');
+        if (badge) {
+          badge.classList.remove('hidden');
+          badge.textContent = 'LIVE · HD';
+          badge.style.color = '#22c55e';
+        }
+        if (webrtcLive) {
+          if (Date.now() - lastWebrtcOkSentAt > 3000) {
+            lastWebrtcOkSentAt = Date.now();
+            sendSignal({ type: 'cam-webrtc-ok' });
+          }
+        } else {
+          schedulePartnerCamHealthCheck();
+        }
+      } else if (relayLive) {
+        pv.classList.add('opacity-0');
+        pv.classList.remove('opacity-100');
+        if (img) img.classList.remove('hidden');
+        if (badge) {
+          badge.classList.remove('hidden');
+          badge.textContent = 'LIVE · 4G';
+          badge.style.color = '#22d3ee';
+        }
       } else {
         pv.classList.add('opacity-0');
         pv.classList.remove('opacity-100');
+        if (img) img.classList.add('hidden');
+        if (state.partnerCamOn && partnerConnected) {
+          if (badge) {
+            badge.classList.remove('hidden');
+            badge.textContent = 'Đang tải cam...';
+            badge.style.color = '#f59e0b';
+          }
+          schedulePartnerCamHealthCheck();
+        } else {
+          if (badge) badge.classList.add('hidden');
+          if (partnerCamSpotlight) setPartnerCamSpotlight(false, false);
+        }
+      }
+
+      if ((webrtcLive || relayLive) && !state.isStreaming && !state.isReceivingStream && !partnerCamSpotlight && !userManuallyCollapsedSpotlight) {
+        setPartnerCamSpotlight(true, false);
       }
     }
 
@@ -2556,6 +2756,7 @@
 
         state.isStreaming = true;
         state.isDemoStream = false;
+        setPartnerCamSpotlight(false, false);
         updateStreamUI();
         updateActiveSourceInspector();
 
@@ -2604,6 +2805,7 @@
       stopAllStreams(false);
       state.isStreaming = true;
       state.isDemoStream = true;
+      setPartnerCamSpotlight(false, false);
 
       const canvas = document.getElementById('demo-stream-canvas');
       canvas.classList.remove('hidden');
@@ -2826,6 +3028,18 @@
     let wssRelayOutGain = null;
     let wssRelayNextPlayTime = 0;
     let webrtcCallConnected = false;
+    let lastPartnerAudioTrackIds = '';
+    let lastPartnerVideoTrackIds = '';
+    let wssCamRelayTimer = null;
+    let wssCamCanvas = null;
+    let wssCamCtx = null;
+    let partnerRelayFrameAt = 0;
+    let partnerCamCheckTimer = null;
+    let partnerConfirmedWebrtcCam = false;
+    let partnerRequestedCamRelay = false;
+    let partnerCamSpotlight = false;
+    let userManuallyCollapsedSpotlight = false;
+    let lastWebrtcOkSentAt = 0;
 
     function unlockCallAudioPlayback() {
       ensureAudioCtx();
@@ -3010,6 +3224,63 @@
       } catch (e) {}
     }
 
+    function shouldRunWssCamRelay() {
+      if (!state.camOn || !mqttConnected || !partnerConnected) return false;
+      if (!localStream || !localStream.getVideoTracks().some(t => t.readyState === 'live')) return false;
+      return !state.inCall || !webrtcCallConnected || (partnerRequestedCamRelay && !partnerConfirmedWebrtcCam);
+    }
+
+    function stopWssCamRelay() {
+      if (wssCamRelayTimer) { clearInterval(wssCamRelayTimer); wssCamRelayTimer = null; }
+    }
+
+    function startWssCamRelay() {
+      if (wssCamRelayTimer || !shouldRunWssCamRelay()) return;
+      if (!wssCamCanvas) {
+        wssCamCanvas = document.createElement('canvas');
+        wssCamCtx = wssCamCanvas.getContext('2d');
+      }
+
+      const sendOneFrame = () => {
+        if (!shouldRunWssCamRelay()) { stopWssCamRelay(); return; }
+        if (document.hidden) return;
+        const lv = document.getElementById('local-video');
+        if (!lv || lv.readyState < 2 || lv.videoWidth === 0 || lv.videoHeight === 0) return;
+        try {
+          const scale = Math.min(1, 320 / Math.max(lv.videoWidth, lv.videoHeight));
+          const w = Math.max(64, Math.round(lv.videoWidth * scale));
+          const h = Math.max(64, Math.round(lv.videoHeight * scale));
+          wssCamCanvas.width = w;
+          wssCamCanvas.height = h;
+          wssCamCtx.drawImage(lv, 0, 0, w, h);
+          let data = wssCamCanvas.toDataURL('image/jpeg', 0.56);
+          if (data.length > 42000) {
+            data = wssCamCanvas.toDataURL('image/jpeg', 0.38);
+          }
+          sendSignal({ type: 'cam-frame', data, w, h });
+        } catch (e) {}
+      };
+
+      setTimeout(sendOneFrame, 120);
+      wssCamRelayTimer = setInterval(sendOneFrame, 260);
+    }
+
+    function evaluateWssCamRelay() {
+      if (shouldRunWssCamRelay()) startWssCamRelay();
+      else stopWssCamRelay();
+    }
+
+    function handleIncomingCamFrame(msg) {
+      if (!msg || typeof msg.data !== 'string' || !msg.data.startsWith('data:image/')) return;
+      const img = document.getElementById('partner-relay-img');
+      if (!img) return;
+      state.partnerCamOn = true;
+      partnerRelayFrameAt = Date.now();
+      if (partnerCamCheckTimer) { clearTimeout(partnerCamCheckTimer); partnerCamCheckTimer = null; }
+      img.src = msg.data;
+      updatePartnerVideoVisibility();
+    }
+
     function monitorCallIceConnection(pc, isCaller) {
       webrtcCallConnected = false;
       if (callIceFallbackTimer) { clearTimeout(callIceFallbackTimer); callIceFallbackTimer = null; }
@@ -3021,11 +3292,15 @@
         const st = pc.iceConnectionState;
         if (st === 'connected' || st === 'completed') {
           webrtcCallConnected = true;
+          partnerRequestedCamRelay = false;
           if (callIceFallbackTimer) { clearTimeout(callIceFallbackTimer); callIceFallbackTimer = null; }
           stopWssVoiceRelay();
+          evaluateWssCamRelay();
+          if (state.partnerCamOn) schedulePartnerCamHealthCheck();
           setCallAudioStatus('Đường tiếng: Đã thông (WebRTC P2P)', '#22c55e');
         } else if (st === 'failed' || st === 'disconnected') {
           webrtcCallConnected = false;
+          partnerConfirmedWebrtcCam = false;
           if (isCaller && !restartedOnce && state.inCall) {
             restartedOnce = true;
             setCallAudioStatus('Mạng 4G/NAT chặn P2P — Đang bật chế độ Relay...', '#f59e0b');
@@ -3033,21 +3308,25 @@
           } else if (state.inCall) {
             startWssVoiceRelay();
           }
+          evaluateWssCamRelay();
         }
       };
 
       pc.oniceconnectionstatechange = onState;
       pc.onconnectionstatechange = onState;
 
-      // If WebRTC P2P doesn't establish within 5.5s (strict 4G CGNAT), automatically turn on WSS Voice Relay!
+      // If WebRTC P2P doesn't establish within 5.5s (strict 4G CGNAT), automatically turn on WSS Voice & Cam Relay!
       callIceFallbackTimer = setTimeout(() => {
         if (pcCall === pc && state.inCall && !webrtcCallConnected) {
+          partnerConfirmedWebrtcCam = false;
           startWssVoiceRelay();
+          evaluateWssCamRelay();
         }
       }, 5500);
     }
 
     async function acquireCallMedia(wantVideo) {
+      const shouldGetVideo = !!wantVideo || !!state.camOn;
       if (localStream) {
         localStream.getTracks().forEach(t => t.stop());
         localStream = null;
@@ -3057,26 +3336,31 @@
         showToast('Trình duyệt không hỗ trợ Mic/Camera (cần mở qua HTTPS).', 'warn');
         localStream = createSilentAudioStream();
         updateLocalCamUI(false);
+        evaluateWssCamRelay();
         return localStream;
       }
 
       const audioSimple = { echoCancellation: true, noiseSuppression: true, autoGainControl: true };
       let acquired = null;
 
-      if (wantVideo) {
+      if (shouldGetVideo) {
         try {
           acquired = await navigator.mediaDevices.getUserMedia({ audio: buildAudioConstraints(), video: buildVideoConstraints() });
         } catch (e1) {
           try {
-            acquired = await navigator.mediaDevices.getUserMedia({ audio: audioSimple, video: true });
+            acquired = await navigator.mediaDevices.getUserMedia({ audio: buildAudioConstraints(), video: { facingMode: state.facingMode } });
           } catch (e2) {
             try {
-              acquired = await navigator.mediaDevices.getUserMedia({ audio: audioSimple, video: false });
-              showToast('Không tìm thấy Camera, đã tự chuyển sang gọi bằng Micro (vẫn thấy cam đối phương).', 'warn');
+              acquired = await navigator.mediaDevices.getUserMedia({ audio: audioSimple, video: true });
             } catch (e3) {
               try {
-                acquired = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
-              } catch (e4) {}
+                acquired = await navigator.mediaDevices.getUserMedia({ audio: audioSimple, video: false });
+                showToast('Không tìm thấy Camera, đã tự chuyển sang gọi bằng Micro (vẫn thấy cam đối phương).', 'warn');
+              } catch (e4) {
+                try {
+                  acquired = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+                } catch (e5) {}
+              }
             }
           }
         }
@@ -3106,6 +3390,7 @@
       localStream.getAudioTracks().forEach(t => { t.enabled = state.micOn; });
       const hasVid = localStream.getVideoTracks().length > 0;
       updateLocalCamUI(hasVid);
+      evaluateWssCamRelay();
       return localStream;
     }
 
@@ -3113,18 +3398,25 @@
       const videoEl = document.getElementById('local-video');
       const placeholder = document.getElementById('local-cam-placeholder');
       const icon = document.getElementById('icon-cam');
+      const btn = document.getElementById('btn-toggle-cam');
       state.camOn = !!camActive;
 
-      if (camActive && localStream && localStream.getVideoTracks().length) {
-        videoEl.srcObject = localStream;
+      const vTracks = (camActive && localStream) ? localStream.getVideoTracks().filter(t => t.readyState === 'live') : [];
+      if (vTracks.length) {
+        videoEl.srcObject = new MediaStream(vTracks);
+        videoEl.muted = true;
+        videoEl.playsInline = true;
+        videoEl.play().catch(() => {});
         videoEl.classList.remove('hidden');
         placeholder.classList.add('hidden');
         icon.setAttribute('data-lucide', 'video');
+        if (btn) btn.classList.add('bg-[#22c55e]/20', 'border-[#22c55e]', 'text-[#22c55e]');
       } else {
         videoEl.srcObject = null;
         videoEl.classList.add('hidden');
         placeholder.classList.remove('hidden');
         icon.setAttribute('data-lucide', 'video-off');
+        if (btn) btn.classList.remove('bg-[#22c55e]/20', 'border-[#22c55e]', 'text-[#22c55e]');
       }
       lucide.createIcons();
     }
@@ -3133,14 +3425,24 @@
       const next = typeof forceState === 'boolean' ? forceState : !state.camOn;
 
       if (!next) {
+        if (pcCall) {
+          const vt = getVideoTransceiver(pcCall);
+          if (vt && vt.sender) {
+            await vt.sender.replaceTrack(null).catch(() => {});
+          }
+        }
         if (localStream) {
           localStream.getVideoTracks().forEach(t => {
             t.stop();
             localStream.removeTrack(t);
           });
         }
+        stopWssCamRelay();
+        partnerConfirmedWebrtcCam = false;
+        partnerRequestedCamRelay = false;
         updateLocalCamUI(false);
         sendSignal({ type: 'cam-state', camOn: false });
+        publishPresence(true);
         return;
       }
 
@@ -3149,34 +3451,59 @@
         return;
       }
 
+      let camStream = null;
       try {
-        const camStream = await navigator.mediaDevices.getUserMedia({ video: buildVideoConstraints(), audio: false });
-        const newVideoTrack = camStream.getVideoTracks()[0];
-
-        if (!localStream) {
-          localStream = new MediaStream();
-        } else {
-          localStream.getVideoTracks().forEach(t => {
-            t.stop();
-            localStream.removeTrack(t);
-          });
-        }
-        localStream.addTrack(newVideoTrack);
-        updateLocalCamUI(true);
-        sendSignal({ type: 'cam-state', camOn: true });
-
-        if (state.inCall && pcCall) {
-          const videoSender = pcCall.getSenders().find(s => s.track && s.track.kind === 'video');
-          if (videoSender) {
-            await videoSender.replaceTrack(newVideoTrack);
-          } else {
-            // Upgrade voice call to video call seamlessly
-            await placeOutgoingAVCall(true);
+        camStream = await navigator.mediaDevices.getUserMedia({ video: buildVideoConstraints(), audio: false });
+      } catch (e1) {
+        try {
+          camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: state.facingMode }, audio: false });
+        } catch (e2) {
+          try {
+            camStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+          } catch (e3) {
+            showToast('Chưa được cấp quyền Camera hoặc máy không có webcam.', 'warn');
+            return;
           }
         }
-      } catch (e) {
-        showToast('Chưa được cấp quyền Camera hoặc máy không có webcam.', 'warn');
       }
+
+      const newVideoTrack = camStream.getVideoTracks()[0];
+      if (!newVideoTrack) {
+        showToast('Không lấy được tín hiệu từ Camera.', 'warn');
+        return;
+      }
+
+      if (!localStream) {
+        localStream = new MediaStream();
+      } else {
+        localStream.getVideoTracks().forEach(t => {
+          t.stop();
+          localStream.removeTrack(t);
+        });
+      }
+      localStream.addTrack(newVideoTrack);
+      updateLocalCamUI(true);
+      partnerConfirmedWebrtcCam = false;
+      sendSignal({ type: 'cam-state', camOn: true });
+      publishPresence(true);
+      scanRealDevices(false, true);
+
+      if (state.inCall && pcCall) {
+        const vt = getVideoTransceiver(pcCall);
+        if (vt && vt.sender) {
+          await vt.sender.replaceTrack(newVideoTrack).catch(() => {});
+          if (vt.currentDirection !== 'sendrecv' && vt.currentDirection !== 'sendonly') {
+            vt.direction = 'sendrecv';
+            await placeOutgoingAVCall(true);
+          }
+        } else {
+          await placeOutgoingAVCall(true);
+        }
+      } else if (partnerConnected) {
+        showToast('Đã bật camera và phát trực tiếp sang màn hình đối phương!', 'success');
+      }
+
+      evaluateWssCamRelay();
     }
 
     function setMicState(on) {
@@ -3203,12 +3530,15 @@
       remoteCallStream = stream;
       const vol = Number(document.getElementById('slider-voice-vol').value) / 100;
 
-      // 1. Dedicated <audio id="partner-audio"> for 100% reliable voice on Chrome + iOS Safari
+      // 1. Dedicated audio-only stream for <audio id="partner-audio"> (100% reliable voice on Chrome + iOS Safari)
       const pa = document.getElementById('partner-audio');
-      if (pa) {
-        if (pa.srcObject !== stream) {
+      const audioTracks = stream.getAudioTracks().filter(t => t.readyState === 'live');
+      const audioIds = audioTracks.map(t => t.id).sort().join(',');
+      if (pa && audioTracks.length) {
+        if (!pa.srcObject || lastPartnerAudioTrackIds !== audioIds) {
+          lastPartnerAudioTrackIds = audioIds;
           pa.src = '';
-          pa.srcObject = stream;
+          pa.srcObject = new MediaStream(audioTracks);
         }
         pa.muted = false;
         pa.volume = vol;
@@ -3223,16 +3553,30 @@
         }
       }
 
-      // 2. <video id="partner-video"> stays MUTED and renders only camera pixels (zero echo / zero Safari conflict)
+      // 2. Dedicated video-only stream for <video id="partner-video"> (forces fresh bind when video arrives mid-call)
       const pv = document.getElementById('partner-video');
-      if (pv) {
-        if (pv.srcObject !== stream) pv.srcObject = stream;
+      const videoTracks = stream.getVideoTracks().filter(t => t.readyState === 'live');
+      const videoIds = videoTracks.map(t => t.id).sort().join(',');
+      if (pv && videoTracks.length) {
+        if (!pv.srcObject || lastPartnerVideoTrackIds !== videoIds) {
+          lastPartnerVideoTrackIds = videoIds;
+          pv.srcObject = new MediaStream(videoTracks);
+          const onVideoEvent = () => {
+            if (pv.videoWidth > 0 && videoTracks.some(t => t.readyState === 'live' && !t.muted)) {
+              state.partnerCamOn = true;
+            }
+            updatePartnerVideoVisibility();
+          };
+          pv.onloadedmetadata = onVideoEvent;
+          pv.onloadeddata = onVideoEvent;
+          pv.onplaying = onVideoEvent;
+          pv.onresize = onVideoEvent;
+        }
         pv.muted = true;
+        pv.playsInline = true;
         pv.play().catch(() => {});
       }
 
-      const hasVideoTrack = stream.getVideoTracks().length > 0;
-      if (hasVideoTrack) state.partnerCamOn = true;
       updatePartnerVideoVisibility();
       startAudioDuckingMonitor();
     }
@@ -3240,19 +3584,50 @@
     async function placeOutgoingAVCall(isUpgrade = false) {
       if (!mqttConnected) return;
       const streamToSend = localStream || createSilentAudioStream();
+
+      // In-place renegotiation on existing healthy pcCall (never tear down audio mid-call!)
+      if (isUpgrade && pcCall && pcCall.signalingState === 'stable' && pcCall.connectionState !== 'failed' && pcCall.connectionState !== 'closed') {
+        try {
+          const vt = getVideoTransceiver(pcCall);
+          const localVideoTrack = streamToSend.getVideoTracks()[0] || null;
+          if (vt) {
+            vt.direction = 'sendrecv';
+            if (localVideoTrack && vt.sender) {
+              await vt.sender.replaceTrack(localVideoTrack).catch(() => {});
+            }
+          } else if (localVideoTrack) {
+            pcCall.addTrack(localVideoTrack, streamToSend);
+          } else {
+            pcCall.addTransceiver('video', { direction: 'sendrecv' });
+          }
+          const offer = await pcCall.createOffer();
+          await pcCall.setLocalDescription(enhanceSdp(offer, 'call'));
+          sendSignal({ type: 'call-offer', sdp: pcCall.localDescription, upgrade: true, camOn: state.camOn });
+          return;
+        } catch (e) {}
+      }
+
       closeCallPC();
 
       const pc = new RTCPeerConnection({ iceServers: getEffectiveIceServers(), iceCandidatePoolSize: 4 });
       pcCall = pc;
       const incomingStream = new MediaStream();
 
-      streamToSend.getTracks().forEach(track => pc.addTrack(track, streamToSend));
+      streamToSend.getAudioTracks().forEach(track => pc.addTrack(track, streamToSend));
+      const localVideoTracks = streamToSend.getVideoTracks();
+      if (localVideoTracks.length > 0) {
+        localVideoTracks.forEach(track => pc.addTrack(track, streamToSend));
+      } else {
+        // Pre-allocate sendrecv video transceiver so mid-call camera activation works instantaneously
+        pc.addTransceiver('video', { direction: 'sendrecv' });
+      }
 
       pc.ontrack = (ev) => {
         if (!incomingStream.getTracks().some(t => t.id === ev.track.id)) {
           incomingStream.addTrack(ev.track);
         }
         ev.track.onunmute = () => attachRemotePartnerCall(incomingStream);
+        ev.track.onmute = () => updatePartnerVideoVisibility();
         attachRemotePartnerCall(incomingStream);
       };
 
@@ -3265,28 +3640,49 @@
       monitorCallIceConnection(pc, true);
 
       try {
-        const offer = await pc.createOffer({ offerToReceiveAudio: true, offerToReceiveVideo: true });
+        const offer = await pc.createOffer();
         await pc.setLocalDescription(enhanceSdp(offer, 'call'));
-        sendSignal({ type: 'call-offer', sdp: pc.localDescription, upgrade: isUpgrade });
+        sendSignal({ type: 'call-offer', sdp: pc.localDescription, upgrade: false, camOn: state.camOn });
       } catch (e) {}
     }
 
-    async function handleIncomingCallOffer(sdp) {
+    async function handleIncomingCallOffer(sdp, isUpgrade = false) {
       if (!sdp) return;
+      const streamToSend = localStream || createSilentAudioStream();
+      const localAudioTrack = streamToSend.getAudioTracks()[0] || null;
+      const localVideoTrack = streamToSend.getVideoTracks()[0] || null;
+
+      // In-place renegotiation on existing pcCall
+      if (isUpgrade && pcCall && pcCall.signalingState !== 'closed' && pcCall.connectionState !== 'failed' && pcCall.connectionState !== 'closed') {
+        try {
+          await pcCall.setRemoteDescription(new RTCSessionDescription(sdp));
+          const vt = getVideoTransceiver(pcCall);
+          if (vt) {
+            vt.direction = 'sendrecv';
+            if (state.camOn && localVideoTrack && vt.sender && vt.sender.track !== localVideoTrack) {
+              await vt.sender.replaceTrack(localVideoTrack).catch(() => {});
+            }
+          }
+          await flushIceQueue(pcCall, pendingCallIce);
+          const answer = await pcCall.createAnswer();
+          await pcCall.setLocalDescription(enhanceSdp(answer, 'call'));
+          sendSignal({ type: 'call-answer', sdp: pcCall.localDescription, upgrade: true, camOn: state.camOn });
+          return;
+        } catch (e) {}
+      }
+
       closeCallPC();
 
       const pc = new RTCPeerConnection({ iceServers: getEffectiveIceServers(), iceCandidatePoolSize: 4 });
       pcCall = pc;
       const incomingStream = new MediaStream();
 
-      const streamToSend = localStream || createSilentAudioStream();
-      streamToSend.getTracks().forEach(track => pc.addTrack(track, streamToSend));
-
       pc.ontrack = (ev) => {
         if (!incomingStream.getTracks().some(t => t.id === ev.track.id)) {
           incomingStream.addTrack(ev.track);
         }
         ev.track.onunmute = () => attachRemotePartnerCall(incomingStream);
+        ev.track.onmute = () => updatePartnerVideoVisibility();
         attachRemotePartnerCall(incomingStream);
       };
 
@@ -3300,10 +3696,29 @@
 
       try {
         await pc.setRemoteDescription(new RTCSessionDescription(sdp));
+        const transceivers = pc.getTransceivers();
+        const at = transceivers.find(t => t.receiver && t.receiver.track && t.receiver.track.kind === 'audio');
+        if (at && localAudioTrack) {
+          at.direction = 'sendrecv';
+          await at.sender.replaceTrack(localAudioTrack).catch(() => {});
+        } else if (localAudioTrack) {
+          pc.addTrack(localAudioTrack, streamToSend);
+        }
+
+        const vt = transceivers.find(t => t.receiver && t.receiver.track && t.receiver.track.kind === 'video');
+        if (vt) {
+          vt.direction = 'sendrecv';
+          if (localVideoTrack) {
+            await vt.sender.replaceTrack(localVideoTrack).catch(() => {});
+          }
+        } else if (localVideoTrack) {
+          pc.addTrack(localVideoTrack, streamToSend);
+        }
+
         await flushIceQueue(pc, pendingCallIce);
         const answer = await pc.createAnswer();
         await pc.setLocalDescription(enhanceSdp(answer, 'call'));
-        sendSignal({ type: 'call-answer', sdp: pc.localDescription });
+        sendSignal({ type: 'call-answer', sdp: pc.localDescription, upgrade: false, camOn: state.camOn });
       } catch (e) {}
     }
 
@@ -3340,6 +3755,14 @@
       }
       if (callIceFallbackTimer) { clearTimeout(callIceFallbackTimer); callIceFallbackTimer = null; }
       webrtcCallConnected = false;
+      partnerConfirmedWebrtcCam = false;
+      partnerRequestedCamRelay = false;
+      userManuallyCollapsedSpotlight = false;
+      lastPartnerAudioTrackIds = '';
+      lastPartnerVideoTrackIds = '';
+      stopWssCamRelay();
+      clearPartnerRelayImage();
+      setPartnerCamSpotlight(false, false);
       stopWssVoiceRelay();
       stopLiveCallMicMeter();
       stopAudioDuckingMonitor();
@@ -4182,8 +4605,15 @@ self.addEventListener('notificationclick', (event) => {
       document.getElementById('btn-toggle-cam').addEventListener('click', () => toggleCamera());
       document.getElementById('btn-flip-cam').addEventListener('click', () => {
         state.facingMode = state.facingMode === 'user' ? 'environment' : 'user';
+        state.selectedCamId = 'default';
+        syncAudioSelectValues();
         if (state.camOn) toggleCamera(true);
         showToast(state.facingMode === 'user' ? 'Đã chuyển sang Camera trước.' : 'Đã chuyển sang Camera sau.', 'info');
+      });
+      document.getElementById('partner-cam-box')?.addEventListener('click', () => togglePartnerCamSpotlight());
+      document.getElementById('btn-expand-partner-cam')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        togglePartnerCamSpotlight();
       });
       document.getElementById('btn-nudge').addEventListener('click', () => {
         safeVibrate([120, 60, 120]);
@@ -4276,15 +4706,31 @@ self.addEventListener('notificationclick', (event) => {
         });
       }
 
+      const btnRetryCam = document.getElementById('btn-retry-call-cam');
+      if (btnRetryCam) {
+        btnRetryCam.addEventListener('click', () => {
+          lastPartnerVideoTrackIds = '';
+          if (remoteCallStream) {
+            attachRemotePartnerCall(remoteCallStream);
+          }
+          const pv = document.getElementById('partner-video');
+          if (pv && pv.srcObject) pv.play().catch(() => {});
+          sendSignal({ type: 'cam-request-relay' });
+          if (state.camOn) {
+            sendSignal({ type: 'cam-state', camOn: true });
+            evaluateWssCamRelay();
+          }
+          showToast('Đã yêu cầu làm mới hình ảnh camera đối phương!', 'success');
+        });
+      }
+
       const btnRetryAudio = document.getElementById('btn-retry-call-audio');
       if (btnRetryAudio) {
         btnRetryAudio.addEventListener('click', async () => {
           unlockCallAudioPlayback();
-          const pa = document.getElementById('partner-audio');
-          if (pa && remoteCallStream) {
-            pa.srcObject = remoteCallStream;
-            pa.muted = false;
-            pa.play().catch(() => {});
+          lastPartnerAudioTrackIds = '';
+          if (remoteCallStream) {
+            attachRemotePartnerCall(remoteCallStream);
           }
           if (state.inCall && !webrtcCallConnected) {
             startWssVoiceRelay();
@@ -4863,7 +5309,11 @@ self.addEventListener('notificationclick', (event) => {
       safeVibrate,
       togglePrivacyBlur,
       captureSnapshot,
-      startDemoStream
+      startDemoStream,
+      toggleCamera,
+      updatePartnerVideoVisibility,
+      evaluateWssCamRelay,
+      setPartnerCamSpotlight
     };
 
     // ==================== BOOTSTRAP ====================
