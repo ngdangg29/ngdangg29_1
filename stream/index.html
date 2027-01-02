@@ -541,6 +541,28 @@
               <input type="range" id="slider-voice-vol" min="0" max="100" value="100" class="w-full" />
             </div>
 
+            <!-- Quick Headset / Mic / Speaker Selector (synced 2-way with Tab 2) -->
+            <div id="quick-audio-io-bar" class="md:col-span-2 pt-3 border-t border-[#312d36] grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="flex flex-col gap-1.5 min-w-0">
+                <div class="flex items-center justify-between gap-2">
+                  <label for="quick-select-mic" class="text-xs font-medium text-[#a69fb0] truncate">🎙️ Đầu vào Micro (Tai nghe / Mic)</label>
+                  <button type="button" id="btn-quick-scan-audio" class="btn-interactive text-xs font-semibold text-[#f4647b] hover:text-[#ff7a8f] shrink-0">Quét tai nghe</button>
+                </div>
+                <select id="quick-select-mic" class="w-full bg-[#121113] border border-[#312d36] rounded-xl px-3 py-2 text-xs text-white focus:border-[#f4647b] outline-none truncate">
+                  <option value="default">Mặc định hệ thống (Bấm Quét tai nghe)</option>
+                </select>
+              </div>
+              <div class="flex flex-col gap-1.5 min-w-0">
+                <div class="flex items-center justify-between gap-2">
+                  <label for="quick-select-speaker" class="text-xs font-medium text-[#a69fb0] truncate">🎧 Đầu ra Tai nghe / Loa</label>
+                  <button type="button" id="btn-quick-test-speaker" class="btn-interactive text-xs font-semibold text-[#22c55e] hover:text-[#4ade80] shrink-0">Thử loa</button>
+                </div>
+                <select id="quick-select-speaker" class="w-full bg-[#121113] border border-[#312d36] rounded-xl px-3 py-2 text-xs text-white focus:border-[#f4647b] outline-none truncate">
+                  <option value="default">Loa / Tai nghe mặc định hệ thống</option>
+                </select>
+              </div>
+            </div>
+
             <div class="md:col-span-2 pt-3 border-t border-[#312d36] flex flex-wrap items-center justify-between gap-3">
               <div class="flex items-center gap-2">
                 <i data-lucide="timer" class="w-4 h-4 text-[#f59e0b]"></i>
@@ -724,14 +746,13 @@
               <span>Quét thiết bị thật</span>
             </button>
           </div>
+          <p id="device-scan-status" class="text-xs text-[#a69fb0] -mt-2">Bấm "Quét thiết bị thật" (và cho phép quyền Micro) để hiển thị đúng tên tai nghe, mic và loa trên máy.</p>
 
           <div class="space-y-4">
             <div>
               <label for="select-mic" class="block t-sm font-medium text-[#f5f3f7] mb-1.5">Micro (Đầu vào âm thanh)</label>
               <select id="select-mic" class="w-full bg-[#121113] border border-[#312d36] rounded-xl px-3.5 py-2.5 t-sm text-white focus:border-[#f4647b] outline-none">
-                <option value="default">Mặc định hệ thống (Microphone PC / iPhone)</option>
-                <option value="usb-mic">HyperX QuadCast / USB Mic (Mẫu)</option>
-                <option value="airpods-mic">Tai nghe Bluetooth / AirPods (Mẫu)</option>
+                <option value="default">Mặc định hệ thống (Bấm Quét để hiện tên tai nghe/mic)</option>
               </select>
               <div class="mt-2.5 flex items-center gap-3">
                 <button type="button" id="btn-test-mic" class="btn-interactive px-3 py-1.5 rounded-lg bg-[#242128] hover:bg-[#312d36] text-[#f5f3f7] t-sm border border-[#312d36] shrink-0">
@@ -746,9 +767,7 @@
             <div>
               <label for="select-cam" class="block t-sm font-medium text-[#f5f3f7] mb-1.5">Camera (Đầu vào hình ảnh)</label>
               <select id="select-cam" class="w-full bg-[#121113] border border-[#312d36] rounded-xl px-3.5 py-2.5 t-sm text-white focus:border-[#f4647b] outline-none">
-                <option value="default">Camera mặc định (Webcam PC / Camera trước iPhone)</option>
-                <option value="cam-back">Camera sau iPhone (Góc rộng)</option>
-                <option value="obs-vcam">OBS Virtual Camera (Mẫu)</option>
+                <option value="default">Camera mặc định hệ thống</option>
               </select>
             </div>
 
@@ -760,9 +779,7 @@
                 </button>
               </div>
               <select id="select-speaker" class="w-full bg-[#121113] border border-[#312d36] rounded-xl px-3.5 py-2.5 t-sm text-white focus:border-[#f4647b] outline-none">
-                <option value="default">Loa mặc định hệ thống</option>
-                <option value="headset-out">Tai nghe Gaming / AirPods (Mẫu)</option>
-                <option value="monitor-out">Loa màn hình / Loa ngoài (Mẫu)</option>
+                <option value="default">Loa / Tai nghe mặc định hệ thống</option>
               </select>
               <p id="sinkid-note" class="t-sm text-[#a69fb0] mt-1.5">
                 Trên Chrome/Edge PC, app chuyển thẳng đầu ra qua API setSinkId. Trên iPhone Safari, hệ điều hành quản lý chuyển loa ngoài và AirPods tại Trung tâm điều khiển.
@@ -1262,6 +1279,9 @@
       facingMode: 'user',
       pipPosition: 0,
       selectedRingtone: 'heartbeat',
+      selectedMicId: 'default',
+      selectedSpeakerId: 'default',
+      selectedCamId: 'default',
       customRingtoneUrl: null,
       customRingtoneName: '',
       ringtoneVolume: 0.85,
@@ -1383,11 +1403,18 @@
 
     // ==================== WEB AUDIO ENGINE ====================
     function ensureAudioCtx() {
+      let created = false;
       if (!audioCtx) {
         const Ctx = window.AudioContext || window.webkitAudioContext;
-        if (Ctx) audioCtx = new Ctx();
+        if (Ctx) {
+          audioCtx = new Ctx();
+          created = true;
+        }
       }
       if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      if (created && audioCtx && typeof audioCtx.setSinkId === 'function' && state.selectedSpeakerId && state.selectedSpeakerId !== 'default') {
+        audioCtx.setSinkId(state.selectedSpeakerId).catch(() => {});
+      }
       return audioCtx;
     }
 
@@ -1438,9 +1465,30 @@
       updateRingtonePreviewBtn();
     }
 
-    function playSpeakerTestChime() {
+    async function playSpeakerTestChime() {
+      await applyAudioOutputDevice(state.selectedSpeakerId, false);
       const ctx = ensureAudioCtx();
       if (!ctx) return;
+
+      const supportsAudioCtxSink = typeof ctx.setSinkId === 'function';
+      const targetSink = (!state.selectedSpeakerId || state.selectedSpeakerId === 'default') ? '' : state.selectedSpeakerId;
+      let dest = null;
+      let tempAudio = null;
+
+      if (!supportsAudioCtxSink && targetSink && typeof HTMLAudioElement !== 'undefined' && typeof HTMLAudioElement.prototype.setSinkId === 'function') {
+        try {
+          dest = ctx.createMediaStreamDestination();
+          tempAudio = new Audio();
+          tempAudio.srcObject = dest.stream;
+          await tempAudio.setSinkId(targetSink);
+          tempAudio.play().catch(() => {});
+        } catch (e) {
+          dest = null;
+          tempAudio = null;
+        }
+      }
+
+      const outNode = dest || ctx.destination;
       const now = ctx.currentTime;
       [440, 554.37, 659.25].forEach((f, i) => {
         const osc = ctx.createOscillator();
@@ -1451,11 +1499,19 @@
         g.gain.exponentialRampToValueAtTime(0.2, now + i * 0.14 + 0.02);
         g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.14 + 0.18);
         osc.connect(g);
-        g.connect(ctx.destination);
+        g.connect(outNode);
         osc.start(now + i * 0.14);
         osc.stop(now + i * 0.14 + 0.2);
       });
-      showToast('Đã phát âm kiểm tra ra thiết bị loa đang chọn.', 'success');
+
+      if (tempAudio) {
+        setTimeout(() => {
+          try { tempAudio.pause(); tempAudio.srcObject = null; } catch (e) {}
+        }, 900);
+      }
+
+      const label = getSelectedOptionLabel('select-speaker') || 'Loa mặc định hệ thống';
+      showToast(`🔊 Đã phát âm kiểm tra ra: ${label}`, 'success');
     }
 
     // ==================== NAVIGATION & ROLE ====================
@@ -1478,6 +1534,9 @@
           : 'nav-tab-mobile btn-interactive px-3 py-2 rounded-lg t-sm font-medium text-[#a69fb0] bg-[#242128] text-left';
       });
       document.getElementById('mobile-nav').classList.add('hidden');
+      if (tabName === 'devices') {
+        scanRealDevices(false, true);
+      }
     }
 
     function setRole(role, shouldReconnect = false) {
@@ -2272,6 +2331,7 @@
       videoEl.muted = false;
       videoEl.volume = vol;
       videoEl.classList.remove('hidden');
+      applyAudioOutputDevice(state.selectedSpeakerId, false);
       document.getElementById('demo-stream-canvas').classList.add('hidden');
       document.getElementById('stream-idle-overlay').classList.add('hidden');
       document.getElementById('stream-telemetry-bar').classList.remove('hidden');
@@ -2733,19 +2793,22 @@
       draw();
     }
 
-    function buildAudioConstraints() {
-      const micId = document.getElementById('select-mic').value;
-      return {
-        deviceId: micId && micId !== 'default' && !micId.includes('mic') ? { exact: micId } : undefined,
+    function buildAudioConstraints(overrideMicId) {
+      const micId = overrideMicId ?? state.selectedMicId ?? document.getElementById('select-mic')?.value;
+      const base = {
         echoCancellation: document.getElementById('toggle-aec').checked,
         noiseSuppression: document.getElementById('toggle-ns').checked,
         autoGainControl: document.getElementById('toggle-agc').checked
       };
+      if (micId && micId !== 'default') {
+        base.deviceId = { exact: micId };
+      }
+      return base;
     }
 
     function buildVideoConstraints() {
-      const camId = document.getElementById('select-cam').value;
-      return camId && camId !== 'default' && !camId.includes('obs') && !camId.includes('cam-back')
+      const camId = state.selectedCamId || document.getElementById('select-cam')?.value;
+      return camId && camId !== 'default'
         ? { deviceId: { exact: camId }, width: { ideal: 640 }, height: { ideal: 480 } }
         : { facingMode: state.facingMode, width: { ideal: 640 }, height: { ideal: 480 } };
     }
@@ -3033,6 +3096,7 @@
 
       if (acquired) {
         localStream = acquired;
+        scanRealDevices(false, true);
       } else {
         localStream = createSilentAudioStream();
         showToast('⚠️ Chưa cấp quyền Micro! Hãy cho phép Micro trên trình duyệt để người yêu nghe được bạn nói.', 'warn');
@@ -3148,6 +3212,7 @@
         }
         pa.muted = false;
         pa.volume = vol;
+        applyAudioOutputDevice(state.selectedSpeakerId, false);
         const pAudio = pa.play();
         if (pAudio && typeof pAudio.catch === 'function') {
           pAudio.catch(() => {
@@ -3504,28 +3569,240 @@
       }
     }
 
-    // ==================== DEVICE ENUMERATION & MIC METER ====================
-    async function scanRealDevices() {
+    // ==================== DEVICE ENUMERATION, HEADSET HOT-SWAP & MIC METER ====================
+    let deviceChangeDebounce = null;
+
+    function getSelectedOptionLabel(selectId) {
+      const el = document.getElementById(selectId);
+      if (!el || el.selectedIndex < 0) return '';
+      return (el.options[el.selectedIndex]?.text || '').trim();
+    }
+
+    function updateSinkIdSupportNote() {
+      const note = document.getElementById('sinkid-note');
+      if (!note) return;
+      const supported = typeof HTMLMediaElement !== 'undefined' && typeof HTMLMediaElement.prototype.setSinkId === 'function';
+      if (supported) {
+        note.textContent = '✅ Trình duyệt hỗ trợ chuyển trực tiếp cổng Tai nghe / Loa (setSinkId) cho cả giọng nói, phim/game và âm thử loa.';
+        note.className = 't-sm text-[#22c55e] mt-1.5';
+      } else {
+        note.textContent = 'Trên iPhone Safari, hệ điều hành quản lý chuyển loa ngoài và AirPods tại Trung tâm điều khiển (vẫn chọn được Micro tai nghe).';
+        note.className = 't-sm text-[#a69fb0] mt-1.5';
+      }
+    }
+
+    function syncAudioSelectValues() {
+      const mId = state.selectedMicId || 'default';
+      const sId = state.selectedSpeakerId || 'default';
+      const cId = state.selectedCamId || 'default';
+      ['select-mic', 'quick-select-mic'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el && Array.from(el.options).some(o => o.value === mId)) el.value = mId;
+      });
+      ['select-speaker', 'quick-select-speaker'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el && Array.from(el.options).some(o => o.value === sId)) el.value = sId;
+      });
+      const camEl = document.getElementById('select-cam');
+      if (camEl && Array.from(camEl.options).some(o => o.value === cId)) camEl.value = cId;
+    }
+
+    async function scanRealDevices(requestPermission = true, silent = false) {
+      updateSinkIdSupportNote();
       if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) {
-        showToast('Trình duyệt không hỗ trợ quét thiết bị trực tiếp.', 'warn');
+        if (!silent) showToast('Trình duyệt không hỗ trợ quét thiết bị trực tiếp.', 'warn');
         return;
       }
+
+      const statusEl = document.getElementById('device-scan-status');
       try {
-        const temp = await navigator.mediaDevices.getUserMedia({ audio: true, video: false }).catch(() => null);
+        if (requestPermission) {
+          const temp = await navigator.mediaDevices.getUserMedia({ audio: true, video: false }).catch(() => null);
+          if (temp) temp.getTracks().forEach(t => t.stop());
+        }
+
         const devices = await navigator.mediaDevices.enumerateDevices();
-        if (temp) temp.getTracks().forEach(t => t.stop());
+        const mics = devices.filter(d => d.kind === 'audioinput' && d.deviceId);
+        const cams = devices.filter(d => d.kind === 'videoinput' && d.deviceId);
+        const spks = devices.filter(d => d.kind === 'audiooutput' && d.deviceId);
 
-        const mics = devices.filter(d => d.kind === 'audioinput');
-        const cams = devices.filter(d => d.kind === 'videoinput');
-        const spks = devices.filter(d => d.kind === 'audiooutput');
+        const hasLabels = mics.some(d => d.label) || spks.some(d => d.label);
 
-        if (mics.length) document.getElementById('select-mic').innerHTML = mics.map((d, i) => `<option value="${d.deviceId}">${d.label || 'Micro ' + (i + 1)}</option>`).join('');
-        if (cams.length) document.getElementById('select-cam').innerHTML = cams.map((d, i) => `<option value="${d.deviceId}">${d.label || 'Camera ' + (i + 1)}</option>`).join('');
-        if (spks.length) document.getElementById('select-speaker').innerHTML = spks.map((d, i) => `<option value="${d.deviceId}">${d.label || 'Loa ' + (i + 1)}</option>`).join('');
+        const formatOpt = (d, prefix, i) => {
+          const rawLabel = (d.label || '').trim();
+          const safeText = rawLabel
+            ? rawLabel.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+            : `${prefix} ${i + 1}`;
+          const isDefault = d.deviceId === 'default';
+          const disp = isDefault ? `Mặc định (${safeText})` : safeText;
+          return `<option value="${d.deviceId.replace(/"/g, '&quot;')}">${disp}</option>`;
+        };
 
-        showToast(`Đã quét thấy ${mics.length} Micro, ${cams.length} Camera, ${spks.length} Loa.`, 'success');
+        const micOptions = mics.length
+          ? `<option value="default">Mặc định hệ thống</option>` + mics.filter(d => d.deviceId !== 'default').map((d, i) => formatOpt(d, 'Micro', i)).join('')
+          : `<option value="default">Mặc định hệ thống (Bấm Quét tai nghe)</option>`;
+
+        const spkOptions = spks.length
+          ? `<option value="default">Loa / Tai nghe mặc định hệ thống</option>` + spks.filter(d => d.deviceId !== 'default').map((d, i) => formatOpt(d, 'Tai nghe / Loa', i)).join('')
+          : `<option value="default">Loa / Tai nghe mặc định hệ thống</option>`;
+
+        const camOptions = cams.length
+          ? `<option value="default">Camera mặc định hệ thống</option>` + cams.filter(d => d.deviceId !== 'default').map((d, i) => formatOpt(d, 'Camera', i)).join('')
+          : `<option value="default">Camera mặc định hệ thống</option>`;
+
+        ['select-mic', 'quick-select-mic'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.innerHTML = micOptions;
+        });
+        ['select-speaker', 'quick-select-speaker'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.innerHTML = spkOptions;
+        });
+        const camEl = document.getElementById('select-cam');
+        if (camEl) camEl.innerHTML = camOptions;
+
+        // Preserve user-selected devices if still connected
+        if (!mics.some(d => d.deviceId === state.selectedMicId) && state.selectedMicId !== 'default') {
+          state.selectedMicId = 'default';
+        }
+        if (!spks.some(d => d.deviceId === state.selectedSpeakerId) && state.selectedSpeakerId !== 'default') {
+          state.selectedSpeakerId = 'default';
+        }
+        if (!cams.some(d => d.deviceId === state.selectedCamId) && state.selectedCamId !== 'default') {
+          state.selectedCamId = 'default';
+        }
+        syncAudioSelectValues();
+
+        if (statusEl) {
+          if (hasLabels) {
+            statusEl.textContent = `✅ Đã tìm thấy ${mics.length} Micro, ${spks.length} Tai nghe/Loa, ${cams.length} Camera thật.`;
+            statusEl.className = 'text-xs text-[#22c55e] -mt-2';
+          } else {
+            statusEl.textContent = `Tìm thấy ${mics.length} Micro, ${spks.length} Loa. Bấm "Quét thiết bị thật" và cho phép Micro để hiện đúng tên tai nghe.`;
+            statusEl.className = 'text-xs text-[#f59e0b] -mt-2';
+          }
+        }
+
+        await applyAudioOutputDevice(state.selectedSpeakerId, false);
+
+        if (!silent) {
+          showToast(
+            hasLabels
+              ? `Đã cập nhật: ${mics.length} Micro, ${spks.length} Tai nghe/Loa, ${cams.length} Camera.`
+              : 'Hãy bấm "Cho phép Micro" trên trình duyệt để hiện tên tai nghe/mic thật.',
+            hasLabels ? 'success' : 'warn'
+          );
+        }
       } catch (e) {
-        showToast('Không thể quét thiết bị thật do quyền trình duyệt.', 'warn');
+        if (!silent) showToast('Không thể quét thiết bị thật do quyền trình duyệt.', 'warn');
+      }
+    }
+
+    async function switchActiveMic(deviceId, notify = true) {
+      state.selectedMicId = deviceId || 'default';
+      syncAudioSelectValues();
+      saveAllPreferences();
+
+      const micLabel = getSelectedOptionLabel('select-mic') || getSelectedOptionLabel('quick-select-mic') || 'Micro mặc định';
+
+      // If currently testing mic, restart test with the new mic
+      if (state.isTestingMic) {
+        await toggleMicTest();
+        await toggleMicTest();
+      }
+
+      // Hot-swap mic live mid-call without dropping the connection!
+      if ((state.inCall || state.isRingingOutgoing) && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+        try {
+          let newMicStream = null;
+          try {
+            newMicStream = await navigator.mediaDevices.getUserMedia({ audio: buildAudioConstraints(state.selectedMicId), video: false });
+          } catch (e1) {
+            const fallbackAudio = {
+              echoCancellation: document.getElementById('toggle-aec').checked,
+              noiseSuppression: document.getElementById('toggle-ns').checked,
+              autoGainControl: document.getElementById('toggle-agc').checked
+            };
+            if (state.selectedMicId !== 'default') fallbackAudio.deviceId = { ideal: state.selectedMicId };
+            newMicStream = await navigator.mediaDevices.getUserMedia({ audio: fallbackAudio, video: false });
+          }
+
+          const newTrack = newMicStream.getAudioTracks()[0];
+          if (newTrack) {
+            newTrack.enabled = state.micOn;
+            if (!localStream) localStream = new MediaStream();
+            localStream.getAudioTracks().forEach(oldTrack => {
+              oldTrack.stop();
+              localStream.removeTrack(oldTrack);
+            });
+            localStream.addTrack(newTrack);
+
+            if (pcCall) {
+              const audioSender = pcCall.getSenders().find(s => s.track && s.track.kind === 'audio');
+              if (audioSender) {
+                await audioSender.replaceTrack(newTrack).catch(() => {});
+              }
+            }
+            startLiveCallMicMeter();
+            if (wssRelayActive) {
+              stopWssVoiceRelay();
+              startWssVoiceRelay();
+            }
+            if (window.DoiTaPro && typeof window.DoiTaPro.onMicTrackChanged === 'function') {
+              try { window.DoiTaPro.onMicTrackChanged(newTrack); } catch (e) {}
+            }
+          }
+        } catch (err) {
+          if (notify) showToast('Không thể chuyển Micro này (có thể tai nghe vừa ngắt kết nối).', 'warn');
+          return;
+        }
+      }
+
+      if (notify) showToast(`🎙️ Đã chuyển Micro đầu vào sang: ${micLabel}`, 'success');
+    }
+
+    async function applyAudioOutputDevice(sinkId, notify = true) {
+      state.selectedSpeakerId = sinkId || 'default';
+      syncAudioSelectValues();
+      saveAllPreferences();
+
+      const targetSink = (!state.selectedSpeakerId || state.selectedSpeakerId === 'default') ? '' : state.selectedSpeakerId;
+      const targets = [
+        document.getElementById('partner-audio'),
+        document.getElementById('screen-video'),
+        customAudioEl,
+        musicHtmlAudio
+      ];
+
+      let appliedAny = false;
+      let hadSetSink = false;
+      for (const el of targets) {
+        if (el && typeof el.setSinkId === 'function') {
+          hadSetSink = true;
+          try {
+            await el.setSinkId(targetSink);
+            appliedAny = true;
+          } catch (e) {}
+        }
+      }
+
+      if (audioCtx && typeof audioCtx.setSinkId === 'function') {
+        hadSetSink = true;
+        try {
+          await audioCtx.setSinkId(targetSink);
+          appliedAny = true;
+        } catch (e) {}
+      }
+
+      if (notify) {
+        const spkLabel = getSelectedOptionLabel('select-speaker') || getSelectedOptionLabel('quick-select-speaker') || 'Loa / Tai nghe mặc định';
+        if (appliedAny) {
+          showToast(`🎧 Đã chuyển đầu ra âm thanh sang: ${spkLabel}`, 'success');
+        } else if (!hadSetSink) {
+          showToast('Trình duyệt này không hỗ trợ đổi loa trong web — hãy chọn tai nghe tại Cài đặt hệ thống / Trung tâm điều khiển.', 'info');
+        } else {
+          showToast(`Đã lưu lựa chọn đầu ra: ${spkLabel} (bấm Quét tai nghe nếu không thấy tiếng).`, 'warn');
+        }
       }
     }
 
@@ -3535,7 +3812,7 @@
       if (state.isTestingMic) {
         state.isTestingMic = false;
         if (micMeterFrame) cancelAnimationFrame(micMeterFrame);
-        if (micTestStream) micTestStream.getTracks().forEach(t => t.stop());
+        if (micTestStream) { micTestStream.getTracks().forEach(t => t.stop()); micTestStream = null; }
         bar.style.width = '0%';
         btn.textContent = 'Kiểm tra Mic';
         return;
@@ -3545,15 +3822,10 @@
       btn.textContent = 'Dừng đo Mic';
 
       try {
-        const micId = document.getElementById('select-mic').value;
         micTestStream = await navigator.mediaDevices.getUserMedia({
-          audio: {
-            deviceId: micId && micId !== 'default' && !micId.includes('mic') ? { exact: micId } : undefined,
-            echoCancellation: document.getElementById('toggle-aec').checked,
-            noiseSuppression: document.getElementById('toggle-ns').checked,
-            autoGainControl: document.getElementById('toggle-agc').checked
-          }
+          audio: buildAudioConstraints(state.selectedMicId)
         });
+        scanRealDevices(false, true);
         const ctx = ensureAudioCtx();
         const src = ctx.createMediaStreamSource(micTestStream);
         const analyser = ctx.createAnalyser();
@@ -3578,7 +3850,7 @@
           micMeterFrame = requestAnimationFrame(simTick);
         }
         simTick();
-        showToast('Đang chạy thanh đo mô phỏng (cấp quyền Micro khi mở trực tiếp trên HTTPS).', 'info');
+        showToast('Đang chạy thanh đo mô phỏng (hãy cấp quyền Micro để đo mic tai nghe thật).', 'info');
       }
     }
 
@@ -4098,21 +4370,31 @@ self.addEventListener('notificationclick', (event) => {
         sendSignal({ type: 'watchlist-sync', watchlist: state.watchlist });
       });
 
-      // Devices & Ringtone
-      document.getElementById('btn-scan-devices').addEventListener('click', scanRealDevices);
+      // Devices & Ringtone (Tab 2 + Quick Audio I/O Bar on Tab 1)
+      document.getElementById('btn-scan-devices').addEventListener('click', () => scanRealDevices(true, false));
+      document.getElementById('btn-quick-scan-audio')?.addEventListener('click', () => scanRealDevices(true, false));
       document.getElementById('btn-test-mic').addEventListener('click', toggleMicTest);
       document.getElementById('btn-test-speaker').addEventListener('click', playSpeakerTestChime);
-      document.getElementById('select-speaker').addEventListener('change', async (e) => {
-        const sinkId = e.target.value;
-        const targets = [document.getElementById('screen-video'), document.getElementById('partner-audio')];
-        let applied = false;
-        for (const el of targets) {
-          if (el && typeof el.setSinkId === 'function' && sinkId !== 'default' && !sinkId.includes('-out')) {
-            try { await el.setSinkId(sinkId); applied = true; } catch (err) {}
-          }
-        }
-        showToast(applied ? 'Đã chuyển thiết bị âm thanh đầu ra thành công.' : 'Đã chọn thiết bị đầu ra âm thanh.', applied ? 'success' : 'info');
+      document.getElementById('btn-quick-test-speaker')?.addEventListener('click', playSpeakerTestChime);
+
+      document.getElementById('select-mic').addEventListener('change', (e) => switchActiveMic(e.target.value, true));
+      document.getElementById('quick-select-mic')?.addEventListener('change', (e) => switchActiveMic(e.target.value, true));
+
+      document.getElementById('select-speaker').addEventListener('change', (e) => applyAudioOutputDevice(e.target.value, true));
+      document.getElementById('quick-select-speaker')?.addEventListener('change', (e) => applyAudioOutputDevice(e.target.value, true));
+
+      document.getElementById('select-cam').addEventListener('change', (e) => {
+        state.selectedCamId = e.target.value || 'default';
+        saveAllPreferences();
+        if (state.camOn) toggleCamera(true);
       });
+
+      if (navigator.mediaDevices && typeof navigator.mediaDevices.addEventListener === 'function') {
+        navigator.mediaDevices.addEventListener('devicechange', () => {
+          if (deviceChangeDebounce) clearTimeout(deviceChangeDebounce);
+          deviceChangeDebounce = setTimeout(() => scanRealDevices(false, false), 400);
+        });
+      }
 
       document.getElementById('btn-preview-ringtone').addEventListener('click', () => {
         if (state.isPreviewingRingtone) stopRingtoneLoop();
@@ -4456,7 +4738,10 @@ self.addEventListener('notificationclick', (event) => {
           ns: document.getElementById('toggle-ns')?.checked,
           agc: document.getElementById('toggle-agc')?.checked,
           streamVol: document.getElementById('slider-stream-vol')?.value,
-          voiceVol: document.getElementById('slider-voice-vol')?.value
+          voiceVol: document.getElementById('slider-voice-vol')?.value,
+          selectedMicId: state.selectedMicId || 'default',
+          selectedSpeakerId: state.selectedSpeakerId || 'default',
+          selectedCamId: state.selectedCamId || 'default'
         };
         localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
       } catch (e) {}
@@ -4488,6 +4773,9 @@ self.addEventListener('notificationclick', (event) => {
           document.getElementById('slider-voice-vol').value = prefs.voiceVol;
           document.getElementById('val-voice-vol').textContent = `${prefs.voiceVol}%`;
         }
+        if (prefs.selectedMicId) state.selectedMicId = prefs.selectedMicId;
+        if (prefs.selectedSpeakerId) state.selectedSpeakerId = prefs.selectedSpeakerId;
+        if (prefs.selectedCamId) state.selectedCamId = prefs.selectedCamId;
       } catch (e) {}
     }
 
@@ -4600,6 +4888,7 @@ self.addEventListener('notificationclick', (event) => {
       startPartnerCamCanvas();
       wireEvents();
       lucide.createIcons();
+      scanRealDevices(false, true);
       initPeer();
       startLiveAutoUpdater();
 
