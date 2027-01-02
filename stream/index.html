@@ -161,6 +161,15 @@
 </head>
 <body class="safe-top safe-bottom">
 
+  <!-- Dedicated Partner Voice Audio Element (iOS Safari + Chrome reliable voice playback) -->
+  <audio id="partner-audio" autoplay playsinline class="sr-only"></audio>
+
+  <!-- One-Tap Call Audio Unmute Button (shown only if Safari/Chrome blocks autoplay) -->
+  <button type="button" id="btn-unmute-call" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-50 btn-interactive inline-flex items-center gap-2 px-5 py-3 rounded-full bg-[#22c55e] hover:bg-[#16a34a] text-white font-bold t-sm shadow-2xl border-2 border-white/30">
+    <i data-lucide="volume-2" class="w-5 h-5"></i>
+    <span>Chạm để bật loa nghe giọng đối phương</span>
+  </button>
+
   <!-- Toast Notification Container -->
   <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
@@ -380,7 +389,7 @@
             <div id="pip-overlay" class="absolute bottom-3 right-3 z-20 flex gap-2.5">
               <div id="partner-cam-box" class="relative w-28 sm:w-40 aspect-[4/3] rounded-xl overflow-hidden bg-[#1e1b22] border border-white/15 shadow-xl">
                 <canvas id="partner-cam-canvas" class="w-full h-full block"></canvas>
-                <video id="partner-video" class="absolute inset-0 w-full h-full object-cover opacity-0 pointer-events-none transition-opacity duration-200" autoplay playsinline></video>
+                <video id="partner-video" class="absolute inset-0 w-full h-full object-cover opacity-0 pointer-events-none transition-opacity duration-200" autoplay playsinline muted></video>
                 <div class="absolute bottom-1.5 left-2 right-2 flex items-center justify-between z-10">
                   <span class="t-sm font-semibold text-white drop-shadow" id="partner-cam-label">Người yêu</span>
                   <span id="partner-call-state-dot" class="w-2 h-2 rounded-full bg-[#71717a]"></span>
@@ -481,6 +490,26 @@
               <button type="button" id="btn-simulate-incoming" class="btn-interactive inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#f4647b]/15 hover:bg-[#f4647b]/25 text-[#f4647b] font-semibold t-sm border border-[#f4647b]/30">
                 <i data-lucide="bell-ring" class="w-4 h-4"></i>
                 <span>Thử thông báo gọi đến</span>
+              </button>
+            </div>
+
+            <!-- Live Call Audio Diagnostics & Mic Level Bar (visible during active call) -->
+            <div id="call-audio-status-bar" class="hidden w-full pt-2.5 mt-1 border-t border-[#312d36] flex flex-wrap items-center justify-between gap-2.5 text-xs">
+              <div class="flex items-center gap-3 flex-wrap">
+                <span class="inline-flex items-center gap-1.5 text-[#f5f3f7]">
+                  <span id="call-ice-dot" class="w-2 h-2 rounded-full bg-[#f59e0b]"></span>
+                  <span id="call-ice-label">Đường tiếng: Đang kết nối...</span>
+                </span>
+                <div class="flex items-center gap-1.5 text-[#a69fb0]">
+                  <span>Mic của bạn:</span>
+                  <div class="w-20 h-2 bg-[#121113] rounded-full overflow-hidden border border-[#312d36]">
+                    <div id="live-call-mic-bar" class="h-full w-0 bg-[#22c55e] transition-all duration-75"></div>
+                  </div>
+                </div>
+              </div>
+              <button type="button" id="btn-retry-call-audio" class="btn-interactive inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#242128] hover:bg-[#312d36] text-[#f5f3f7] border border-[#312d36]">
+                <i data-lucide="volume-2" class="w-3.5 h-3.5 text-[#22c55e]"></i>
+                <span>Bật / Nối lại tiếng</span>
               </button>
             </div>
           </div>
@@ -1115,21 +1144,7 @@
       { urls: 'stun:stun4.l.google.com:19302' },
       { urls: 'stun:stun.cloudflare.com:3478' },
       { urls: 'stun:global.stun.twilio.com:3478' },
-      {
-        urls: 'turn:openrelay.metered.ca:80',
-        username: 'openrelayproject',
-        credential: 'openrelayproject'
-      },
-      {
-        urls: 'turn:openrelay.metered.ca:443',
-        username: 'openrelayproject',
-        credential: 'openrelayproject'
-      },
-      {
-        urls: 'turn:openrelay.metered.ca:443?transport=tcp',
-        username: 'openrelayproject',
-        credential: 'openrelayproject'
-      }
+      { urls: 'stun:stun.relay.metered.ca:80' }
     ];
 
     const MQTT_BROKERS = [
@@ -2019,6 +2034,9 @@
             }
           }
           break;
+        case 'voice-pcm':
+          if (state.inCall) handleIncomingWssVoice(msg);
+          break;
         case 'call-end':
           endCallLocally(false);
           showToast(`${partnerName} đã kết thúc cuộc gọi.`, 'info');
@@ -2250,50 +2268,44 @@
       }
     }
 
-    function startAudioDuckingMonitor(voiceStream) {
+    function startAudioDuckingMonitor() {
       stopAudioDuckingMonitor();
-      try {
-        if (!voiceStream || !voiceStream.getAudioTracks().length) return;
-        const ctx = ensureAudioCtx();
-        if (!ctx) return;
-        const src = ctx.createMediaStreamSource(voiceStream);
-        const analyser = ctx.createAnalyser();
-        analyser.fftSize = 256;
-        src.connect(analyser);
-        const data = new Uint8Array(analyser.frequencyBinCount);
-
-        function tick() {
-          if (!remoteCallStream) return;
-          const duckEnabled = document.getElementById('toggle-ducking').checked;
+      // Use WebRTC RTCPeerConnection.getStats() audioLevel instead of createMediaStreamSource
+      // so we NEVER hijack or mute WebRTC audio output on iOS Safari or Chrome!
+      duckingAnimFrame = setInterval(async () => {
+        try {
+          if (!state.inCall || !pcCall || pcCall.connectionState === 'closed') return;
+          const duckEnabled = document.getElementById('toggle-ducking')?.checked;
           const screenEl = document.getElementById('screen-video');
-          const baseVol = Number(document.getElementById('slider-stream-vol').value) / 100;
+          if (!duckEnabled || !state.isReceivingStream || !screenEl || screenEl.muted) return;
 
-          if (duckEnabled && state.isReceivingStream && screenEl && !screenEl.muted) {
-            analyser.getByteFrequencyData(data);
-            let sum = 0;
-            for (let i = 0; i < data.length; i++) sum += data[i];
-            const avg = sum / data.length;
-            if (avg > 18) {
-              if (!isAudioDucked) {
-                isAudioDucked = true;
-                screenEl.volume = Math.max(0.05, baseVol * 0.35);
-              }
-              if (duckingGainRestoreTimer) clearTimeout(duckingGainRestoreTimer);
-              duckingGainRestoreTimer = setTimeout(() => {
-                isAudioDucked = false;
-                const v = Number(document.getElementById('slider-stream-vol').value) / 100;
-                screenEl.volume = v;
-              }, 650);
+          const stats = await pcCall.getStats();
+          let audioLevel = 0;
+          stats.forEach(r => {
+            if (r.type === 'inbound-rtp' && r.kind === 'audio' && typeof r.audioLevel === 'number') {
+              audioLevel = Math.max(audioLevel, r.audioLevel);
             }
+          });
+
+          const baseVol = Number(document.getElementById('slider-stream-vol').value) / 100;
+          if (audioLevel > 0.04) {
+            if (!isAudioDucked) {
+              isAudioDucked = true;
+              screenEl.volume = Math.max(0.05, baseVol * 0.35);
+            }
+            if (duckingGainRestoreTimer) clearTimeout(duckingGainRestoreTimer);
+            duckingGainRestoreTimer = setTimeout(() => {
+              isAudioDucked = false;
+              const v = Number(document.getElementById('slider-stream-vol').value) / 100;
+              screenEl.volume = v;
+            }, 650);
           }
-          duckingAnimFrame = requestAnimationFrame(tick);
-        }
-        tick();
-      } catch (e) {}
+        } catch (e) {}
+      }, 250);
     }
 
     function stopAudioDuckingMonitor() {
-      if (duckingAnimFrame) { cancelAnimationFrame(duckingAnimFrame); duckingAnimFrame = null; }
+      if (duckingAnimFrame) { clearInterval(duckingAnimFrame); duckingAnimFrame = null; }
       if (duckingGainRestoreTimer) { clearTimeout(duckingGainRestoreTimer); duckingGainRestoreTimer = null; }
       isAudioDucked = false;
     }
@@ -2618,6 +2630,240 @@
         : { facingMode: state.facingMode, width: { ideal: 640 }, height: { ideal: 480 } };
     }
 
+    // ==================== CALL AUDIO UNLOCK, MIC METER & 4G WSS VOICE RELAY ====================
+    const SILENT_WAV_DATA_URI = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+    let callIceFallbackTimer = null;
+    let callMicMeterInterval = null;
+    let callMicMeterClone = null;
+    let wssRelayActive = false;
+    let wssRelayProcessor = null;
+    let wssRelaySource = null;
+    let wssRelaySilentGain = null;
+    let wssRelayCloneStream = null;
+    let wssRelayOutGain = null;
+    let wssRelayNextPlayTime = 0;
+    let webrtcCallConnected = false;
+
+    function unlockCallAudioPlayback() {
+      ensureAudioCtx();
+      const pa = document.getElementById('partner-audio');
+      if (pa && !pa.srcObject) {
+        try {
+          pa.src = SILENT_WAV_DATA_URI;
+          pa.muted = false;
+          pa.volume = Number(document.getElementById('slider-voice-vol')?.value || 100) / 100;
+          pa.play().catch(() => {});
+        } catch (e) {}
+      }
+      const unmuteCallBtn = document.getElementById('btn-unmute-call');
+      if (unmuteCallBtn) unmuteCallBtn.classList.add('hidden');
+    }
+
+    function setCallAudioStatus(label, color) {
+      const bar = document.getElementById('call-audio-status-bar');
+      const dot = document.getElementById('call-ice-dot');
+      const txt = document.getElementById('call-ice-label');
+      if (bar && state.inCall) bar.classList.remove('hidden');
+      if (dot && color) dot.style.backgroundColor = color;
+      if (txt && label) txt.textContent = label;
+    }
+
+    function startLiveCallMicMeter() {
+      stopLiveCallMicMeter();
+      try {
+        if (!localStream || !localStream.getAudioTracks().length) return;
+        const clonedTrack = localStream.getAudioTracks()[0].clone();
+        callMicMeterClone = new MediaStream([clonedTrack]);
+        const ctx = ensureAudioCtx();
+        if (!ctx) return;
+        const src = ctx.createMediaStreamSource(callMicMeterClone);
+        const analyser = ctx.createAnalyser();
+        analyser.fftSize = 256;
+        src.connect(analyser);
+        const data = new Uint8Array(analyser.frequencyBinCount);
+        const bar = document.getElementById('live-call-mic-bar');
+
+        callMicMeterInterval = setInterval(() => {
+          if (!state.inCall || !bar) return;
+          if (!state.micOn) { bar.style.width = '0%'; return; }
+          analyser.getByteFrequencyData(data);
+          let sum = 0;
+          for (let i = 0; i < data.length; i++) sum += data[i];
+          const pct = Math.min(100, Math.round((sum / data.length) * 2.2));
+          bar.style.width = pct + '%';
+        }, 100);
+      } catch (e) {}
+    }
+
+    function stopLiveCallMicMeter() {
+      if (callMicMeterInterval) { clearInterval(callMicMeterInterval); callMicMeterInterval = null; }
+      if (callMicMeterClone) { callMicMeterClone.getTracks().forEach(t => t.stop()); callMicMeterClone = null; }
+      const bar = document.getElementById('live-call-mic-bar');
+      if (bar) bar.style.width = '0%';
+    }
+
+    // Standard ITU-T G.711 mu-law 8-bit voice codec for zero-config 4G/CGNAT WSS voice fallback
+    function linearToMuLaw(sample) {
+      const BIAS = 0x84, CLIP = 32635;
+      let s = Math.max(-1, Math.min(1, sample)) * 32767;
+      let sign = (s < 0) ? 0x80 : 0;
+      if (s < 0) s = -s;
+      if (s > CLIP) s = CLIP;
+      s = Math.floor(s) + BIAS;
+      let exp = 7;
+      for (let mask = 0x4000; (s & mask) === 0 && exp > 0; exp--, mask >>= 1) {}
+      const mant = (s >> (exp + 3)) & 0x0F;
+      return (~(sign | (exp << 4) | mant)) & 0xFF;
+    }
+
+    function muLawToLinear(u) {
+      u = (~u) & 0xFF;
+      const sign = u & 0x80;
+      const exp = (u >> 4) & 0x07;
+      const mant = u & 0x0F;
+      let t = ((mant << 3) + 0x84) << exp;
+      t -= 0x84;
+      return (sign ? -t : t) / 32768.0;
+    }
+
+    function bytesToBase64(u8) {
+      let bin = '';
+      for (let i = 0; i < u8.length; i++) bin += String.fromCharCode(u8[i]);
+      return btoa(bin);
+    }
+
+    function base64ToBytes(b64) {
+      const bin = atob(b64);
+      const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+
+    function startWssVoiceRelay() {
+      if (wssRelayActive || !state.inCall || !localStream || !localStream.getAudioTracks().length) return;
+      try {
+        const ctx = ensureAudioCtx();
+        if (!ctx) return;
+        const clonedTrack = localStream.getAudioTracks()[0].clone();
+        wssRelayCloneStream = new MediaStream([clonedTrack]);
+        wssRelaySource = ctx.createMediaStreamSource(wssRelayCloneStream);
+
+        const targetSR = 12000;
+        const ratio = ctx.sampleRate / targetSR;
+        const bufSize = 4096;
+        wssRelayProcessor = ctx.createScriptProcessor(bufSize, 1, 1);
+        wssRelaySilentGain = ctx.createGain();
+        wssRelaySilentGain.gain.value = 0;
+
+        let accum = [];
+        const chunkTargetLen = 2400; // 200ms at 12kHz = 2.4KB per packet (~5 packets/sec)
+
+        wssRelayProcessor.onaudioprocess = (e) => {
+          if (!wssRelayActive || !state.inCall || !state.micOn || !mqttConnected) return;
+          const input = e.inputBuffer.getChannelData(0);
+          for (let i = 0; i < input.length; i += ratio) {
+            accum.push(linearToMuLaw(input[Math.floor(i)]));
+          }
+          if (accum.length >= chunkTargetLen) {
+            const slice = new Uint8Array(accum.splice(0, chunkTargetLen));
+            sendSignal({ type: 'voice-pcm', sr: targetSR, data: bytesToBase64(slice) });
+          }
+        };
+
+        wssRelaySource.connect(wssRelayProcessor);
+        wssRelayProcessor.connect(wssRelaySilentGain);
+        wssRelaySilentGain.connect(ctx.destination);
+        wssRelayActive = true;
+        setCallAudioStatus('Đường tiếng: Đã thông (Relay vượt tường lửa 4G)', '#22c55e');
+      } catch (e) {}
+    }
+
+    function stopWssVoiceRelay() {
+      wssRelayActive = false;
+      wssRelayNextPlayTime = 0;
+      if (wssRelayProcessor) { try { wssRelayProcessor.disconnect(); wssRelayProcessor.onaudioprocess = null; } catch (e) {} wssRelayProcessor = null; }
+      if (wssRelaySource) { try { wssRelaySource.disconnect(); } catch (e) {} wssRelaySource = null; }
+      if (wssRelaySilentGain) { try { wssRelaySilentGain.disconnect(); } catch (e) {} wssRelaySilentGain = null; }
+      if (wssRelayCloneStream) { wssRelayCloneStream.getTracks().forEach(t => t.stop()); wssRelayCloneStream = null; }
+    }
+
+    function handleIncomingWssVoice(msg) {
+      if (webrtcCallConnected || !msg.data) return;
+      try {
+        const ctx = ensureAudioCtx();
+        if (!ctx) return;
+        if (ctx.state === 'suspended') {
+          ctx.resume().catch(() => {
+            const btn = document.getElementById('btn-unmute-call');
+            if (btn) btn.classList.remove('hidden');
+          });
+        }
+        if (!wssRelayOutGain) {
+          wssRelayOutGain = ctx.createGain();
+          wssRelayOutGain.connect(ctx.destination);
+        }
+        const vol = Number(document.getElementById('slider-voice-vol')?.value || 100) / 100;
+        wssRelayOutGain.gain.value = vol;
+
+        const sr = msg.sr || 12000;
+        const u8 = base64ToBytes(msg.data);
+        const audioBuf = ctx.createBuffer(1, u8.length, sr);
+        const ch = audioBuf.getChannelData(0);
+        for (let i = 0; i < u8.length; i++) ch[i] = muLawToLinear(u8[i]);
+
+        const src = ctx.createBufferSource();
+        src.buffer = audioBuf;
+        src.connect(wssRelayOutGain);
+
+        const now = ctx.currentTime;
+        if (wssRelayNextPlayTime < now || wssRelayNextPlayTime > now + 0.6) {
+          wssRelayNextPlayTime = now + 0.05;
+        }
+        src.start(wssRelayNextPlayTime);
+        wssRelayNextPlayTime += audioBuf.duration;
+
+        setCallAudioStatus('Đường tiếng: Đã thông (Relay vượt tường lửa 4G)', '#22c55e');
+        if (!wssRelayActive && state.inCall) startWssVoiceRelay();
+      } catch (e) {}
+    }
+
+    function monitorCallIceConnection(pc, isCaller) {
+      webrtcCallConnected = false;
+      if (callIceFallbackTimer) { clearTimeout(callIceFallbackTimer); callIceFallbackTimer = null; }
+      setCallAudioStatus('Đường tiếng: Đang kết nối âm thanh...', '#f59e0b');
+
+      let restartedOnce = false;
+      const onState = () => {
+        if (pcCall !== pc) return;
+        const st = pc.iceConnectionState;
+        if (st === 'connected' || st === 'completed') {
+          webrtcCallConnected = true;
+          if (callIceFallbackTimer) { clearTimeout(callIceFallbackTimer); callIceFallbackTimer = null; }
+          stopWssVoiceRelay();
+          setCallAudioStatus('Đường tiếng: Đã thông (WebRTC P2P)', '#22c55e');
+        } else if (st === 'failed' || st === 'disconnected') {
+          webrtcCallConnected = false;
+          if (isCaller && !restartedOnce && state.inCall) {
+            restartedOnce = true;
+            setCallAudioStatus('Mạng 4G/NAT chặn P2P — Đang bật chế độ Relay...', '#f59e0b');
+            startWssVoiceRelay();
+          } else if (state.inCall) {
+            startWssVoiceRelay();
+          }
+        }
+      };
+
+      pc.oniceconnectionstatechange = onState;
+      pc.onconnectionstatechange = onState;
+
+      // If WebRTC P2P doesn't establish within 5.5s (strict 4G CGNAT), automatically turn on WSS Voice Relay!
+      callIceFallbackTimer = setTimeout(() => {
+        if (pcCall === pc && state.inCall && !webrtcCallConnected) {
+          startWssVoiceRelay();
+        }
+      }, 5500);
+    }
+
     async function acquireCallMedia(wantVideo) {
       if (localStream) {
         localStream.getTracks().forEach(t => t.stop());
@@ -2631,30 +2877,48 @@
         return localStream;
       }
 
-      try {
-        localStream = await navigator.mediaDevices.getUserMedia({
-          audio: buildAudioConstraints(),
-          video: wantVideo ? buildVideoConstraints() : false
-        });
-      } catch (err) {
-        if (wantVideo) {
-          // Fallback to audio-only if PC has no webcam or camera blocked
+      const audioSimple = { echoCancellation: true, noiseSuppression: true, autoGainControl: true };
+      let acquired = null;
+
+      if (wantVideo) {
+        try {
+          acquired = await navigator.mediaDevices.getUserMedia({ audio: buildAudioConstraints(), video: buildVideoConstraints() });
+        } catch (e1) {
           try {
-            localStream = await navigator.mediaDevices.getUserMedia({
-              audio: buildAudioConstraints(),
-              video: false
-            });
-            showToast('Không tìm thấy Camera, đã tự chuyển sang gọi bằng Micro (vẫn thấy cam đối phương).', 'warn');
-          } catch (err2) {
-            localStream = createSilentAudioStream();
-            showToast('Chưa cấp quyền Micro/Camera. Bạn vẫn nghe và thấy được đối phương.', 'warn');
+            acquired = await navigator.mediaDevices.getUserMedia({ audio: audioSimple, video: true });
+          } catch (e2) {
+            try {
+              acquired = await navigator.mediaDevices.getUserMedia({ audio: audioSimple, video: false });
+              showToast('Không tìm thấy Camera, đã tự chuyển sang gọi bằng Micro (vẫn thấy cam đối phương).', 'warn');
+            } catch (e3) {
+              try {
+                acquired = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+              } catch (e4) {}
+            }
           }
-        } else {
-          localStream = createSilentAudioStream();
-          showToast('Chưa cấp quyền Micro. Bạn vẫn nghe được giọng đối phương.', 'warn');
+        }
+      } else {
+        try {
+          acquired = await navigator.mediaDevices.getUserMedia({ audio: buildAudioConstraints(), video: false });
+        } catch (e1) {
+          try {
+            acquired = await navigator.mediaDevices.getUserMedia({ audio: audioSimple, video: false });
+          } catch (e2) {
+            try {
+              acquired = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+            } catch (e3) {}
+          }
         }
       }
 
+      if (acquired) {
+        localStream = acquired;
+      } else {
+        localStream = createSilentAudioStream();
+        showToast('⚠️ Chưa cấp quyền Micro! Hãy cho phép Micro trên trình duyệt để người yêu nghe được bạn nói.', 'warn');
+      }
+
+      if (!state.pttEnabled) setMicState(true);
       localStream.getAudioTracks().forEach(t => { t.enabled = state.micOn; });
       const hasVid = localStream.getVideoTracks().length > 0;
       updateLocalCamUI(hasVid);
@@ -2753,16 +3017,39 @@
 
     function attachRemotePartnerCall(stream) {
       remoteCallStream = stream;
+      const vol = Number(document.getElementById('slider-voice-vol').value) / 100;
+
+      // 1. Dedicated <audio id="partner-audio"> for 100% reliable voice on Chrome + iOS Safari
+      const pa = document.getElementById('partner-audio');
+      if (pa) {
+        if (pa.srcObject !== stream) {
+          pa.src = '';
+          pa.srcObject = stream;
+        }
+        pa.muted = false;
+        pa.volume = vol;
+        const pAudio = pa.play();
+        if (pAudio && typeof pAudio.catch === 'function') {
+          pAudio.catch(() => {
+            const btn = document.getElementById('btn-unmute-call');
+            if (btn) btn.classList.remove('hidden');
+            showToast('Chạm nút "Chạm để bật loa nghe giọng đối phương" để mở tiếng nhé!', 'warn');
+          });
+        }
+      }
+
+      // 2. <video id="partner-video"> stays MUTED and renders only camera pixels (zero echo / zero Safari conflict)
       const pv = document.getElementById('partner-video');
-      pv.srcObject = stream;
-      pv.muted = false;
-      pv.volume = Number(document.getElementById('slider-voice-vol').value) / 100;
-      pv.play().catch(() => {});
+      if (pv) {
+        if (pv.srcObject !== stream) pv.srcObject = stream;
+        pv.muted = true;
+        pv.play().catch(() => {});
+      }
 
       const hasVideoTrack = stream.getVideoTracks().length > 0;
       if (hasVideoTrack) state.partnerCamOn = true;
       updatePartnerVideoVisibility();
-      startAudioDuckingMonitor(stream);
+      startAudioDuckingMonitor();
     }
 
     async function placeOutgoingAVCall(isUpgrade = false) {
@@ -2773,23 +3060,15 @@
       const pc = new RTCPeerConnection({ iceServers: ICE_SERVERS, iceCandidatePoolSize: 4 });
       pcCall = pc;
       const incomingStream = new MediaStream();
-      let attached = false;
 
       streamToSend.getTracks().forEach(track => pc.addTrack(track, streamToSend));
 
       pc.ontrack = (ev) => {
-        const stream = (ev.streams && ev.streams[0]) ? ev.streams[0] : incomingStream;
-        if (!ev.streams || !ev.streams[0]) {
-          if (!incomingStream.getTracks().some(t => t.id === ev.track.id)) {
-            incomingStream.addTrack(ev.track);
-          }
+        if (!incomingStream.getTracks().some(t => t.id === ev.track.id)) {
+          incomingStream.addTrack(ev.track);
         }
-        if (!attached) {
-          attached = true;
-          attachRemotePartnerCall(stream);
-        } else {
-          attachRemotePartnerCall(stream);
-        }
+        ev.track.onunmute = () => attachRemotePartnerCall(incomingStream);
+        attachRemotePartnerCall(incomingStream);
       };
 
       pc.onicecandidate = (ev) => {
@@ -2797,6 +3076,8 @@
           sendSignal({ type: 'call-ice', candidate: ev.candidate.toJSON ? ev.candidate.toJSON() : ev.candidate });
         }
       };
+
+      monitorCallIceConnection(pc, true);
 
       try {
         const offer = await pc.createOffer({ offerToReceiveAudio: true, offerToReceiveVideo: true });
@@ -2812,24 +3093,16 @@
       const pc = new RTCPeerConnection({ iceServers: ICE_SERVERS, iceCandidatePoolSize: 4 });
       pcCall = pc;
       const incomingStream = new MediaStream();
-      let attached = false;
 
       const streamToSend = localStream || createSilentAudioStream();
       streamToSend.getTracks().forEach(track => pc.addTrack(track, streamToSend));
 
       pc.ontrack = (ev) => {
-        const stream = (ev.streams && ev.streams[0]) ? ev.streams[0] : incomingStream;
-        if (!ev.streams || !ev.streams[0]) {
-          if (!incomingStream.getTracks().some(t => t.id === ev.track.id)) {
-            incomingStream.addTrack(ev.track);
-          }
+        if (!incomingStream.getTracks().some(t => t.id === ev.track.id)) {
+          incomingStream.addTrack(ev.track);
         }
-        if (!attached) {
-          attached = true;
-          attachRemotePartnerCall(stream);
-        } else {
-          attachRemotePartnerCall(stream);
-        }
+        ev.track.onunmute = () => attachRemotePartnerCall(incomingStream);
+        attachRemotePartnerCall(incomingStream);
       };
 
       pc.onicecandidate = (ev) => {
@@ -2837,6 +3110,8 @@
           sendSignal({ type: 'call-ice', candidate: ev.candidate.toJSON ? ev.candidate.toJSON() : ev.candidate });
         }
       };
+
+      monitorCallIceConnection(pc, false);
 
       try {
         await pc.setRemoteDescription(new RTCSessionDescription(sdp));
@@ -2861,6 +3136,10 @@
       btn.className = 'btn-interactive inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#ef4444] hover:bg-[#dc2626] text-white font-semibold t-sm';
       btnText.textContent = 'Kết thúc gọi';
 
+      const statusBar = document.getElementById('call-audio-status-bar');
+      if (statusBar) statusBar.classList.remove('hidden');
+      startLiveCallMicMeter();
+
       if (activeCallInterval) clearInterval(activeCallInterval);
       activeCallInterval = setInterval(() => {
         state.callSeconds++;
@@ -2874,6 +3153,10 @@
       if (notifyPartner) {
         sendSignal({ type: state.isRingingOutgoing ? 'call-cancel' : 'call-end' });
       }
+      if (callIceFallbackTimer) { clearTimeout(callIceFallbackTimer); callIceFallbackTimer = null; }
+      webrtcCallConnected = false;
+      stopWssVoiceRelay();
+      stopLiveCallMicMeter();
       stopAudioDuckingMonitor();
       closeCallPC();
       if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
@@ -2884,8 +3167,14 @@
       if (activeCallInterval) { clearInterval(activeCallInterval); activeCallInterval = null; }
       state.callSeconds = 0;
 
+      const pa = document.getElementById('partner-audio');
+      if (pa) { try { pa.pause(); pa.srcObject = null; } catch (e) {} }
       const pv = document.getElementById('partner-video');
       if (pv) pv.srcObject = null;
+      const unmuteCallBtn = document.getElementById('btn-unmute-call');
+      if (unmuteCallBtn) unmuteCallBtn.classList.add('hidden');
+      const statusBar = document.getElementById('call-audio-status-bar');
+      if (statusBar) statusBar.classList.add('hidden');
       updatePartnerVideoVisibility();
       updateLocalCamUI(false);
 
@@ -2910,7 +3199,8 @@
         return;
       }
 
-      ensureAudioCtx();
+      // Synchronously unlock audio element & AudioContext inside the tap gesture (crucial for iPhone Safari!)
+      unlockCallAudioPlayback();
       state.callType = type;
       await acquireCallMedia(type === 'video');
 
@@ -2941,7 +3231,8 @@
         return;
       }
 
-      ensureAudioCtx();
+      // Synchronously unlock audio playback inside the "Nghe máy" tap gesture for iPhone Safari!
+      unlockCallAudioPlayback();
       await acquireCallMedia(callType === 'video');
       activateCallUI(callType);
       sendSignal({ type: 'call-accept', callType, camOn: state.camOn });
@@ -3566,9 +3857,43 @@ self.addEventListener('notificationclick', (event) => {
       document.getElementById('slider-voice-vol').addEventListener('input', (e) => {
         const v = Number(e.target.value);
         document.getElementById('val-voice-vol').textContent = `${v}%`;
-        const pv = document.getElementById('partner-video');
-        if (pv) pv.volume = v / 100;
+        const pa = document.getElementById('partner-audio');
+        if (pa) pa.volume = v / 100;
+        if (wssRelayOutGain) wssRelayOutGain.gain.value = v / 100;
       });
+
+      const btnUnmuteCall = document.getElementById('btn-unmute-call');
+      if (btnUnmuteCall) {
+        btnUnmuteCall.addEventListener('click', () => {
+          ensureAudioCtx();
+          const pa = document.getElementById('partner-audio');
+          if (pa) {
+            pa.muted = false;
+            pa.volume = Number(document.getElementById('slider-voice-vol').value) / 100;
+            pa.play().catch(() => {});
+          }
+          btnUnmuteCall.classList.add('hidden');
+          showToast('Đã bật loa nghe giọng nói đối phương!', 'success');
+        });
+      }
+
+      const btnRetryAudio = document.getElementById('btn-retry-call-audio');
+      if (btnRetryAudio) {
+        btnRetryAudio.addEventListener('click', async () => {
+          unlockCallAudioPlayback();
+          const pa = document.getElementById('partner-audio');
+          if (pa && remoteCallStream) {
+            pa.srcObject = remoteCallStream;
+            pa.muted = false;
+            pa.play().catch(() => {});
+          }
+          if (state.inCall && !webrtcCallConnected) {
+            startWssVoiceRelay();
+            await placeOutgoingAVCall(false);
+          }
+          showToast('Đã làm mới đường âm thanh cuộc gọi!', 'success');
+        });
+      }
       document.getElementById('slider-ringtone-vol').addEventListener('input', (e) => {
         state.ringtoneVolume = Number(e.target.value) / 100;
         document.getElementById('val-ringtone-vol').textContent = `${e.target.value}%`;
@@ -3652,7 +3977,7 @@ self.addEventListener('notificationclick', (event) => {
       document.getElementById('btn-test-speaker').addEventListener('click', playSpeakerTestChime);
       document.getElementById('select-speaker').addEventListener('change', async (e) => {
         const sinkId = e.target.value;
-        const targets = [document.getElementById('screen-video'), document.getElementById('partner-video')];
+        const targets = [document.getElementById('screen-video'), document.getElementById('partner-audio')];
         let applied = false;
         for (const el of targets) {
           if (el && typeof el.setSinkId === 'function' && sinkId !== 'default' && !sinkId.includes('-out')) {
