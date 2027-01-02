@@ -52,18 +52,18 @@
         ['Phát hiện khung hình tĩnh (Static Frame) giảm bitrate tiết kiệm băng thông', false],
         ['Bộ khử răng cưa chuyển động nhanh (Motion Blur Control) khi chơi FPS', false],
         ['Cân bằng gamma riêng biệt cho game kinh dị cảnh tối', false],
-        ['Chế độ Picture-in-Picture nổi ngoài trình duyệt (System PiP)', false],
+        ['Chế độ Picture-in-Picture nổi ngoài trình duyệt (System PiP)', true],
         ['Xem trước khung hình thu nhỏ mượt mà trên màn hình phụ dọc', true],
         ['Làm mờ khung hình khẩn cấp (Privacy Blur) với chuyển động mượt', true],
         ['Tự động khớp tần số quét 60Hz/120Hz ProMotion khi hiển thị', false],
         ['Bộ đếm số khung hình bị drop thực tế từ bộ giải mã video', false],
         ['Cảnh báo khi độ phân giải thực tế thấp hơn mức đã chọn', false],
         ['Chế độ khóa khung hình dọc cho nội dung TikTok / Shorts / Reels', false],
-        ['Xoay nhanh luồng stream 90°/180° khi người yêu nghiêng máy', false],
-        ['Lật gương camera trước tự nhiên như khi soi gương FaceTime', false],
+        ['Xoay nhanh luồng stream 90°/180° khi người yêu nghiêng máy', true],
+        ['Lật gương camera trước tự nhiên như khi soi gương FaceTime', true],
         ['So sánh trước/sau (Split Preview) khi chỉnh bộ lọc màu phim', false],
-        ['Preset màu phim Anime rực rỡ (Anime Color Pop)', false],
-        ['Preset màu Đen Trắng Cổ Điển (Noir Cinema)', false],
+        ['Preset màu phim Anime rực rỡ (Anime Color Pop)', true],
+        ['Preset màu Đen Trắng Cổ Điển (Noir Cinema)', true],
         ['Khử banding màu (Debanding) trong các cảnh bầu trời tối', false],
         ['Phóng đại vùng quanh con trỏ chuột khi thuyết trình hoặc đọc truyện', false]
       ],
@@ -95,7 +95,7 @@
         ['Tách riêng âm lượng hiệu ứng Soundboard với giọng nói', false],
         ['Hạ kênh âm thanh phim vòm 5.1/7.1 xuống stereo rõ lời thoại', false],
         ['Tự động tắt micro (Auto-Mute) khi không có tiếng trên 10 phút đêm khuya', false],
-        ['Cảnh báo trực quan nếu micro đang tắt mà bạn vẫn đang nói (Muted Alert)', false],
+        ['Cảnh báo trực quan nếu micro đang tắt mà bạn vẫn đang nói (Muted Alert)', true],
         ['Chế độ thì thầm ban đêm (Night Whisper Boost) tăng nhẹ giọng nhỏ', false],
         ['Âm báo nhẹ nhàng khi đối phương vừa tắt hoặc mở mic', false],
         ['Kiểm tra độ trễ vòng lặp micro (Sidetone Test) trước khi gọi', false],
@@ -180,16 +180,16 @@
         ['Bố cục đáp ứng mượt từ màn hình nhỏ iPhone đến màn cong 34 inch', true],
         ['Kéo đổi góc khung camera PiP linh hoạt 3 vị trí tránh che phụ đề', true],
         ['Chế độ rạp chiếu ẩn thanh điều khiển sau 3 giây không di chuột', false],
-        ['Kéo thả tự do khung camera PiP đến bất kỳ vị trí nào trên màn hình', false],
-        ['Phóng to riêng khung camera người yêu khi chỉ muốn gọi video tâm sự', false],
-        ['Đổi kích thước khung camera PiP Nhỏ / Vừa / Lớn theo ý thích', false],
+        ['Kéo thả tự do khung camera PiP đến bất kỳ vị trí nào trên màn hình', true],
+        ['Phóng to riêng khung camera người yêu khi chỉ muốn gọi video tâm sự', true],
+        ['Đổi kích thước khung camera PiP Nhỏ / Vừa / Lớn theo ý thích', true],
         ['Cỡ chữ chat tùy chỉnh Nhỏ / Vừa / Lớn cho mắt cận khi nằm xem', false],
         ['Hỗ trợ cuộn kéo kéo xem lại tin nhắn chat cũ mà không tự nhảy xuống cuối', false],
         ['Chế độ xem nhanh bảng thiết lập Audio ngay trên màn hình chính', true],
         ['Lưu vị trí tab đang mở để tiện thao tác khi kiểm tra nhiều mục', false],
-        ['Giao diện tối giản kiểu Zen Mode chỉ còn màn hình phim và hai khuôn mặt', false],
+        ['Giao diện tối giản kiểu Zen Mode chỉ còn màn hình phim và hai khuôn mặt', true],
         ['Chỉ báo pin và trạng thái giữ sáng màn hình gọn góc trên iPhone', false],
-        ['Chạm đúp (Double-Tap) vào màn hình stream để bật/tắt toàn màn hình', false],
+        ['Chạm đúp (Double-Tap) vào màn hình stream để bật/tắt toàn màn hình', true],
         ['Chạm đúp thả tim ngay tại vị trí vừa bấm trên video như Instagram', false],
         ['Hoàn tác nhanh khi lỡ tay xóa một bộ phim khỏi Watchlist', false],
         ['Tự động chọn văn bản liên kết khi bấm vào ô sao chép 2 link', false],
@@ -273,13 +273,13 @@
         ['Ghi lại riêng âm thanh cuộc trò chuyện thành file audio kỷ niệm', false],
         ['Cảnh báo khi dung lượng ổ cứng hoặc bộ nhớ RAM trình duyệt tăng cao', false],
         ['Tự động ngắt ghi hình an toàn khi người dùng bấm Dừng Stream', true],
-        ['Phím tắt chuyển cảnh nhanh Alt+1, Alt+2, Alt+3, Alt+4 cho PC', false],
+        ['Phím tắt chuyển cảnh nhanh Alt+1, Alt+2, Alt+3, Alt+4 cho PC', true],
         ['Hiển thị đồng hồ đếm thời gian đang phát LIVE (Uptime Counter)', false],
         ['Khung viền neon mảnh báo hiệu trạng thái đang phát sóng thực tế', true],
         ['Tùy chỉnh độ mờ lớp phủ Scene Switcher theo sở thích', false],
         ['Chế độ tạm dừng gửi hình ảnh (Freeze Frame) khi cần chỉnh cài đặt PC', false],
         ['Tự động cân bằng tỷ lệ khi chia sẻ cửa sổ game không phải 16:9', false],
-        ['Tích hợp kéo thả file phim trực tiếp vào khung rạp chiếu phim', false],
+        ['Tích hợp kéo thả file phim trực tiếp vào khung rạp chiếu phim', true],
         ['Hỗ trợ danh sách phát nhiều tập phim liên tiếp từ ổ cứng PC', false],
         ['Hiển thị tên file phim đang chiếu rõ ràng trên thanh giám sát nguồn', true],
         ['Khóa nút Dừng Stream cần xác nhận tránh lỡ tay tắt giữa trận game', false],
@@ -580,6 +580,8 @@
     normal: { name: 'Chuẩn gốc', b: 100, c: 100, s: 100 },
     cinema: { name: 'Rạp chiếu', b: 96, c: 114, s: 108 },
     vivid: { name: 'Game Vivid', b: 105, c: 118, s: 128 },
+    anime: { name: 'Anime', b: 104, c: 112, s: 138 },
+    noir: { name: 'Noir', b: 102, c: 122, s: 0 },
     night: { name: 'Ban đêm dịu', b: 86, c: 96, s: 88 }
   };
 
@@ -612,6 +614,7 @@
     picture: { preset: 'normal', b: 100, c: 100, s: 100 },
     zoomMode: 'contain', // 'contain' | 'cover' | '1.25' | '1.5' | '2'
     pinchScale: 1,
+    rotateDeg: 0,
     micDspPreset: 'natural', // 'natural' | 'radio' | 'podcast' | 'hum'
     micBoostPct: 100,
     micLimiter: true,
@@ -787,9 +790,11 @@
     const { b, c, s } = proState.picture;
     const sv = document.getElementById('screen-video');
     const dc = document.getElementById('demo-stream-canvas');
+    const ri = document.getElementById('screen-relay-img');
     const f = `brightness(${b}%) contrast(${c}%) saturate(${s}%)`;
     if (sv) sv.style.filter = f;
     if (dc) dc.style.filter = f;
+    if (ri) ri.style.filter = f;
 
     const lb = document.getElementById('pro-val-bright');
     const lc = document.getElementById('pro-val-contrast');
@@ -813,20 +818,23 @@
   }
 
   function applyZoomMode() {
-    const sv = document.getElementById('screen-video');
-    if (!sv) return;
+    const targets = [document.getElementById('screen-video'), document.getElementById('screen-relay-img')].filter(Boolean);
+    if (!targets.length) return;
     const m = proState.zoomMode;
-    sv.classList.remove('object-contain', 'object-cover');
-    if (m === 'cover') {
-      sv.classList.add('object-cover');
-      sv.style.transform = proState.pinchScale > 1.02 ? `scale(${proState.pinchScale.toFixed(2)})` : '';
-    } else if (m === 'contain') {
-      sv.classList.add('object-contain');
-      sv.style.transform = proState.pinchScale > 1.02 ? `scale(${proState.pinchScale.toFixed(2)})` : '';
-    } else {
-      sv.classList.add('object-contain');
-      sv.style.transform = `scale(${m})`;
-    }
+    const rot = proState.rotateDeg ? ` rotate(${proState.rotateDeg}deg)` : '';
+    targets.forEach(el => {
+      el.classList.remove('object-contain', 'object-cover');
+      if (m === 'cover') {
+        el.classList.add('object-cover');
+        el.style.transform = (proState.pinchScale > 1.02 ? `scale(${proState.pinchScale.toFixed(2)})` : '') + rot;
+      } else if (m === 'contain') {
+        el.classList.add('object-contain');
+        el.style.transform = (proState.pinchScale > 1.02 ? `scale(${proState.pinchScale.toFixed(2)})` : '') + rot;
+      } else {
+        el.classList.add('object-contain');
+        el.style.transform = `scale(${m})${rot}`;
+      }
+    });
     document.querySelectorAll('[data-zoom-mode]').forEach(btn => {
       const act = btn.dataset.zoomMode === m;
       btn.className = act
@@ -1222,6 +1230,7 @@
       screenEl.srcObject = stream;
       screenEl.muted = true; // Host hears from localCinemaEl directly (avoids echo)
       screenEl.classList.remove('hidden');
+      screenEl.play().catch(() => {});
       document.getElementById('demo-stream-canvas').classList.add('hidden');
       document.getElementById('stream-idle-overlay').classList.add('hidden');
       document.getElementById('stream-telemetry-bar').classList.remove('hidden');
@@ -1382,11 +1391,16 @@
           </div>
           <div class="space-y-2 text-sm">
             ${[
+              ['C', 'Tắt / Hiện khung gọi khi đang chơi game (tiếng vẫn chạy)'],
+              ['- / +', 'Thu nhỏ / Phóng to khung gọi (Siêu nhỏ → Toàn khung)'],
+              ['P', 'Mở / Tắt Cửa sổ nổi luôn trên cùng (kéo sang màn game)'],
+              ['Z', 'Chế độ Zen rạp chiếu tối giản (Esc để thoát)'],
               ['B', 'Làm mờ khẩn cấp màn hình stream (Boss Key)'],
               ['M', 'Bật / Tắt Micro nhanh'],
-              ['F', 'Bật / Thoát Toàn màn hình'],
+              ['F', 'Bật / Thoát Toàn màn hình (hoặc nhấp đúp màn hình)'],
               ['L', 'Tắt / Bật đèn rạp chiếu phim'],
               ['H', 'Gửi tim & chạm nhẹ (Nudge) cho người yêu'],
+              ['Alt+1..4', 'Chuyển nhanh 4 cảnh OBS (Phát / Nghỉ / Game / Chờ)'],
               ['Space', 'Giữ để nói khi bật Push-to-Talk']
             ].map(([k, d]) => `
               <div class="flex items-center justify-between p-2 rounded-xl bg-[#121113] border border-[#312d36]">
@@ -1499,10 +1513,11 @@
       <div class="pt-2 border-t border-[#312d36]/80 space-y-2">
         <div class="flex items-center justify-between gap-1 flex-wrap">
           <span class="text-xs text-[#a69fb0]">Tỷ lệ / Zoom:</span>
-          <div class="flex gap-1">
+          <div class="flex gap-1 flex-wrap justify-end">
             ${[['contain', 'Vừa'], ['cover', 'Lấp đầy'], ['1.25', '1.25×'], ['1.5', '1.5×'], ['2', '2×']].map(([val, lbl]) => `
               <button type="button" data-zoom-mode="${val}" class="btn-interactive px-2 py-1 rounded-lg text-[11px] bg-[#121113] text-[#a69fb0] border border-[#312d36]">${lbl}</button>
             `).join('')}
+            <button type="button" id="pro-btn-rotate" class="btn-interactive px-2 py-1 rounded-lg text-[11px] bg-[#121113] text-[#a69fb0] border border-[#312d36] hover:text-white" title="Xoay khung stream 90°">↻ 90°</button>
           </div>
         </div>
         <div class="flex flex-wrap gap-1.5">
@@ -1939,6 +1954,28 @@
         applyZoomMode();
       });
     });
+    document.getElementById('pro-btn-rotate')?.addEventListener('click', () => {
+      proState.rotateDeg = (proState.rotateDeg + 90) % 360;
+      applyZoomMode();
+      App.showToast(proState.rotateDeg ? `Đã xoay khung stream ${proState.rotateDeg}°.` : 'Đã trả khung stream về góc gốc 0°.', 'info');
+    });
+    // Drag-and-drop local movie (.mp4/.webm/.mkv) directly onto cinema viewport
+    const stageEl = document.getElementById('cinema-container');
+    if (stageEl) {
+      stageEl.addEventListener('dragover', (e) => {
+        if (App.state.role === 'host') { e.preventDefault(); stageEl.classList.add('ring-2', 'ring-[#f4647b]'); }
+      });
+      stageEl.addEventListener('dragleave', () => stageEl.classList.remove('ring-2', 'ring-[#f4647b]'));
+      stageEl.addEventListener('drop', (e) => {
+        stageEl.classList.remove('ring-2', 'ring-[#f4647b]');
+        if (App.state.role !== 'host') return;
+        const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (f && f.type && f.type.startsWith('video/')) {
+          e.preventDefault();
+          loadLocalCinemaFile(f);
+        }
+      });
+    }
     const laserBtn = document.getElementById('pro-btn-laser');
     laserBtn?.addEventListener('click', () => {
       proState.laserEnabled = !proState.laserEnabled;
@@ -2012,9 +2049,15 @@
     });
     document.getElementById('pro-btn-nettest')?.addEventListener('click', runNetworkSelfTest);
 
-    // Extra keyboard shortcuts (M, F, L, H)
+    // Extra keyboard shortcuts (M, F, L, H, Alt+1..4)
     window.addEventListener('keydown', (e) => {
       if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT')) return;
+      if (e.altKey && ['1', '2', '3', '4'].includes(e.key) && App.state.role === 'host') {
+        e.preventDefault();
+        const sc = SCENES[Number(e.key) - 1];
+        if (sc) applySceneOverlay(sc.id, true);
+        return;
+      }
       const k = e.key.toLowerCase();
       if (k === 'm') App.setMicState(!App.state.micOn);
       else if (k === 'f') document.getElementById('btn-fullscreen')?.click();
